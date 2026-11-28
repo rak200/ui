@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>RFC 0009 — ui-pagination</title>
+        <link rel="stylesheet" href="prototype.css" />
+        <script type="module" src="./pagination.ts"></script>
+    </head>
+    <body>
+        <header>
+            <div class="top" data-frame></div>
+            <h1>Step 12 — <code>ui-pagination</code></h1>
+            <p>
+                A <code>&lt;nav&gt;</code> named Pagination unless the host says otherwise, and the
+                pages with their gaps — the first and the last, the current one and its neighbours —
+                the current one marked <code>aria-current="page"</code>. Whether a page is a link or
+                a button is the API its pull request decides, so both are here.
+            </p>
+        </header>
+        <main>
+            <figure>
+                <figcaption>Links the host's address builds</figcaption>
+                <div data-specimen>
+                    <ui-pagination pages="20" current="7" href="#page-{page}"></ui-pagination>
+                </div>
+                <p>
+                    <code>href="#page-{page}"</code>: each page is a link, which a page served by
+                    its address wants, and the browser's own history keeps.
+                </p>
+            </figure>
+
+            <figure>
+                <figcaption>Buttons that announce the page asked for</figcaption>
+                <div data-specimen>
+                    <ui-pagination pages="12" current="1"></ui-pagination>
+                </div>
+                <p>
+                    No <code>href</code>: each page is a button, which moves and announces
+                    <code>ui-page</code> with the page asked for, for a list a script fills.
+                </p>
+            </figure>
+        </main>
+    </body>
+</html>

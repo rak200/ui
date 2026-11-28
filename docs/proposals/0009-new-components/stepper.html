@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>RFC 0009 — ui-stepper</title>
+        <link rel="stylesheet" href="prototype.css" />
+        <script type="module" src="./stepper.ts"></script>
+    </head>
+    <body>
+        <header>
+            <div class="top" data-frame></div>
+            <h1>Step 11 — <code>ui-stepper</code></h1>
+            <p>
+                An ordered list of the steps the host writes, the current one marked
+                <code>aria-current="step"</code>, and each step's state written in words a reader
+                hears as well as drawn: <em>done</em> and <em>to come</em>, which
+                <code>done-label</code> and <code>next-label</code> replace in another language.
+            </p>
+        </header>
+        <main>
+            <figure>
+                <figcaption>The third of four steps</figcaption>
+                <div data-specimen>
+                    <ui-stepper current="3" label="Checkout">
+                        <span>Cart</span>
+                        <span>Address</span>
+                        <span>Payment</span>
+                        <span>Review</span>
+                    </ui-stepper>
+                </div>
+            </figure>
+
+            <figure>
+                <figcaption>In the page's language</figcaption>
+                <div data-specimen lang="pt-BR">
+                    <ui-stepper
+                        current="2"
+                        label="Cadastro"
+                        done-label="concluído"
+                        next-label="a seguir"
+                    >
+                        <span>Conta</span>
+                        <span>Empresa</span>
+                        <span>Banco</span>
+                    </ui-stepper>
+                </div>
+            </figure>
+        </main>
+    </body>
+</html>
