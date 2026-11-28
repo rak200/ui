@@ -18,18 +18,37 @@
                 spinner with <code>shape="round"</code> — the ring RFC 0010's busy button waits on.
                 A meter's colour is the range its value falls in.
             </p>
+            <p>
+                <strong>Their motion is RFC 0013's.</strong> Each draws its fill on an element of
+                its own, from the share it writes, so a value that changes moves it in every engine:
+                the <code>value</code> moment, which every theme's taste has <code>glide</code> and
+                the frame's moments can turn to <code>none</code>. The frame's
+                <strong>Motion</strong> control writes the collapse, as the reader's setting does.
+            </p>
         </header>
         <main>
             <figure>
                 <figcaption>Progress, with a value and without</figcaption>
                 <div data-specimen>
-                    <ui-progress label="Uploading report.pdf" value="0.35"></ui-progress>
+                    <ui-progress
+                        id="upload"
+                        label="Uploading report.pdf"
+                        value="0.35"
+                    ></ui-progress>
                     <ui-progress label="Imported" value="1"></ui-progress>
-                    <ui-progress label="Checking the archive"></ui-progress>
+                    <ui-progress id="check" label="Checking the archive"></ui-progress>
+                    <div class="row">
+                        <ui-button id="advance" variant="secondary">Advance the upload</ui-button>
+                        <ui-button id="learn" variant="secondary"
+                            >Learn the check's share</ui-button
+                        >
+                    </div>
                 </div>
                 <p>
                     The indeterminate one crosses the track toward the inline end, and the other way
-                    right to left.
+                    right to left, at a period of its own that the collapse does not take: the loop
+                    is the message. Under less motion its band fades where it stands instead. Once
+                    the check learns how far it has got, the band glides to the share.
                 </p>
             </figure>
 
@@ -45,7 +64,8 @@
                 </div>
                 <p>
                     The second is a sketch of the busy button RFC 0010 waits on: the ring and its
-                    label inside the button, which names it.
+                    label inside the button, which names it. Under less motion the arc fades where
+                    it rests instead of turning.
                 </p>
             </figure>
 
@@ -53,6 +73,7 @@
                 <figcaption>Meter, good, worse and worst</figcaption>
                 <div data-specimen>
                     <ui-meter
+                        id="storage"
                         label="Storage, 30% used"
                         value="0.3"
                         low="0.6"
@@ -73,11 +94,15 @@
                         high="0.9"
                         optimum="0.2"
                     ></ui-meter>
+                    <div class="row">
+                        <ui-button id="use" variant="secondary">Use more storage</ui-button>
+                    </div>
                 </div>
                 <p>
-                    A meter is a measurement, not a task: nothing moves in it, and its colour is the
-                    platform's own reading of <code>low</code>, <code>high</code> and
-                    <code>optimum</code>.
+                    A meter is a measurement, not a task, and its colour is the HTML standard's
+                    reading of <code>low</code>, <code>high</code> and <code>optimum</code>, written
+                    on the fill it draws. The first one's button moves it from range to range, its
+                    colour gliding with its fill.
                 </p>
             </figure>
         </main>
