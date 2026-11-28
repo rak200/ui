@@ -68,6 +68,11 @@ header p {
     font-size: 0.875rem;
 }
 
+/* The moments a page offers, in a row under the controls every page has. */
+.controls + .controls {
+    border-block-start: 0;
+}
+
 .controls fieldset {
     display: flex;
     flex-wrap: wrap;

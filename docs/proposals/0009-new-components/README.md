@@ -30,7 +30,9 @@ Then open the address Vite prints. The dev server compiles `src/` directly, so n
 
 **Every page has the same controls** — the scheme, the theme, the density and the direction —
 which write `color-scheme`, `data-ui-theme`, `data-ui-density` and `dir` on the root element, as a
-host writes them, and are remembered from page to page.
+host writes them, and are remembered from page to page. **Motion** writes the token sheet's
+collapse, read out of the sheet as the playground's control reads it, since a page cannot set the
+reader's setting.
 
 **Where the proposal leaves a question to a step's pull request, the page draws every answer**: the
 popover as a disclosure and as a dialog that is not modal, and the pagination's pages as links and
@@ -38,5 +40,11 @@ as buttons.
 
 **Each component is one module beside its page**, a Lit element named as the package would name
 it, drawn with `reference()` from the token layer, so its states read the tokens a host sets and
-follow the theme, the scheme and the density as the package's own do. No effect is drawn on any of
-them, as the proposal has each wait for a pull request of its own.
+follow the theme, the scheme and the density as the package's own do.
+
+**Their motion is [RFC 0013](../0013-new-components-motion.md)'s, drawn page by page.** A page whose
+components draw their moments offers each in a second row of the frame: `taste` writes nothing, so
+the theme's taste runs, and each effect is written on the root as a consumer choosing for the page
+writes it, under the property each component's query reads. The tastes are RFC 0013's table, in a
+block for each theme. The progress and the meter draw theirs so far: a value that moves, and the
+indeterminate loop at rest under the collapse.
