@@ -18,6 +18,12 @@ should learn to do is RFC 0010's.
 
 ## Study
 
+**[The prototypes](0009-new-components/README.md) draw each step of the proposed design**, one page a
+step, from the token layer and beside the package's own components, under every theme, scheme,
+density and direction. Where the design leaves a question to a step's pull request, the page draws
+each answer: the popover as a disclosure and as a dialog that is not modal, and the pagination's
+pages as links and as buttons.
+
 ### The test, as the package already states it
 
 Nothing in it is new. Each candidate is read against rules ARCHITECTURE.md holds:
