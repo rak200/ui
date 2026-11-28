@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>RFC 0009 — ui-progress and ui-meter</title>
+        <link rel="stylesheet" href="prototype.css" />
+        <script type="module" src="./progress.ts"></script>
+    </head>
+    <body>
+        <header>
+            <div class="top" data-frame></div>
+            <h1>Step 1 — <code>ui-progress</code> and <code>ui-meter</code></h1>
+            <p>
+                Each renders the platform's element beside its label, in one root, so the label
+                names it and the element says what it is. A progress with no
+                <code>value</code> is indeterminate, and drawn round where the host asks for a
+                spinner with <code>shape="round"</code> — the ring RFC 0010's busy button waits on.
+                A meter's colour is the range its value falls in.
+            </p>
+        </header>
+        <main>
+            <figure>
+                <figcaption>Progress, with a value and without</figcaption>
+                <div data-specimen>
+                    <ui-progress label="Uploading report.pdf" value="0.35"></ui-progress>
+                    <ui-progress label="Imported" value="1"></ui-progress>
+                    <ui-progress label="Checking the archive"></ui-progress>
+                </div>
+                <p>
+                    The indeterminate one crosses the track toward the inline end, and the other way
+                    right to left.
+                </p>
+            </figure>
+
+            <figure>
+                <figcaption>Round, where a spinner is asked for</figcaption>
+                <div data-specimen>
+                    <ui-progress shape="round" label="Loading the invoices"></ui-progress>
+                    <div class="row">
+                        <ui-button aria-disabled="true"
+                            ><ui-progress shape="round" label="Saving"></ui-progress
+                        ></ui-button>
+                    </div>
+                </div>
+                <p>
+                    The second is a sketch of the busy button RFC 0010 waits on: the ring and its
+                    label inside the button, which names it.
+                </p>
+            </figure>
+
+            <figure>
+                <figcaption>Meter, good, worse and worst</figcaption>
+                <div data-specimen>
+                    <ui-meter
+                        label="Storage, 30% used"
+                        value="0.3"
+                        low="0.6"
+                        high="0.9"
+                        optimum="0.2"
+                    ></ui-meter>
+                    <ui-meter
+                        label="Storage, 75% used"
+                        value="0.75"
+                        low="0.6"
+                        high="0.9"
+                        optimum="0.2"
+                    ></ui-meter>
+                    <ui-meter
+                        label="Storage, 95% used"
+                        value="0.95"
+                        low="0.6"
+                        high="0.9"
+                        optimum="0.2"
+                    ></ui-meter>
+                </div>
+                <p>
+                    A meter is a measurement, not a task: nothing moves in it, and its colour is the
+                    platform's own reading of <code>low</code>, <code>high</code> and
+                    <code>optimum</code>.
+                </p>
+            </figure>
+        </main>
+    </body>
+</html>

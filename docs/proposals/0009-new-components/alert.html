@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>RFC 0009 — ui-alert and ui-badge</title>
+        <link rel="stylesheet" href="prototype.css" />
+        <script type="module" src="./alert.ts"></script>
+    </head>
+    <body>
+        <header>
+            <div class="top" data-frame></div>
+            <h1>Step 3 — <code>ui-alert</code> and <code>ui-badge</code></h1>
+            <p>
+                An alert is the toast's variants in the page's flow: the edge, the icon hidden from
+                the tree, the message, room for a heading and for actions. It announces nothing —
+                the toaster's two regions are where a notice is heard. A badge is a word in an
+                outcome colour, edged in it, on the surface. Neither claims a role, and a message in
+                either says what happened in words.
+            </p>
+        </header>
+        <main>
+            <figure>
+                <figcaption>Alerts, in each variant</figcaption>
+                <div data-specimen>
+                    <ui-alert>
+                        <strong slot="heading">The new tax rules start in March</strong>
+                        Invoices you send after the first carry the new rate.
+                    </ui-alert>
+                    <ui-alert variant="success">The bank account is connected.</ui-alert>
+                    <ui-alert variant="warning">
+                        <strong slot="heading">Two invoices are due this week</strong>
+                        Acme and Globex have not paid yet.
+                        <ui-button slot="actions" variant="secondary" data-ui-density="compact"
+                            >Remind them</ui-button
+                        >
+                    </ui-alert>
+                    <ui-alert variant="danger"
+                        >The last import failed, and nothing was saved.</ui-alert
+                    >
+                </div>
+            </figure>
+
+            <figure>
+                <figcaption>Badges, beside what they describe</figcaption>
+                <div data-specimen>
+                    <div class="row">
+                        <ui-badge variant="success">Paid</ui-badge>
+                        <ui-badge variant="warning">Due</ui-badge>
+                        <ui-badge variant="danger">Overdue</ui-badge>
+                        <ui-badge variant="info">New</ui-badge>
+                        <ui-badge>Draft</ui-badge>
+                    </div>
+                    <p>Invoice 4207 <ui-badge variant="danger">Overdue</ui-badge></p>
+                </div>
+                <p>
+                    The word carries the meaning; the colour repeats it. A badge with no variant is
+                    drawn in the muted text.
+                </p>
+            </figure>
+        </main>
+    </body>
+</html>
