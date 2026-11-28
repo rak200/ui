@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>RFC 0009 — ui-file</title>
+        <link rel="stylesheet" href="prototype.css" />
+        <script type="module" src="./file.ts"></script>
+    </head>
+    <body>
+        <header>
+            <div class="top" data-frame></div>
+            <h1>Step 8 — <code>ui-file</code></h1>
+            <p>
+                An eighth form control: the platform's file input beside its label, its button drawn
+                as a secondary <code>ui-button</code> is, and the files chosen listed by name. A
+                place to drop files takes the pointer's; the button stays the way in for the keys, a
+                screen reader and a phone.
+            </p>
+        </header>
+        <main>
+            <figure>
+                <figcaption>Several files, of two kinds</figcaption>
+                <div data-specimen>
+                    <ui-file
+                        label="Receipts"
+                        name="receipts"
+                        accept=".pdf,.png,.jpg"
+                        multiple
+                        help="PDF or a picture, up to 10 MB each."
+                    ></ui-file>
+                </div>
+                <p>
+                    Choose files, or drag them onto the dashed box: either way they are listed, and
+                    sent with the form under the field's name.
+                </p>
+            </figure>
+        </main>
+    </body>
+</html>

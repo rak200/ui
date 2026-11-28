@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>RFC 0009 — ui-slider</title>
+        <link rel="stylesheet" href="prototype.css" />
+        <script type="module" src="./slider-form.ts"></script>
+    </head>
+    <body>
+        <header>
+            <div class="top" data-frame></div>
+            <h1>Step 7 — <code>ui-slider</code></h1>
+            <p>
+                A seventh form control: the platform's range beside its label, joined to the form as
+                every field is. Its thumb is drawn for both engine families and kept at 24px at the
+                least, and the track fills up to the value — by the platform in Firefox, and from a
+                value the component writes in Chromium and WebKit. The keys are the range's own.
+            </p>
+        </header>
+        <main>
+            <figure>
+                <figcaption>In a form, sending its value</figcaption>
+                <div data-specimen>
+                    <form id="volume-form" style="display: grid; gap: 1rem">
+                        <ui-slider label="Volume" name="volume" value="40"></ui-slider>
+                        <ui-slider
+                            label="Monthly budget, in steps of R$ 50"
+                            name="budget"
+                            min="0"
+                            max="2000"
+                            step="50"
+                            value="750"
+                        ></ui-slider>
+                        <div class="row" style="margin-block-start: 1rem">
+                            <ui-button type="submit">Save</ui-button>
+                            <ui-button type="reset" variant="secondary">Reset</ui-button>
+                        </div>
+                    </form>
+                    <p id="sent" aria-live="polite">Nothing sent yet.</p>
+                </div>
+                <p>
+                    The number beside each is a reading for the eye; a reader hears the range's own
+                    value.
+                </p>
+            </figure>
+        </main>
+    </body>
+</html>
