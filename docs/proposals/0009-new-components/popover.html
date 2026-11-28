@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>RFC 0009 — ui-popover</title>
+        <link rel="stylesheet" href="prototype.css" />
+        <script type="module" src="./popover.ts"></script>
+    </head>
+    <body>
+        <header>
+            <div class="top" data-frame></div>
+            <h1>Step 6 — <code>ui-popover</code></h1>
+            <p>
+                The menu's arrangement round any content: its trigger and its panel in one root, so
+                the references resolve, and the host's content slotted into a panel the platform
+                lifts, dismisses on a click outside and closes on Escape, hung from the trigger and
+                turned back inside the screen as the menu's is. What it is to a reader is its pull
+                request's to decide, so both readings are here.
+            </p>
+        </header>
+        <main>
+            <figure>
+                <figcaption>A disclosure — the focus stays on the trigger</figcaption>
+                <div data-specimen>
+                    <div class="row">
+                        <ui-popover>
+                            <span slot="trigger">What is a credit note?</span>
+                            <p>
+                                An invoice that cancels another, in part or in whole. It is sent the
+                                way an invoice is, and the law keeps it as long.
+                            </p>
+                        </ui-popover>
+                    </div>
+                </div>
+                <p>
+                    Read as a button that shows more; Tab from the trigger reaches what the panel
+                    holds next, as the page's order has it.
+                </p>
+            </figure>
+
+            <figure>
+                <figcaption>A dialog that is not modal — the focus goes in, and back</figcaption>
+                <div data-specimen>
+                    <div class="row">
+                        <ui-popover kind="dialog" label="Share the report">
+                            <span slot="trigger">Share</span>
+                            <ui-input label="Email" name="email" type="email"></ui-input>
+                            <div class="row" style="margin-block-start: 0.5rem">
+                                <ui-button data-ui-density="compact">Send</ui-button>
+                            </div>
+                        </ui-popover>
+                    </div>
+                </div>
+                <p>
+                    Named by its <code>label</code>; the focus goes to its first control as it
+                    opens, and back to the trigger as Escape or a click outside closes it.
+                </p>
+            </figure>
+        </main>
+    </body>
+</html>

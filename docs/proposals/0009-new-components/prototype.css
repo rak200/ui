@@ -1,0 +1,171 @@
+/*
+ * The frame around the prototypes, and nothing a component would ship. It keeps names of its own,
+ * so no --ui-* value a page is judging comes from here; the panels under it are drawn by the token
+ * sheet, as a host's page is.
+ */
+:root {
+    color-scheme: light dark;
+    --frame-ground: light-dark(#dedee3, #232329);
+    --frame-ink: light-dark(#1b1b1f, #e7e7ea);
+    --frame-quiet: light-dark(#55555e, #a3a3ad);
+    --frame-rule: light-dark(#c4c4cc, #3a3a42);
+}
+
+body {
+    margin: 0;
+    background: var(--frame-ground);
+    color: var(--frame-ink);
+    font:
+        15px/1.5 system-ui,
+        sans-serif;
+}
+
+header {
+    display: grid;
+    gap: 0.75rem;
+    padding: 2rem 1.5rem 0.5rem;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 1.6rem;
+    line-height: 1.2;
+    text-wrap: balance;
+}
+
+header p {
+    max-inline-size: 72ch;
+    margin: 0;
+}
+
+.top {
+    display: grid;
+    gap: 0.75rem;
+}
+
+.top nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    font-size: 0.875rem;
+}
+
+.top nav a {
+    color: inherit;
+}
+
+.top nav a[aria-current='page'] {
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    padding: 0.75rem 0;
+    border-block: 1px solid var(--frame-rule);
+    font-size: 0.875rem;
+}
+
+.controls fieldset {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.controls legend {
+    float: inline-start;
+    margin-inline-end: 0.25rem;
+    color: var(--frame-quiet);
+}
+
+.controls label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+main {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 34rem), 1fr));
+    gap: 2rem 1.5rem;
+    padding: 1.5rem;
+}
+
+figure {
+    display: grid;
+    align-content: start;
+    gap: 0.75rem;
+    min-inline-size: 0;
+    margin: 0;
+}
+
+figcaption {
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--frame-quiet);
+}
+
+figure > p {
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--frame-quiet);
+}
+
+/* The host's page: a host paints its own ground with the surface, and so does this. */
+[data-specimen] {
+    display: grid;
+    gap: 1rem;
+    padding: 1.25rem;
+    border-radius: 0.75rem;
+    background: var(--ui-color-surface);
+    color: var(--ui-color-text);
+    font-family: var(--ui-font);
+}
+
+[data-specimen] .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: center;
+}
+
+[data-specimen] p {
+    margin: 0;
+}
+
+/* The index's cards, one for each step. */
+.steps {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+}
+
+.steps a {
+    display: grid;
+    gap: 0.5rem;
+    padding: 1.25rem;
+    border: 1px solid var(--frame-rule);
+    border-radius: 0.75rem;
+    color: inherit;
+    text-decoration: none;
+}
+
+.steps a:hover,
+.steps a:focus-visible {
+    border-color: currentColor;
+}
+
+.steps h2 {
+    margin: 0;
+    font-size: 1.05rem;
+}
+
+.steps p {
+    margin: 0;
+    color: var(--frame-quiet);
+}

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>RFC 0009 — ui-accordion</title>
+        <link rel="stylesheet" href="prototype.css" />
+        <script type="module" src="./accordion.ts"></script>
+    </head>
+    <body>
+        <header>
+            <div class="top" data-frame></div>
+            <h1>Step 2 — <code>ui-accordion</code></h1>
+            <p>
+                The APG's accordion: each item's header is a button with
+                <code>aria-expanded</code>, alone in a heading whose level the host sets, and its
+                panel a region the button names. The arrows, Home and End move between the headers.
+                A closed panel is hidden <code>until-found</code>: search the page for
+                <em>invoice</em> and the panel that holds it opens.
+            </p>
+        </header>
+        <main>
+            <figure>
+                <figcaption>Several open at once</figcaption>
+                <div data-specimen>
+                    <ui-accordion>
+                        <ui-accordion-item open>
+                            <span slot="heading">How do I send an invoice?</span>
+                            <p>Open it, check the client's address, and press Send.</p>
+                        </ui-accordion-item>
+                        <ui-accordion-item>
+                            <span slot="heading">Can I change one once it is sent?</span>
+                            <p>No: send a credit note, and then a new invoice.</p>
+                        </ui-accordion-item>
+                        <ui-accordion-item>
+                            <span slot="heading">Where are the old ones kept?</span>
+                            <p>In the archive, for ten years, as the law asks.</p>
+                        </ui-accordion-item>
+                    </ui-accordion>
+                </div>
+            </figure>
+
+            <figure>
+                <figcaption>Exclusive, one open at most</figcaption>
+                <div data-specimen>
+                    <ui-accordion exclusive>
+                        <ui-accordion-item level="2" open>
+                            <span slot="heading">Personal</span>
+                            <p>Your name, your address and the language the app speaks.</p>
+                        </ui-accordion-item>
+                        <ui-accordion-item level="2">
+                            <span slot="heading">Business</span>
+                            <p>The company's name, its tax number and its bank.</p>
+                        </ui-accordion-item>
+                        <ui-accordion-item level="2">
+                            <span slot="heading">Notifications</span>
+                            <p>What the app tells you by email, and how often.</p>
+                        </ui-accordion-item>
+                    </ui-accordion>
+                </div>
+                <p>
+                    <code>exclusive</code> closes the others as one opens, which the accordion
+                    writes itself: no <code>name</code> groups panels kept in roots of their own.
+                </p>
+            </figure>
+        </main>
+    </body>
+</html>

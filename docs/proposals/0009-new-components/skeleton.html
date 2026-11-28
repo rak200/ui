@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>RFC 0009 — ui-skeleton</title>
+        <link rel="stylesheet" href="prototype.css" />
+        <script type="module" src="./skeleton.ts"></script>
+    </head>
+    <body>
+        <header>
+            <div class="top" data-frame></div>
+            <h1>Step 9 — <code>ui-skeleton</code></h1>
+            <p>
+                The shape of what is loading, drawn on the muted surface and hidden from the tree: a
+                reader hears nothing of it, and the region it stands in says it is busy with
+                <code>aria-busy</code>, which is the host's to write and take away. Nothing moves: a
+                shimmer is an effect, and reaches the skeleton in a pull request of its own.
+            </p>
+        </header>
+        <main>
+            <figure>
+                <figcaption>A card while its content loads</figcaption>
+                <div data-specimen role="group" aria-busy="true" aria-label="A client, loading">
+                    <div class="row" style="flex-wrap: nowrap; align-items: start">
+                        <ui-skeleton shape="circle"></ui-skeleton>
+                        <ui-skeleton lines="3" style="flex: 1"></ui-skeleton>
+                    </div>
+                    <ui-skeleton shape="block" style="--ui-skeleton-height: 6rem"></ui-skeleton>
+                </div>
+                <p>
+                    The region round the shapes carries <code>aria-busy="true"</code> until its
+                    content arrives.
+                </p>
+            </figure>
+
+            <figure>
+                <figcaption>Rows of a list</figcaption>
+                <div data-specimen>
+                    <ui-skeleton lines="1"></ui-skeleton>
+                    <ui-skeleton lines="1"></ui-skeleton>
+                    <ui-skeleton lines="1"></ui-skeleton>
+                </div>
+            </figure>
+        </main>
+    </body>
+</html>
