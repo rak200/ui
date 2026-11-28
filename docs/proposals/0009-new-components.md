@@ -235,7 +235,8 @@ be.
 - **Its tree scope, in its docblock**: which arrangement it takes, and why.
 - **Its interaction states, and no effect.** RFC 0004's catalogue and each theme's taste reach a new
   component in a pull request of their own, once it has landed, so that it is judged on its shape
-  before its motion.
+  before its motion. Which effects those are, and what the moments they answer are called, is
+  RFC 0013's.
 - **No category of tokens** unless one is measured missing. The outcome colours, the surfaces, the
   border, the space and the type scale cover every component above.
 - **Its density**: its height under RFC 0008's `compact`, tested, once that lands.
@@ -282,4 +283,6 @@ settled, and the proposed design above is written to them:
 - [RFC 0012](0012-seeing-under-a-dialog.md), whose placement on `<ui-dialog>` is the drawer this set
   leaves out.
 - [RFC 0004](0004-motion.md), whose catalogue reaches each new component once it lands.
+- [RFC 0013](0013-new-components-motion.md), which studies what of it reaches each, and the moments
+  of their own.
 - [RFC 0008](0008-density.md), the density each new component is tested under.
