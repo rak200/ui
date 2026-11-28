@@ -164,8 +164,10 @@ palette has, and four pairs nothing measures yet.
 | Combobox   | `<datalist>`, drawn differently by each engine           | the pattern ARCHITECTURE.md names as reopening a state machine       | high   |
 | Tree view  | nothing                                                  | the same                                                             | high   |
 
-**Two candidates are components that exist, drawn otherwise**, and go to RFC 0010: a **segmented
-control** is a radio group drawn as a row of buttons, and a **drawer** is a dialog against an edge.
+**Two candidates are components that exist, drawn otherwise**, and go elsewhere: a **segmented
+control** is a radio group drawn as a row of buttons, which RFC 0010 drew as its cards, and a
+**drawer** is a dialog against an edge, which RFC 0010 never built and RFC 0012 now proposes as a
+placement on `<ui-dialog>`.
 
 ## Proposed design
 
@@ -204,9 +206,23 @@ control** is a radio group drawn as a row of buttons, and a **drawer** is a dial
    `::file-selector-button` as a secondary `<ui-button>` is drawn, the chosen files listed by name,
    and a place to drop files for the pointer, the button staying the way in for everyone else.
 
-**Skeleton, stepper, avatar and pagination are left out for now**, each for the reason its row
-gives, and **the combobox and the tree view** are the proposals of their own ARCHITECTURE.md says
-they would be. The proposal stays in study, so another candidate can still join it.
+9. **`<ui-skeleton>`**: the shape of what is loading — lines of text, a block, a circle — drawn on
+   the muted surface and hidden from the tree. It announces nothing: `aria-busy` is the host's
+   region's, which the docs page says. A shimmer is an effect, which reaches it in a pull request of
+   its own.
+10. **`<ui-avatar>`**: the host's picture, rendered as an `<img>` with the alternative text it is
+    given, and the initials of a `name` where the picture fails, on a colour every palette is
+    measured for in `tests/tokens.test.ts`, as the outcome colours are.
+11. **`<ui-stepper>`**: an `<ol>` of the steps the host writes, the current one marked
+    `aria-current="step"`, and each step's state — done, current, to come — written in words a
+    reader hears as well as drawn.
+12. **`<ui-pagination>`**: a `<nav>` named by an attribute with a default, as the breadcrumb's is, and
+    the pages with their gaps, the current one marked `aria-current="page"`. Whether a page is a link
+    the host builds or a button that announces the page asked for is the API its pull request
+    decides, last of the set for that reason.
+
+**The combobox and the tree view** are the proposals of their own ARCHITECTURE.md says they would
+be.
 
 ### What each component brings with it
 
@@ -236,11 +252,15 @@ they would be. The proposal stays in study, so another candidate can still join 
 
 ## Decision
 
-**Not taken yet.** The proposal stays in study, so that more candidates can join it before its set
-is closed. Two questions are settled, and the proposed design above is written to them:
+**Not taken yet.** The proposal stays in study until its set is accepted. These questions are
+settled, and the proposed design above is written to them:
 
 1. **The accordion takes the APG's shape**, over the host's `<details name>`.
 2. **The popover, the slider and the file input join the five proposed.**
+3. **The eight keep their order**, the progress first for the busy button RFC 0010 waits on.
+4. **The skeleton, the avatar, the stepper and the pagination join the set**, after the eight, the
+   pagination last, since its API is still to decide.
+5. **The drawer is not a component of this set**: it is RFC 0012's placement on `<ui-dialog>`.
 
 ## Rollout
 
@@ -253,5 +273,7 @@ is closed. Two questions are settled, and the proposed design above is written t
 
 - [RFC 0010](0010-component-features.md), the features the components that exist gain, written
   beside this one.
+- [RFC 0012](0012-seeing-under-a-dialog.md), whose placement on `<ui-dialog>` is the drawer this set
+  leaves out.
 - [RFC 0004](0004-motion.md), whose catalogue reaches each new component once it lands.
 - [RFC 0008](0008-density.md), the density each new component is tested under.
