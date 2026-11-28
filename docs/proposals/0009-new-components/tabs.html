@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>RFC 0009 — ui-tabs</title>
+        <link rel="stylesheet" href="prototype.css" />
+        <script type="module" src="./tabs.ts"></script>
+    </head>
+    <body>
+        <header>
+            <div class="top" data-frame></div>
+            <h1>Step 4 — <code>ui-tabs</code></h1>
+            <p>
+                Over the tabs and panels the host writes: the roles, the ids and the one tab stop
+                are written onto them, so every reference stays in the host's tree. Tab reaches the
+                selected tab and then its panel; the arrows move along the tabs, mirrored right to
+                left, and select as they go, with Home and End at the ends. A panel not selected is
+                hidden <code>until-found</code>: search the page for <em>seats</em>, and its tab is
+                selected.
+            </p>
+        </header>
+        <main>
+            <figure>
+                <figcaption>Three tabs over three panels</figcaption>
+                <div data-specimen>
+                    <ui-tabs label="Account">
+                        <button type="button" slot="tab">Profile</button>
+                        <button type="button" slot="tab">Billing</button>
+                        <button type="button" slot="tab">Team</button>
+                        <div slot="panel">
+                            <p>Your name, your photo and the language the app speaks.</p>
+                        </div>
+                        <div slot="panel">
+                            <p>The card you pay with, and every invoice the app has sent you.</p>
+                        </div>
+                        <div slot="panel">
+                            <p>Who works in the workspace, and the seats left on your plan.</p>
+                        </div>
+                    </ui-tabs>
+                </div>
+                <p>
+                    The tabs are the host's buttons, slotted; the tab list is the component's, round
+                    them, which containment lets cross a root where a reference would not.
+                </p>
+            </figure>
+        </main>
+    </body>
+</html>
