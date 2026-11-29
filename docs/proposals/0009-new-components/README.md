@@ -47,4 +47,4 @@ components draw their moments offers each in a second row of the frame: `taste` 
 the theme's taste runs, and each effect is written on the root as a consumer choosing for the page
 writes it, under the property each component's query reads. The tastes are RFC 0013's table, in a
 block for each theme. The progress and the meter draw theirs so far: a value that moves, and the
-indeterminate loop at rest under the collapse.
+indeterminate loop three times slower under the collapse.

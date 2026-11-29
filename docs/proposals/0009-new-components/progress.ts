@@ -13,14 +13,14 @@
  *
  * **The indeterminate loop is the component's drawing, not an effect**, RFC 0013's fourth point. Its
  * period is no token, so the collapse does not take it to nothing; where the collapse is written,
- * the band fades where it stands instead of crossing, and the spinner's arc where it rests instead
- * of turning. It finds the collapse in the count the collapse takes to one, as the toast's ring
- * does, and in the reader's setting as well, which is how an engine with no container style query
- * reaches it — Firefox before 151.
+ * the band crosses three times slower and the spinner turns three times slower, the reading RFC
+ * 0013's Decision chose. It finds the collapse in the count the collapse takes to one, as the
+ * toast's ring does, and in the reader's setting as well, which is how an engine with no container
+ * style query reaches it — Firefox before 151.
  *
- * **The review compares five readings of less motion**, which the page draws side by side: `rest`
- * names the one a progress takes, and `resting` draws it whatever the motion, so all five can be
- * judged at once. Both are the review's, not the proposal's.
+ * **The review compared five readings of less motion**, which the page still draws side by side:
+ * `rest` names the one a progress takes, and `resting` draws it whatever the motion, so all five
+ * can be judged at once. Both are the review's, not the proposal's.
  */
 import { offer } from './frame.js';
 
@@ -92,32 +92,32 @@ function share(value: number, min: number, max: number): number {
 }
 
 /**
- * The readings of less motion the review compares, each under the host's `rest`, and each for the
- * bar and the spinner: `fade`, the proposal's and the default, rests the band in the middle and the
- * arc at the top and fades them; `slow` keeps them moving, three times slower; `pulse` fades the
- * whole track and the whole ring; `steps` moves them between places without sliding; `still` stops
- * them. `on` narrows each rule to the hosts that take it: every host, under the collapse and the
- * reader's setting, and a host marked `resting` whatever the motion, which the page's comparison is.
+ * The readings of less motion the review compared, each under the host's `rest`, and each for the
+ * bar and the spinner: `slow`, the one chosen and the default, keeps them moving three times slower;
+ * `fade` rests the band in the middle and the arc at the top and fades them; `pulse` fades the whole
+ * track and the whole ring; `steps` moves them between places without sliding; `still` stops them.
+ * `on` narrows each rule to the hosts that take it: every host, under the collapse and the reader's
+ * setting, and a host marked `resting` whatever the motion, which the page's comparison is.
  */
 function readings(on: string): CSSResult {
     return unsafeCSS(`
         :host(${on}:not([rest])) progress:indeterminate + .fill,
+        :host(${on}[rest='slow']) progress:indeterminate + .fill {
+            animation-duration: 4.2s;
+        }
+
+        :host(${on}[shape='round']:not([rest])) progress,
+        :host(${on}[shape='round'][rest='slow']) progress {
+            animation-duration: 2.7s;
+        }
+
         :host(${on}[rest='fade']) progress:indeterminate + .fill {
             inset-inline-start: 35%;
             animation: ui-progress-wait 2s ease-in-out infinite alternate;
         }
 
-        :host(${on}[shape='round']:not([rest])) progress,
         :host(${on}[shape='round'][rest='fade']) progress {
             animation: ui-progress-rest 2s ease-in-out infinite alternate;
-        }
-
-        :host(${on}[rest='slow']) progress:indeterminate + .fill {
-            animation-duration: 4.2s;
-        }
-
-        :host(${on}[shape='round'][rest='slow']) progress {
-            animation-duration: 2.7s;
         }
 
         :host(${on}[rest='pulse']) progress:indeterminate + .fill {
@@ -348,7 +348,7 @@ export class UiProgress extends LitElement {
 
     /**
      * The review's, and no part of the proposal: which reading of less motion the progress takes —
-     * `fade`, the proposal's, which none written means, `slow`, `pulse`, `steps` or `still`.
+     * `slow`, the one chosen, which none written means, `fade`, `pulse`, `steps` or `still`.
      */
     rest: 'fade' | 'slow' | 'pulse' | 'steps' | 'still' | undefined = undefined;
 

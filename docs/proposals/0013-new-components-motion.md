@@ -189,7 +189,7 @@ file's `enter` is its line in the list, and a badge has no moment.
 - **The progress and the meter draw their fill on an element of their own**, from the share they
   write, rather than through each engine's pseudo-element, so it moves in Firefox too, and the
   meter reads its region from the HTML standard's rule itself. That changes how RFC 0009's first
-  step draws its fill, so it is settled ahead of the rest, with the fourth point.
+  step draws its fill, so it wants settling ahead of the rest, as the fourth point was.
 - **The tabs' and the pagination's mark is anchored to the item chosen**, in the component's root,
   and glides on a transition, which Firefox skips, as it closes a popover at once: CSS where it has
   the primitive, by RFC 0004's fifth answer, over a script that would measure both items.
@@ -200,14 +200,18 @@ file's `enter` is its line in the list, and a badge has no moment.
 ### 4 — The indeterminate progress is the component's drawing, not an effect
 
 Its loop is the message, so it is no effect of the catalogue's and the collapse does not stop it:
-under reduced motion its band fades where it stands instead of crossing, at a period that is no
-token, for the dwell's reason, and it reads the collapse off the count, as the toast's ring does.
-It reads the reader's setting off the media query as well, since an engine with no container style
-query, Firefox before 151, sees no count, and would cross on for the reader who asked for less
-motion; the prototype rested the band and the spinner's arc under both in the three engines.
+under reduced motion its band crosses three times slower, and its spinner turns three times slower,
+at periods that are no token, for the dwell's reason; and it reads the collapse off the count, as
+the toast's ring does. It reads the reader's setting off the media query as well, since an engine
+with no container style query, Firefox before 151, sees no count, and would cross at full speed for
+the reader who asked for less motion; the prototype slowed the band and the ring under both in the
+three engines. Of the five readings the prototype drew, the slower crossing is the one the review
+chose: the band stays whole, so it keeps its contrast against the track where a fading one fell
+under 3:1, and it stays the movement a reader knows as work going on, at a third of its pace. Its
+cost is that a reader who asked for less motion still sees the band travel.
+
 Whether a theme's taste swaps the loop for one of the catalogue's, the scan or the sheen, is the
-review's; such a loop collapses as any effect does, back to the component's own. RFC 0009's first
-step needs this before it is built, so it can be settled ahead of the rest.
+review's; such a loop collapses as any effect does, back to the component's own.
 
 ### Alternatives, and what retired each
 
@@ -227,7 +231,12 @@ step needs this before it is built, so it can be settled ahead of the rest.
 
 ## Decision
 
-**Not taken yet.** The proposal is in study.
+**Not taken yet.** The proposal is in study. One question is settled, ahead of the rest since
+RFC 0009's first step needs it, and the proposed design above is written to it:
+
+1. **Under less motion, the indeterminate progress crosses three times slower**, and its spinner
+   turns three times slower: the second of the five readings the prototype drew, chosen over the
+   fade, whose band fell under 3:1 against its track at its faintest.
 
 ## Rollout
 
