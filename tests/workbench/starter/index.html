@@ -122,6 +122,16 @@
                     </table>
                 </ui-table>
 
+                <ui-alert variant="warning">
+                    <strong slot="heading">Two invoices are due this week</strong>
+                    Acme and Globex have not paid yet.
+                    <ui-button slot="actions" variant="secondary">Remind them</ui-button>
+                </ui-alert>
+                <p class="row">
+                    Invoice 4207 <ui-badge variant="danger">Overdue</ui-badge>
+                    <ui-badge variant="success">Paid</ui-badge> <ui-badge>Draft</ui-badge>
+                </p>
+
                 <ui-accordion exclusive>
                     <ui-accordion-item open>
                         <span slot="heading">How is a transfer sent?</span>

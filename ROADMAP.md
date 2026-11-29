@@ -3,10 +3,6 @@
 Pending work, ordered. Released history lives in [CHANGELOG.md](CHANGELOG.md); a delivered entry
 is **removed** by the pull request that delivers it, not annotated as done.
 
-## `<ui-alert>` and `<ui-badge>` (#524)
-
-The toast's variants in the page's flow, announcing nothing, and a word in an outcome colour.
-
 ## `<ui-tabs>` (#525)
 
 Over the tabs and panels the host gives it, the roving tabindex written onto them, and the

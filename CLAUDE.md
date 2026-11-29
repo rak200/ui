@@ -24,6 +24,7 @@ src/
 ├── tokens.ts        # the tokens: the two arrays, their values, and the emitted stylesheet
 ├── reference.ts     # how a component writes a token — internal, and the only importer of Lit here
 ├── accordion.ts     # <ui-accordion> and <ui-accordion-item> — the APG's accordion, drawn as a menu
+├── alert.ts         # <ui-alert> and <ui-badge> — the toast's variants in the page's flow, and a word
 ├── button.ts        # <ui-button>
 ├── card.ts          # <ui-card> — a surface, three regions, and the elevation category
 ├── check.ts         # the check's mark — internal, the tick and the dot played on a reader's change
@@ -66,6 +67,7 @@ tests/               # mirrors src/, one test file per unit
 ├── tokens.test.ts
 ├── reference.test.ts
 ├── accordion.test.ts
+├── alert.test.ts
 ├── button.test.ts
 ├── card.test.ts
 ├── check.test.ts
@@ -114,6 +116,7 @@ tests/               # mirrors src/, one test file per unit
 └── a11y.test.ts
 stories/             # mirrors src/ too — what the playground shows
 ├── accordion.stories.ts
+├── alert.stories.ts
 ├── button.stories.ts
 ├── card.stories.ts
 ├── checkbox.stories.ts
@@ -371,6 +374,12 @@ explains. This file restates none of them.
   is omitted rather than written blank. The `updated()` loop beside it says why the control is
   iterated rather than asserted — a null branch there is a coverage hole and an immortal mutant at
   once, and there is exactly one control to iterate.
+- **Why `ui-alert` announces nothing and claims no role, why its edge is the toast's token, and why
+  a badge is not filled** — the docblocks on `UiAlert` and `UiBadge` in `src/alert.ts`,
+  [ARCHITECTURE.md](ARCHITECTURE.md)'s paragraph on them, and `docs/alert.md`. The messages that
+  must be heard have the toaster's two regions; the alert draws the toast's glyphs, exported from
+  `src/toast.ts`, and its edge in `--ui-color-toast-edge`, so more contrast and Glass reach it as
+  they reach a toast; and its pairs are the ones `tests/tokens.test.ts` already floors.
 - **Why `ui-accordion` takes the APG's shape over the host's `<details name>`, keeps one item open
   itself, and moves the keys only from a header** — the docblocks on `UiAccordionItem` and
   `UiAccordion` in `src/accordion.ts`, [ARCHITECTURE.md](ARCHITECTURE.md)'s paragraph on it, and

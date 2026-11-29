@@ -180,6 +180,15 @@ draws the mixed state it was never asked for, floors itself at 24×24, and names
 `forced-colors` block. That list is the price of the decision rather than a set of extras, and it is
 the reason a component takes the drawing over only where the alternative is worse.
 
+**An alert announces nothing.** `<ui-alert>` is the toast's variants in the page's flow — the
+edge, the icon hidden from the tree, the message — and claims no role, as `<ui-card>` claims
+none: the messages that must be heard as they arrive already have the toaster's two regions,
+written before any message, which a role on an inserted element cannot supply, and the APG
+warns that interruptions hinder readers with visual and cognitive disabilities. Its edge is the
+toast's token, so a theme and more contrast move it as they move a toast's. `<ui-badge>` is a
+word in an outcome colour, edged in it and not filled, since a fill in each outcome would need a
+label no palette has, for what the word already says.
+
 **An accordion is the APG's, not the host's `<details>`.** `<ui-accordion-item>` renders its header,
 a button alone in a heading whose level the host sets, and its panel in one shadow root, so both
 references resolve. The platform's `<details name>` would open with no script and find for
