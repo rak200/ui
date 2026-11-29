@@ -6,10 +6,16 @@
  * API its pull request decides**, so the prototype draws both: given an `href` with `{page}` in it,
  * each page is a link to that address; given none, each is a button that announces `ui-page` with
  * the page asked for, and moves to it.
+ *
+ * **Its buttons are the library's**: each page a `<ui-button>`, the current one a primary and
+ * every other a secondary, as the previous and next are. A `<ui-button>` hands its own button no
+ * `aria-current`, so the current page says what it is in words hidden in its label, an attribute
+ * with a default, as every word a reader hears and the host did not write is. A `<ui-button>` is no
+ * link, so the links stay the component's own drawing, which the step's pull request settles.
  */
 import './frame.js';
 
-import { LitElement, css, html, type TemplateResult } from 'lit';
+import { LitElement, css, html, nothing, type TemplateResult } from 'lit';
 
 import { reference } from '../../../src/reference.js';
 
@@ -43,6 +49,7 @@ export class UiPagination extends LitElement {
         label: { type: String },
         previousLabel: { type: String, attribute: 'previous-label' },
         nextLabel: { type: String, attribute: 'next-label' },
+        currentLabel: { type: String, attribute: 'current-label' },
     };
 
     static override styles = css`
@@ -56,14 +63,30 @@ export class UiPagination extends LitElement {
             display: flex;
             flex-wrap: wrap;
             align-items: center;
-            gap: calc(${reference('--ui-space')} / 4);
+            gap: calc(${reference('--ui-space')} / 2);
             margin: 0;
             padding: 0;
             list-style: none;
         }
 
-        a,
-        button {
+        /* A page's number keeps its width as it changes, in a button of the library's as in a
+           link. */
+        ui-button {
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* What the current page is, in words a reader hears and nobody sees. */
+        .hidden {
+            position: absolute;
+            inline-size: 1px;
+            block-size: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
+        }
+
+        /* The links, which a <ui-button> cannot be: the component's own drawing. */
+        a {
             display: inline-grid;
             place-items: center;
             box-sizing: border-box;
@@ -80,29 +103,25 @@ export class UiPagination extends LitElement {
             cursor: pointer;
         }
 
-        a:hover,
-        button:hover:not(:disabled) {
+        a:hover {
             background: ${reference('--ui-color-hover')};
         }
 
-        [aria-current='page'] {
+        a[aria-current='page'] {
             border-color: ${reference('--ui-color-accent')};
             background: ${reference('--ui-color-accent')};
             color: ${reference('--ui-color-accent-contrast')};
         }
 
-        a:hover[aria-current='page'],
-        button:hover[aria-current='page'] {
+        a:hover[aria-current='page'] {
             background: ${reference('--ui-color-accent-hover')};
         }
 
-        a:focus-visible,
-        button:focus-visible {
+        a:focus-visible {
             outline: 2px solid ${reference('--ui-color-focus')};
             outline-offset: 2px;
         }
 
-        button:disabled,
         a[aria-disabled='true'] {
             color: ${reference('--ui-color-text-muted')};
             cursor: default;
@@ -114,7 +133,7 @@ export class UiPagination extends LitElement {
         }
 
         @media (forced-colors: active) {
-            [aria-current='page'] {
+            a[aria-current='page'] {
                 border-color: Highlight;
             }
         }
@@ -132,9 +151,14 @@ export class UiPagination extends LitElement {
     /** What the navigation is, which names it. */
     label = 'Pagination';
 
+    /** The previous page's label. */
     previousLabel = 'Previous';
 
+    /** The next page's label. */
     nextLabel = 'Next';
+
+    /** What a reader hears the current page's button is, after its number. */
+    currentLabel = 'current page';
 
     override render(): TemplateResult {
         return html`
@@ -152,22 +176,26 @@ export class UiPagination extends LitElement {
         `;
     }
 
-    /** One page's link or button, which is out of reach where the page is out of range. */
+    /**
+     * One page's link or button, which is out of reach where the page is out of range: a link the
+     * component draws, or a button of the library's, primary for the current page.
+     */
     #page(page: number, text: string): TemplateResult {
         const reachable = page >= 1 && page <= this.pages;
-        const current = text === String(this.current) ? 'page' : 'false';
+        const current = text === String(this.current);
 
         if (this.href !== '') {
             return reachable
-                ? html`<a href=${this.href.replace('{page}', String(page))} aria-current=${current}
+                ? html`<a
+                      href=${this.href.replace('{page}', String(page))}
+                      aria-current=${current ? 'page' : 'false'}
                       >${text}</a
                   >`
                 : html`<a aria-disabled="true">${text}</a>`;
         }
 
-        return html`<button
-            type="button"
-            aria-current=${current}
+        return html`<ui-button
+            variant=${current ? 'primary' : 'secondary'}
             ?disabled=${!reachable}
             @click=${() => {
                 this.current = page;
@@ -175,9 +203,10 @@ export class UiPagination extends LitElement {
                     new CustomEvent('ui-page', { detail: { page }, bubbles: true, composed: true }),
                 );
             }}
-        >
-            ${text}
-        </button>`;
+            >${text}${
+                current ? html`<span class="hidden">${this.currentLabel}</span>` : nothing
+            }</ui-button
+        >`;
     }
 }
 
