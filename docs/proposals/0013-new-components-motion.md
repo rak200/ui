@@ -114,6 +114,18 @@ toast's dwell is no token, because a dwell that collapsed would take the notice 
 asked for less motion; and the toast's ring stands down under `not style(--ui-iteration-settle: 1)`,
 the count the collapse takes to one.
 
+**The prototype draws five readings of less motion side by side**, each for the bar and the
+spinner, and each ran alike in Chromium, Firefox and WebKit: the band fading where it stands, the
+band crossing three times slower, the whole track pulsing, the band stepping between three places,
+and the band standing still. A sixth, one round and stopped, is the fifth once its round has run.
+
+**Measured: a band that fades leaves the floor a graphic is held to.** At its full strength the
+band stood 4.06:1 from its track in the default theme's light scheme and up to 15.30:1 in Matrix's
+dark one. Faded to 0.4, it fell to between 1.48:1 and 2.90:1 across the themes and schemes, under
+the 3:1 WCAG 1.4.11 asks of a graphic that carries meaning; holding 3:1 throughout means fading no
+lower than 0.82 in the default theme's light scheme, the narrowest. The pulse, whose fill covers the
+whole track, came within 1.10:1 of the bare track at its faintest.
+
 ### Simulation plan
 
 RFC 0009's [prototypes](0009-new-components/README.md) take each component's motion, page by page,
