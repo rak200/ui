@@ -4,6 +4,11 @@
  * own root, with the host's header text and content slotted. `exclusive` keeps one item open, which
  * the accordion writes itself, since no `name` groups panels in roots of their own. A closed panel
  * is hidden `until-found`, so the page's find opens it.
+ *
+ * **It is drawn as a menu is**: each header as the menu's item, the accordion bounded on every side
+ * as the menu's panel, with no shadow, since it lies in the page rather than over it, and a menu's
+ * separator between two items. An open item's header takes the accent and its label, so it stands
+ * apart from what it opened.
  */
 import './frame.js';
 
@@ -23,36 +28,68 @@ export class UiAccordionItem extends LitElement {
     static override styles = css`
         :host {
             display: block;
-            border-block-end: 1px solid ${reference('--ui-color-border')};
         }
 
         [role='heading'] {
             margin: 0;
         }
 
+        /* The header, as a menu's item: it fills the row, reads from its start, and is no shorter
+           than the 24px WCAG 2.2's 2.5.8 asks of a target. */
         button {
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: ${reference('--ui-space')};
             inline-size: 100%;
-            padding: ${reference('--ui-space')};
-            border: 0;
+            min-block-size: 24px;
+            box-sizing: border-box;
+            padding: calc(${reference('--ui-space')} / 2) ${reference('--ui-space')};
+            border: none;
+            border-radius: ${reference('--ui-radius')};
             background: none;
             color: inherit;
             font: inherit;
-            font-weight: 600;
             text-align: start;
             cursor: pointer;
+            transition: background-color ${reference('--ui-duration-state')}
+                ${reference('--ui-easing-state')};
         }
 
+        /* Lit under the pointer, as an item is. */
         button:hover {
             background: ${reference('--ui-color-hover')};
+        }
+
+        /* Open, the header takes the accent and the accent's label, a pair every palette holds at
+           4.5:1, so it stands apart from what it opened; under the pointer, the accent's own hover,
+           which the palettes hold at 4.5:1 with the same label. */
+        :host([open]) button {
+            background: ${reference('--ui-color-accent')};
+            color: ${reference('--ui-color-accent-contrast')};
+        }
+
+        :host([open]) button:hover {
+            background: ${reference('--ui-color-accent-hover')};
         }
 
         button:focus-visible {
             outline: 2px solid ${reference('--ui-color-focus')};
             outline-offset: -2px;
+        }
+
+        /* On the accent the ring goes outside, as a primary button's does: the focus is drawn in
+           the accent's colour, which a ring inside it would vanish into. */
+        :host([open]) button:focus-visible {
+            outline-offset: 2px;
+        }
+
+        @media (forced-colors: active) {
+            :host([open]) button {
+                forced-color-adjust: none;
+                background: Highlight;
+                color: HighlightText;
+            }
         }
 
         svg {
@@ -66,8 +103,9 @@ export class UiAccordionItem extends LitElement {
             rotate: 180deg;
         }
 
+        /* What the header opened, under it and from where its text starts. */
         [role='region'] {
-            padding: 0 ${reference('--ui-space')} ${reference('--ui-space')};
+            padding: calc(${reference('--ui-space')} / 2) ${reference('--ui-space')};
         }
     `;
 
@@ -135,11 +173,29 @@ export class UiAccordion extends LitElement {
     };
 
     static override styles = css`
+        /* Bounded on every side as a menu's panel is, with no shadow: it lies in the page. */
         :host {
-            display: block;
-            border-block-start: 1px solid ${reference('--ui-color-border')};
+            display: flex;
+            flex-direction: column;
+            padding: calc(${reference('--ui-space')} / 2);
+            border: 1px solid ${reference('--ui-color-border')};
+            border-radius: ${reference('--ui-radius')};
+            background: ${reference('--ui-color-surface-raised')};
             color: ${reference('--ui-color-text')};
             font-family: ${reference('--ui-font')};
+        }
+
+        /* Between two items, a menu's separator. */
+        ::slotted(ui-accordion-item:not(:first-child)) {
+            margin-block-start: calc(${reference('--ui-space')} / 2);
+            padding-block-start: calc(${reference('--ui-space')} / 2);
+            border-block-start: 1px solid ${reference('--ui-color-border')};
+        }
+
+        @media (forced-colors: active) {
+            :host {
+                border-color: CanvasText;
+            }
         }
     `;
 
