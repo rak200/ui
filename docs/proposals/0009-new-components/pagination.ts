@@ -2,14 +2,23 @@
  * Step 12's prototype: `<ui-pagination>`, a `<nav>` named by an attribute with a default, as the
  * breadcrumb's is, and the pages with their gaps, the current one marked `aria-current="page"`.
  *
- * **Whether a page is a link the host builds or a button that announces the page asked for is the
- * API its pull request decides**, so the prototype draws both: given an `href` with `{page}` in it,
- * each page is a link to that address; given none, each is a button that announces `ui-page` with
- * the page asked for, and moves to it.
+ * **A page is a link where the host gives an address, and a button where it gives none**: given an
+ * `href` with `{page}` in it, each page is a link to that address, for a page served by it; given
+ * none, each is a button that announces `ui-page` with the page asked for, and moves to it, for a
+ * list a script fills. How the address is written and what the event carries are the API its pull
+ * request decides.
+ *
+ * **Every page is the library's `<ui-button>`**: the current one a primary and every other a
+ * secondary, as the previous and the next are, so a page takes the button's look, its effects and
+ * every theme's taste. For the links, `<ui-button>` takes an `href`, and for the current page a
+ * `current`, which it writes on the link or the button it renders as `aria-current`, as it writes
+ * `pressed` as `aria-pressed`: the change step 12 asks of it, which `button.ts` stands in for until
+ * the library has it. A page out of reach is a disabled button, since a link has no state for it.
  */
 import './frame.js';
+import './button.js';
 
-import { LitElement, css, html, type TemplateResult } from 'lit';
+import { LitElement, css, html, nothing, type TemplateResult } from 'lit';
 
 import { reference } from '../../../src/reference.js';
 
@@ -56,67 +65,20 @@ export class UiPagination extends LitElement {
             display: flex;
             flex-wrap: wrap;
             align-items: center;
-            gap: calc(${reference('--ui-space')} / 4);
+            gap: calc(${reference('--ui-space')} / 2);
             margin: 0;
             padding: 0;
             list-style: none;
         }
 
-        a,
-        button {
-            display: inline-grid;
-            place-items: center;
-            box-sizing: border-box;
-            min-inline-size: 2.25rem;
-            min-block-size: 2.25rem;
-            padding: 0 calc(${reference('--ui-space')} * 0.75);
-            border: 1px solid transparent;
-            border-radius: ${reference('--ui-radius')};
-            background: none;
-            color: inherit;
-            font: inherit;
+        /* A page's number keeps its width as it changes. */
+        proposed-button {
             font-variant-numeric: tabular-nums;
-            text-decoration: none;
-            cursor: pointer;
-        }
-
-        a:hover,
-        button:hover:not(:disabled) {
-            background: ${reference('--ui-color-hover')};
-        }
-
-        [aria-current='page'] {
-            border-color: ${reference('--ui-color-accent')};
-            background: ${reference('--ui-color-accent')};
-            color: ${reference('--ui-color-accent-contrast')};
-        }
-
-        a:hover[aria-current='page'],
-        button:hover[aria-current='page'] {
-            background: ${reference('--ui-color-accent-hover')};
-        }
-
-        a:focus-visible,
-        button:focus-visible {
-            outline: 2px solid ${reference('--ui-color-focus')};
-            outline-offset: 2px;
-        }
-
-        button:disabled,
-        a[aria-disabled='true'] {
-            color: ${reference('--ui-color-text-muted')};
-            cursor: default;
         }
 
         .gap {
             padding-inline: calc(${reference('--ui-space')} / 2);
             color: ${reference('--ui-color-text-muted')};
-        }
-
-        @media (forced-colors: active) {
-            [aria-current='page'] {
-                border-color: Highlight;
-            }
         }
     `;
 
@@ -132,8 +94,10 @@ export class UiPagination extends LitElement {
     /** What the navigation is, which names it. */
     label = 'Pagination';
 
+    /** The previous page's label. */
     previousLabel = 'Previous';
 
+    /** The next page's label. */
     nextLabel = 'Next';
 
     override render(): TemplateResult {
@@ -152,32 +116,37 @@ export class UiPagination extends LitElement {
         `;
     }
 
-    /** One page's link or button, which is out of reach where the page is out of range. */
+    /**
+     * One page, a `<ui-button>`: a link to its address where the host gave one, a button that moves
+     * to it where the host gave none, and a disabled button where it is out of range; a primary for
+     * the current page, marked as the current one.
+     */
     #page(page: number, text: string): TemplateResult {
         const reachable = page >= 1 && page <= this.pages;
-        const current = text === String(this.current) ? 'page' : 'false';
+        const current = text === String(this.current);
+        const linked = reachable && this.href !== '';
 
-        if (this.href !== '') {
-            return reachable
-                ? html`<a href=${this.href.replace('{page}', String(page))} aria-current=${current}
-                      >${text}</a
-                  >`
-                : html`<a aria-disabled="true">${text}</a>`;
-        }
-
-        return html`<button
-            type="button"
-            aria-current=${current}
+        return html`<proposed-button
+            variant=${current ? 'primary' : 'secondary'}
+            href=${linked ? this.href.replace('{page}', String(page)) : nothing}
+            current=${current ? 'page' : nothing}
             ?disabled=${!reachable}
-            @click=${() => {
-                this.current = page;
-                this.dispatchEvent(
-                    new CustomEvent('ui-page', { detail: { page }, bubbles: true, composed: true }),
-                );
-            }}
-        >
-            ${text}
-        </button>`;
+            @click=${
+                linked
+                    ? nothing
+                    : () => {
+                          this.current = page;
+                          this.dispatchEvent(
+                              new CustomEvent('ui-page', {
+                                  detail: { page },
+                                  bubbles: true,
+                                  composed: true,
+                              }),
+                          );
+                      }
+            }
+            >${text}</proposed-button
+        >`;
     }
 }
 
