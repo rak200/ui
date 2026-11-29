@@ -1,3 +1,4 @@
+export { UiAccordion, UiAccordionItem } from './accordion.js';
 export { UiButton, type ButtonType, type ButtonVariant } from './button.js';
 export { UiCard } from './card.js';
 export { UiButtonGroup } from './group.js';

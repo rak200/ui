@@ -3,11 +3,6 @@
 Pending work, ordered. Released history lives in [CHANGELOG.md](CHANGELOG.md); a delivered entry
 is **removed** by the pull request that delivers it, not annotated as done.
 
-## `<ui-accordion>` (#523)
-
-The APG's accordion, each header a button in a heading the host levels, one item kept open where
-asked, a closed panel opened by the page's find, and the whole drawn as a menu.
-
 ## `<ui-alert>` and `<ui-badge>` (#524)
 
 The toast's variants in the page's flow, announcing nothing, and a word in an outcome colour.

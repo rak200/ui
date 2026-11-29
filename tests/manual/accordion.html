@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>An accordion, heard</title>
+        <!--
+            What a screen reader says of <ui-accordion>: its headers as headings, their state as it
+            changes, one open at most, and a closed panel the page's find opens (#523).
+
+            A step, not a test: no engine the suite drives is a screen reader, and none searches a
+            page, so what a reader hears and what the find opens are measured by a person. It lives
+            in tests/manual/ for the reasons interaction-states.mjs gives beside it.
+
+            ## Running it
+
+                npm run workbench -- --host
+
+            Then open /tests/manual/accordion.html at the network address Vite prints, on each
+            device. The page imports the package from src/, as a scratch page does, and has none of
+            the workbench's shell, which a screen reader would read along with it.
+
+            ## The pairs
+
+            NVDA with Firefox and with Chrome, and JAWS with Chrome, on Windows; VoiceOver with
+            Safari, on macOS and on iOS; TalkBack with Chrome, on Android.
+
+            ## Each case
+
+            Write down, word for word, what is announced at each step.
+
+            - Case 1: move through the page by heading, the reader's own key. Whether each header is
+              reached as a heading of the second level, and read as a button that is collapsed or
+              expanded.
+            - Case 2: press a closed header. Whether its new state is announced, and whether what
+              its panel holds is reached next.
+            - Case 3: in the exclusive accordion, open the second item. Whether the first closes,
+              and whether anything says so.
+            - Case 4: search the page for "archive" with the browser's own find. Whether the third
+              item opens and the match is shown, and in which browsers it is scrolled to.
+
+            ## Where it goes
+
+            A comment on #523, with the version of the screen reader, the browser and the system.
+            A header not reached as a heading, or a state not read, in some pair is a finding to
+            record against the pairing; a header with no name, or a find that opens nothing in an
+            engine past the floor, is a defect.
+        -->
+        <script type="module">
+            import '@rak200/ui';
+        </script>
+        <style>
+            body {
+                margin: 0;
+                padding: 1rem;
+                font-family: system-ui, sans-serif;
+            }
+
+            section {
+                display: grid;
+                gap: 0.5rem;
+                max-inline-size: 32rem;
+                margin-block-end: 2rem;
+            }
+
+            h1 {
+                font-size: 1.5rem;
+            }
+        </style>
+    </head>
+    <body>
+        <main>
+            <h1>An accordion, heard</h1>
+
+            <section>
+                <ui-accordion>
+                    <ui-accordion-item level="2">
+                        <span slot="heading">How do I send an invoice?</span>
+                        <p>Open it, check the client's address, and press Send.</p>
+                    </ui-accordion-item>
+                    <ui-accordion-item level="2">
+                        <span slot="heading">Can I change one once it is sent?</span>
+                        <p>No: send a credit note, and then a new invoice.</p>
+                    </ui-accordion-item>
+                    <ui-accordion-item level="2">
+                        <span slot="heading">Where are the old ones kept?</span>
+                        <p>In the archive, for ten years, as the law asks.</p>
+                    </ui-accordion-item>
+                </ui-accordion>
+            </section>
+
+            <section>
+                <ui-accordion exclusive>
+                    <ui-accordion-item level="2" open>
+                        <span slot="heading">Personal</span>
+                        <p>Your name, your address and the language the app speaks.</p>
+                    </ui-accordion-item>
+                    <ui-accordion-item level="2">
+                        <span slot="heading">Business</span>
+                        <p>The company's name, its tax number and its bank.</p>
+                    </ui-accordion-item>
+                </ui-accordion>
+            </section>
+        </main>
+    </body>
+</html>
