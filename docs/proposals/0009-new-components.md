@@ -228,10 +228,11 @@ placement on `<ui-dialog>`.
     `aria-current="step"`, and each step's state — done, current, to come — written in words a
     reader hears as well as drawn.
 12. **`<ui-pagination>`**: a `<nav>` named by an attribute with a default, as the breadcrumb's is, and
-    the pages with their gaps, the current one marked `aria-current="page"`. Whether a page is a link
-    the host builds or a button that announces the page asked for is the API its pull request
-    decides, last of the set for that reason. Its buttons are the library's `<ui-button>`, the
-    current page a primary one.
+    the pages with their gaps, the current one marked `aria-current="page"`. Each page is the
+    library's `<ui-button>`, the current page a primary one: a link where the host gives an address,
+    for which `<ui-button>` takes an `href` ahead of the step, and a button that announces the page
+    asked for where it gives none. How the address is written and what the event carries are the API
+    its pull request decides, last of the set for that reason.
 
 **The combobox and the tree view** are the proposals of their own ARCHITECTURE.md says they would
 be.
@@ -286,20 +287,25 @@ settled, and the proposed design above is written to them:
    to it, its foot flaring into a frame round the panels whose edge is the accent too, and the tab's
    label in the accent's label, its focus ring drawn inside in that label. It takes the accordion's
    reading of an open item, where the first drawing underlined the selected tab.
-8. **The pagination's buttons are the library's**: a primary `<ui-button>` for the current page and
-   a secondary one for every other, the previous and the next among them, so a page takes the
-   button's look, its effects and every theme's taste, where the first drawing drew buttons of its
-   own. A `<ui-button>` hands its own button no `aria-current`, so the current page says what it is
-   in words hidden in its label, and it is no link, so links the host's address builds are still
-   the component's own drawing: whether `<ui-button>` takes an `href`, a change of RFC 0010's kind,
-   or the pagination keeps to buttons, is left to the step's pull request with the rest of its API.
+8. **The pagination's pages are the library's buttons**: a primary `<ui-button>` for the current
+   page and a secondary one for every other, the previous and the next among them, so a page takes
+   the button's look, its effects and every theme's taste, where the first drawing drew buttons of
+   its own. **They are links where the host gives an address, and buttons where it gives none**, so
+   `<ui-button>` takes an `href`, the feature RFC 0010's catalogue priced and left out: a link
+   rendered in its `<button>`'s place, under the button's sheets. It takes a `current` beside it,
+   which it writes on the link or the button as `aria-current`, the way it writes `pressed` as
+   `aria-pressed`, so the current page is marked where a reader meets it and nowhere else. A page
+   out of reach is a disabled button, since a link has no state for it. How the address is written
+   and what the event carries are left to the step's pull request with the rest of its API.
 
 ## Rollout
 
 1. **One pull request for each step above**, in its order, each bringing its component whole: the
-   element, its tests, its story, its page in `docs/` and in `tests/manual/`. The last marks this
+   element, its tests, its story, its page in `docs/` and in `tests/manual/`. The twelfth follows
+   one of its own, which gives `<ui-button>` its `href` and its `current`. The last marks this
    proposal `Implemented`.
-2. **Each step enters ROADMAP.md with an issue of its own** once this proposal is accepted.
+2. **Each step enters ROADMAP.md with an issue of its own** once this proposal is accepted, and the
+   button's change with one too.
 
 ## Related
 

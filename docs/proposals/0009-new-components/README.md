@@ -35,8 +35,11 @@ collapse, read out of the sheet as the playground's control reads it, since a pa
 reader's setting.
 
 **Where the proposal leaves a question to a step's pull request, the page draws every answer**: the
-popover as a disclosure and as a dialog that is not modal, and the pagination's pages as links and
-as buttons.
+popover as a disclosure and as a dialog that is not modal.
+
+**A change a step asks of a component that exists is drawn by a stand-in**, since a tag is defined
+once a page: `button.ts` is `<ui-button>` with the `href` and the `current` the pagination's pages
+take, the library's button subclassed as `<proposed-button>`, its sheets written for a link as well.
 
 **Each component is one module beside its page**, a Lit element named as the package would name
 it, drawn with `reference()` from the token layer, so its states read the tokens a host sets and

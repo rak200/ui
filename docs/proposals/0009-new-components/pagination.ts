@@ -2,18 +2,21 @@
  * Step 12's prototype: `<ui-pagination>`, a `<nav>` named by an attribute with a default, as the
  * breadcrumb's is, and the pages with their gaps, the current one marked `aria-current="page"`.
  *
- * **Whether a page is a link the host builds or a button that announces the page asked for is the
- * API its pull request decides**, so the prototype draws both: given an `href` with `{page}` in it,
- * each page is a link to that address; given none, each is a button that announces `ui-page` with
- * the page asked for, and moves to it.
+ * **A page is a link where the host gives an address, and a button where it gives none**: given an
+ * `href` with `{page}` in it, each page is a link to that address, for a page served by it; given
+ * none, each is a button that announces `ui-page` with the page asked for, and moves to it, for a
+ * list a script fills. How the address is written and what the event carries are the API its pull
+ * request decides.
  *
- * **Its buttons are the library's**: each page a `<ui-button>`, the current one a primary and
- * every other a secondary, as the previous and next are. A `<ui-button>` hands its own button no
- * `aria-current`, so the current page says what it is in words hidden in its label, an attribute
- * with a default, as every word a reader hears and the host did not write is. A `<ui-button>` is no
- * link, so the links stay the component's own drawing, which the step's pull request settles.
+ * **Every page is the library's `<ui-button>`**: the current one a primary and every other a
+ * secondary, as the previous and the next are, so a page takes the button's look, its effects and
+ * every theme's taste. For the links, `<ui-button>` takes an `href`, and for the current page a
+ * `current`, which it writes on the link or the button it renders as `aria-current`, as it writes
+ * `pressed` as `aria-pressed`: the change step 12 asks of it, which `button.ts` stands in for until
+ * the library has it. A page out of reach is a disabled button, since a link has no state for it.
  */
 import './frame.js';
+import './button.js';
 
 import { LitElement, css, html, nothing, type TemplateResult } from 'lit';
 
@@ -49,7 +52,6 @@ export class UiPagination extends LitElement {
         label: { type: String },
         previousLabel: { type: String, attribute: 'previous-label' },
         nextLabel: { type: String, attribute: 'next-label' },
-        currentLabel: { type: String, attribute: 'current-label' },
     };
 
     static override styles = css`
@@ -69,73 +71,14 @@ export class UiPagination extends LitElement {
             list-style: none;
         }
 
-        /* A page's number keeps its width as it changes, in a button of the library's as in a
-           link. */
-        ui-button {
+        /* A page's number keeps its width as it changes. */
+        proposed-button {
             font-variant-numeric: tabular-nums;
-        }
-
-        /* What the current page is, in words a reader hears and nobody sees. */
-        .hidden {
-            position: absolute;
-            inline-size: 1px;
-            block-size: 1px;
-            overflow: hidden;
-            clip-path: inset(50%);
-            white-space: nowrap;
-        }
-
-        /* The links, which a <ui-button> cannot be: the component's own drawing. */
-        a {
-            display: inline-grid;
-            place-items: center;
-            box-sizing: border-box;
-            min-inline-size: 2.25rem;
-            min-block-size: 2.25rem;
-            padding: 0 calc(${reference('--ui-space')} * 0.75);
-            border: 1px solid transparent;
-            border-radius: ${reference('--ui-radius')};
-            background: none;
-            color: inherit;
-            font: inherit;
-            font-variant-numeric: tabular-nums;
-            text-decoration: none;
-            cursor: pointer;
-        }
-
-        a:hover {
-            background: ${reference('--ui-color-hover')};
-        }
-
-        a[aria-current='page'] {
-            border-color: ${reference('--ui-color-accent')};
-            background: ${reference('--ui-color-accent')};
-            color: ${reference('--ui-color-accent-contrast')};
-        }
-
-        a:hover[aria-current='page'] {
-            background: ${reference('--ui-color-accent-hover')};
-        }
-
-        a:focus-visible {
-            outline: 2px solid ${reference('--ui-color-focus')};
-            outline-offset: 2px;
-        }
-
-        a[aria-disabled='true'] {
-            color: ${reference('--ui-color-text-muted')};
-            cursor: default;
         }
 
         .gap {
             padding-inline: calc(${reference('--ui-space')} / 2);
             color: ${reference('--ui-color-text-muted')};
-        }
-
-        @media (forced-colors: active) {
-            a[aria-current='page'] {
-                border-color: Highlight;
-            }
         }
     `;
 
@@ -157,9 +100,6 @@ export class UiPagination extends LitElement {
     /** The next page's label. */
     nextLabel = 'Next';
 
-    /** What a reader hears the current page's button is, after its number. */
-    currentLabel = 'current page';
-
     override render(): TemplateResult {
         return html`
             <nav aria-label=${this.label}>
@@ -177,35 +117,35 @@ export class UiPagination extends LitElement {
     }
 
     /**
-     * One page's link or button, which is out of reach where the page is out of range: a link the
-     * component draws, or a button of the library's, primary for the current page.
+     * One page, a `<ui-button>`: a link to its address where the host gave one, a button that moves
+     * to it where the host gave none, and a disabled button where it is out of range; a primary for
+     * the current page, marked as the current one.
      */
     #page(page: number, text: string): TemplateResult {
         const reachable = page >= 1 && page <= this.pages;
         const current = text === String(this.current);
+        const linked = reachable && this.href !== '';
 
-        if (this.href !== '') {
-            return reachable
-                ? html`<a
-                      href=${this.href.replace('{page}', String(page))}
-                      aria-current=${current ? 'page' : 'false'}
-                      >${text}</a
-                  >`
-                : html`<a aria-disabled="true">${text}</a>`;
-        }
-
-        return html`<ui-button
+        return html`<proposed-button
             variant=${current ? 'primary' : 'secondary'}
+            href=${linked ? this.href.replace('{page}', String(page)) : nothing}
+            current=${current ? 'page' : nothing}
             ?disabled=${!reachable}
-            @click=${() => {
-                this.current = page;
-                this.dispatchEvent(
-                    new CustomEvent('ui-page', { detail: { page }, bubbles: true, composed: true }),
-                );
-            }}
-            >${text}${
-                current ? html`<span class="hidden">${this.currentLabel}</span>` : nothing
-            }</ui-button
+            @click=${
+                linked
+                    ? nothing
+                    : () => {
+                          this.current = page;
+                          this.dispatchEvent(
+                              new CustomEvent('ui-page', {
+                                  detail: { page },
+                                  bubbles: true,
+                                  composed: true,
+                              }),
+                          );
+                      }
+            }
+            >${text}</proposed-button
         >`;
     }
 }
