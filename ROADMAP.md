@@ -3,18 +3,11 @@
 Pending work, ordered. Released history lives in [CHANGELOG.md](CHANGELOG.md); a delivered entry
 is **removed** by the pull request that delivers it, not annotated as done.
 
-## `<ui-progress>` and `<ui-meter>` (#522)
-
-The first of [RFC 0009](docs/proposals/0009-new-components.md)'s twelve steps: each element beside
-its label, its fill on an element of its own, and a progress with no value indeterminate, drawn
-round where a spinner is asked for. The busy button below waits on it.
-
 ## A busy `<ui-button>` (#439)
 
 [RFC 0010](docs/proposals/0010-component-features.md)'s twelfth step, at the end of the list since
-its turn came before RFC 0009's progress landed, which it still waits on, the entry above; the
-`aria-disabled` button it rests on has landed. The last step left, which marks RFC 0010
-`Implemented`.
+its turn came before RFC 0009's progress landed. The progress has landed now, as has the
+`aria-disabled` button it rests on. The last step left, which marks RFC 0010 `Implemented`.
 
 ## `<ui-accordion>` (#523)
 

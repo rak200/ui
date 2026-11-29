@@ -34,6 +34,7 @@ import { UiDialog } from '../src/dialog.js';
 import { UiIcon } from '../src/icon.js';
 import { UiInput, UiTextarea } from '../src/input.js';
 import { UiMenu, rules as menuRules } from '../src/menu.js';
+import { UiMeter, UiProgress } from '../src/progress.js';
 import { UiRadio, UiRadioGroup } from '../src/radio.js';
 import { UiSelect } from '../src/select.js';
 import { rules as tableRules, UiTable, veils } from '../src/table.js';
@@ -1196,6 +1197,22 @@ describe('the compact density, as the browser applies it', () => {
             '<ui-tooltip><button type="button">Save</button><span slot="tip">Saves it.</span></ui-tooltip>',
             (region: HTMLElement) => length(one(region, '[slot="tip"]'), 'max-inline-size'),
         ],
+        [
+            "a progress's track",
+            '<ui-progress label="Uploading" value="0.4"></ui-progress>',
+            (region: HTMLElement) => height(within(region, 'ui-progress', 'progress')),
+        ],
+        [
+            "a meter's track",
+            '<ui-meter label="Storage" value="0.3"></ui-meter>',
+            (region: HTMLElement) => height(within(region, 'ui-meter', 'meter')),
+        ],
+        // A ring the size of an icon, which the text sizes, as it sizes a glyph.
+        [
+            'a spinner',
+            '<ui-progress label="Syncing" shape="round"></ui-progress>',
+            (region: HTMLElement) => height(within(region, 'ui-progress', 'progress')),
+        ],
         // A mark of the page's own, so no registry is asked for a glyph it does not hold.
         [
             'an icon',
@@ -1361,6 +1378,8 @@ describe('the references components write', () => {
         UiMenu.styles,
         // The rules the menu adopts into the tree its sections are in, as the table's are.
         menuRules,
+        UiMeter.styles,
+        UiProgress.styles,
         UiRadio.styles,
         UiRadioGroup.styles,
         UiSelect.styles,
@@ -2460,6 +2479,39 @@ describe('the contrast floors', () => {
                     );
 
                     expect(palette.glows ? Math.max(fill, mark) : fill).toBeGreaterThanOrEqual(3);
+                });
+
+                it("keeps a progress's fill, and a meter's in each region, at 3:1 against the track it fills", () => {
+                    // WCAG 1.4.11: the fill is the share done, which the eye reads against the
+                    // track it runs along, laid on the page or on a raised surface.
+                    for (const beside of outside(palette, scheme)) {
+                        const track = laid('--ui-color-surface-muted', beside, scheme, palette);
+
+                        for (const fill of [
+                            '--ui-color-accent',
+                            '--ui-color-success',
+                            '--ui-color-warning',
+                            '--ui-color-danger',
+                        ] as const) {
+                            expect(
+                                contrastRatio(laid(fill, track, scheme, palette), track),
+                                fill,
+                            ).toBeGreaterThanOrEqual(3);
+                        }
+                    }
+                });
+
+                it("edges a progress's track and a meter's where the whole ends, at 3:1 on one side of the edge", () => {
+                    // The muted track all but vanishes beside the page, 1.03 to 1.52:1, so its
+                    // edge is what says where the whole ends, which the share is read against —
+                    // a boundary, held as a field's is, on whichever side of it is higher.
+                    for (const beside of outside(palette, scheme)) {
+                        const track = laid('--ui-color-surface-muted', beside, scheme, palette);
+
+                        expect(
+                            eitherSide(paint('--ui-color-border'), track, beside),
+                        ).toBeGreaterThanOrEqual(3);
+                    }
                 });
 
                 it('edges what floats over the page in the text only when the reader asks', () => {

@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>A progress and a meter, heard</title>
+        <!--
+            What a screen reader says of <ui-progress> and <ui-meter>: a progress with a value,
+            one that moves, one with none, a spinner, and a meter in each of its regions (#522).
+
+            A step, not a test: no engine the suite drives is a screen reader, so what a reader
+            hears there is measured by a person, with the screen readers readers use. It lives in
+            tests/manual/ for the reasons interaction-states.mjs gives beside it.
+
+            ## Running it
+
+                npm run workbench -- --host
+
+            Then open /tests/manual/progress.html at the network address Vite prints, on each
+            device. The page imports the package from src/, as a scratch page does, and has none of
+            the workbench's shell, which a screen reader would read along with it.
+
+            ## The pairs
+
+            NVDA with Firefox and with Chrome, and JAWS with Chrome, on Windows; VoiceOver with
+            Safari, on macOS and on iOS; TalkBack with Chrome, on Android.
+
+            ## Each case
+
+            Move through the page with the reader's own reading keys, or by swiping on a phone, and
+            write down, word for word, what is announced at each element.
+
+            - Case 1: a progress at 40%. Whether its name and its value are read, and how the value
+              is said — a percentage, or a number against its max.
+            - Case 2: the same progress, moved by the button beside it. Whether the new value is
+              announced as it changes, unasked, or only once the reader returns to it.
+            - Case 3: a progress with no value. Whether it is read as busy, and not as empty or as
+              nought.
+            - Case 4: the spinner. Whether it is read as the progress in case 3 is, the ring adding
+              nothing a reader hears.
+            - Case 5: a meter in each region. Whether each is read as a meter with its value, and
+              that its label says what the value means — the region's colour is drawn and never
+              heard.
+
+            ## Where it goes
+
+            A comment on #522, with the version of the screen reader, the browser and the system.
+            A value announced in a pair as a raw number rather than a percentage is a finding to
+            record, not a defect of the element, which hands the platform its element; a progress
+            or a meter left without its name is a defect.
+        -->
+        <script type="module">
+            import '@rak200/ui';
+
+            const progress = document.querySelector('#moving');
+
+            document.querySelector('#advance').addEventListener('click', () => {
+                progress.value = (Math.round(((progress.value ?? 0) + 0.2) * 10) / 10) % 1.2;
+                progress.label = `Importing the statements, ${Math.round(progress.value * 100)}%`;
+            });
+        </script>
+        <style>
+            body {
+                margin: 0;
+                padding: 1rem;
+                font-family: system-ui, sans-serif;
+            }
+
+            section {
+                display: grid;
+                gap: 0.5rem;
+                max-inline-size: 24rem;
+                margin-block-end: 2rem;
+            }
+
+            h2 {
+                margin: 0;
+                font-size: 1.125rem;
+            }
+        </style>
+    </head>
+    <body>
+        <main>
+            <h1>A progress and a meter, heard</h1>
+
+            <section>
+                <h2>Case 1: a progress with a value</h2>
+                <ui-progress label="Uploading the statements, 40%" value="0.4"></ui-progress>
+            </section>
+
+            <section>
+                <h2>Case 2: a progress that moves</h2>
+                <ui-progress
+                    id="moving"
+                    label="Importing the statements, 0%"
+                    value="0"
+                ></ui-progress>
+                <button id="advance" type="button">Move it on</button>
+            </section>
+
+            <section>
+                <h2>Case 3: a progress with no value</h2>
+                <ui-progress label="Checking the archive"></ui-progress>
+            </section>
+
+            <section>
+                <h2>Case 4: a spinner</h2>
+                <ui-progress label="Syncing your files" shape="round"></ui-progress>
+            </section>
+
+            <section>
+                <h2>Case 5: a meter in each region</h2>
+                <ui-meter
+                    label="Storage, 30% used"
+                    value="0.3"
+                    low="0.6"
+                    high="0.85"
+                    optimum="0"
+                ></ui-meter>
+                <ui-meter
+                    label="Storage, 75% used — filling up"
+                    value="0.75"
+                    low="0.6"
+                    high="0.85"
+                    optimum="0"
+                ></ui-meter>
+                <ui-meter
+                    label="Storage, 95% used — nearly full"
+                    value="0.95"
+                    low="0.6"
+                    high="0.85"
+                    optimum="0"
+                ></ui-meter>
+            </section>
+        </main>
+    </body>
+</html>

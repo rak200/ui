@@ -91,6 +91,10 @@ const typing =
 /** Why a cursor moves no floor. */
 const noCursor = 'iOS draws no cursor, and an iPad shows its own pointer instead';
 
+/** Why a forced colour that keeps its own colour moves no floor. */
+const noForcedColours =
+    "Safari has no forced colours mode, so the forced-colors block src/progress.ts names it in never applies there; where the mode is, the fill and the spinner's arc keep the highlight it draws them in";
+
 /** Why a textarea's growth moves no floor. */
 const grows =
     "Firefox has none before 152, and there src/input.ts's textarea keeps the box at its rows and scrolls, as it always has: the least height it writes from the rows is the height the attribute draws";
@@ -116,6 +120,8 @@ const heard = {
     'css.properties.cursor.not-allowed': noCursor,
     'css.properties.field-sizing': grows,
     'css.properties.field-sizing.content': grows,
+    'css.properties.forced-color-adjust': noForcedColours,
+    'css.properties.forced-color-adjust.none': noForcedColours,
     'css.properties.mask.content-box':
         "Safari reads no content-box in the standard mask, and src/effects.ts cuts the edge's band with Safari's own prefixed mask first, which reads it, and the standard one after, which the other engines take and Safari drops",
     'css.properties.cursor.pointer': noCursor,
