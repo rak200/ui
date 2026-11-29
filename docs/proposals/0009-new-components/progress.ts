@@ -5,11 +5,11 @@
  * waits on.
  *
  * **Each draws its fill on an element of its own, from the share it writes**, RFC 0013's third
- * point. Painted through each engine's pseudo-element, a fill moved over a transition in Chromium
- * and WebKit and jumped in Firefox, where the bar is laid out rather than styled; so the engine's
- * bar is drawn in nothing, and the fill is a box over the track, hidden from the tree, as wide as
- * the share done. Its moment is `value`: `glide` moves it from where it stood, and `none` puts it
- * there at once.
+ * point, which its Decision settled. Painted through each engine's pseudo-element, a fill moved over
+ * a transition in Chromium and WebKit and jumped in Firefox, where the bar is laid out rather than
+ * styled; so the engine's bar is drawn in nothing, and the fill is a box over the track, hidden from
+ * the tree, as wide as the share done. Its moment is `value`: `glide` moves it from where it stood,
+ * and `none` puts it there at once.
  *
  * **The indeterminate loop is the component's drawing, not an effect**, RFC 0013's fourth point. Its
  * period is no token, so the collapse does not take it to nothing; where the collapse is written,

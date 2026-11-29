@@ -89,6 +89,12 @@ paints it — `::-webkit-progress-value`, `::-webkit-meter-optimum-value`, `::-m
 in Firefox 155, where the bar's size is laid out rather than styled. The slider's prototype already
 fills its track from a value it writes, in the two engines without `::-moz-range-progress`.
 
+**And one rule cannot reach both families.** A rule naming `::-webkit-progress-value` and
+`::-moz-progress-bar` in one selector list was dropped whole by Chromium 153 and WebKit 26.5, which
+do not know the second, and kept by Firefox 155, which takes an unknown `-webkit-` name. The
+progress's first prototype had written its forced-colors fill that way, and painted it in Firefox
+alone.
+
 **Drawn on an element of the component's own, the fill moves in the three.** On the progress's
 prototype, a box over the track, hidden from the tree and as wide as the share the component writes,
 glided to a new value in Chromium, Firefox and WebKit, and the meter's took its region's colour over
@@ -189,7 +195,7 @@ file's `enter` is its line in the list, and a badge has no moment.
 - **The progress and the meter draw their fill on an element of their own**, from the share they
   write, rather than through each engine's pseudo-element, so it moves in Firefox too, and the
   meter reads its region from the HTML standard's rule itself. That changes how RFC 0009's first
-  step draws its fill, so it wants settling ahead of the rest, as the fourth point was.
+  step draws its fill, so it is settled ahead of the rest, as the fourth point is.
 - **The tabs' and the pagination's mark is anchored to the item chosen**, in the component's root,
   and glides on a transition, which Firefox skips, as it closes a popover at once: CSS where it has
   the primitive, by RFC 0004's fifth answer, over a script that would measure both items.
@@ -227,16 +233,25 @@ review's; such a loop collapses as any effect does, back to the component's own.
 - **A `<button>` of the component's for the file input, opening the picker by `showPicker()`**: it
   would take every effect of the button's, at the cost of RFC 0009's design, the platform's control
   named by its own label.
-- **The value painted through each engine's pseudo-element**: its fill jumps in Firefox.
+- **The value painted through each engine's pseudo-element**: its fill jumps in Firefox, and no one
+  rule names both engines' families.
+- **A registered property painting a layer of the element's own background**: no element of its
+  own, but a layer's end cannot be rounded, and a property is registered once a page, a side effect
+  of the module the package already sets aside from mutation elsewhere.
 
 ## Decision
 
-**Not taken yet.** The proposal is in study. One question is settled, ahead of the rest since
-RFC 0009's first step needs it, and the proposed design above is written to it:
+**Not taken yet.** The proposal is in study. Two questions are settled, ahead of the rest since
+RFC 0009's first step needs them, and the proposed design above is written to them:
 
 1. **Under less motion, the indeterminate progress crosses three times slower**, and its spinner
    turns three times slower: the second of the five readings the prototype drew, chosen over the
    fade, whose band fell under 3:1 against its track at its faintest.
+2. **The progress and the meter draw their fill on an element of their own**, from the share they
+   write, over the track their platform element draws, and the meter reads its region by the HTML
+   standard's rule: the fill glides in the three engines, where each engine's pseudo-element jumped
+   in Firefox, and no rule has to name two families of prefixed pseudo-elements. Chosen over the
+   engines' own bars and over a registered property painting the element's background.
 
 ## Rollout
 
