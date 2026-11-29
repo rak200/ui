@@ -67,7 +67,11 @@ export class UiPopover extends LitElement {
             padding: ${reference('--ui-space')};
             border: 1px solid ${reference('--ui-color-border-overlay')};
             border-radius: ${reference('--ui-radius')};
+            /* A raised surface, as the menu's panel is: where a theme raises its surfaces as glass,
+               the fill lets the page through and the backdrop blurs it, so what the panel holds
+               is not read over the page's own text. */
             background: ${reference('--ui-color-surface-raised')};
+            backdrop-filter: ${reference('--ui-backdrop-raised')};
             box-shadow: ${reference('--ui-elevation-raised')};
             color: ${reference('--ui-color-text')};
         }
