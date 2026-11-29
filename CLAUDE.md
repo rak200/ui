@@ -331,6 +331,13 @@ explains. This file restates none of them.
   Each field's `willUpdate()` points at the button's for the reason. `tests/escaped.ts` is what
   turns a throw in the task a click or a key schedules into a failure, which the tooltip's suite
   captured through first.
+- **Why a busy `<ui-button>` refuses a press without `disabled`, is drawn as it rests, and draws its
+  ring and its word after a second** — the docblock on `UiButton` and the comments beside its busy
+  rules in `src/button.ts`, [ARCHITECTURE.md](ARCHITECTURE.md)'s paragraph on a button that cannot
+  be used now, and `docs/button.md`'s _`busy`_. RFC 0010 measured `disabled` taking the focus to
+  `<body>`. The second is a CSS animation's delay, `settling`, which the collapse leaves alone, and
+  the fades leave a busy button out inside `:where()`, so forced colours' GrayText still wins.
+  `tests/manual/button-busy.html` is where a person measures what a reader hears.
 - **Why an icon sits on the middle of its line by a baseline of its own, and how a control fits it
   to its label's line** — [ARCHITECTURE.md](ARCHITECTURE.md), _Glyphs are adopted, the delivery is
   owned_, the comments beside `:host` and `:host::before` in `src/icon.ts`, beside

@@ -3,12 +3,6 @@
 Pending work, ordered. Released history lives in [CHANGELOG.md](CHANGELOG.md); a delivered entry
 is **removed** by the pull request that delivers it, not annotated as done.
 
-## A busy `<ui-button>` (#439)
-
-[RFC 0010](docs/proposals/0010-component-features.md)'s twelfth step, at the end of the list since
-its turn came before RFC 0009's progress landed. The progress has landed now, as has the
-`aria-disabled` button it rests on. The last step left, which marks RFC 0010 `Implemented`.
-
 ## `<ui-accordion>` (#523)
 
 The APG's accordion, each header a button in a heading the host levels, one item kept open where

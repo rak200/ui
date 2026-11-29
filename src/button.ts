@@ -1,9 +1,17 @@
-import { LitElement, css, html, nothing, type TemplateResult } from 'lit';
+import { LitElement, css, html, nothing, unsafeCSS, type TemplateResult } from 'lit';
 import { Description } from './description.js';
 import { buttonEffects, pressed, usable } from './effects.js';
 import { reference } from './reference.js';
 import { followed } from './pointer.js';
+import './progress.js';
 import { arrive, watch } from './ring.js';
+
+/**
+ * How long a busy button waits before it draws its ring in its label's place, in seconds: Spectrum's
+ * second, so a task that ends sooner flashes nothing. A reading of how long a reader waits before an
+ * answer looks late rather than motion, so no token, and the collapse leaves it as it is.
+ */
+const settling = 1;
 
 /** How much visual weight a button carries, and a primary's weight in the danger. */
 export type ButtonVariant = 'primary' | 'secondary' | 'danger';
@@ -42,6 +50,14 @@ export type ButtonType = 'submit' | 'reset' | 'button';
  * cancelled and reaches neither the page nor the form, so <kbd>Enter</kbd> in a field sends nothing
  * by it either. Its
  * own button carries the state too, for a tree that does not take it from the element.
+ *
+ * **A busy button refuses a press and keeps its tab stop**, as one marked `aria-disabled` does:
+ * `disabled` would take the focus from the reader who pressed it, to `<body>`, measured in three
+ * engines for RFC 0010. It is drawn as it rests, its effects stood down, and after a second it draws
+ * the indeterminate ring of a `<ui-progress>` in its label's place, in the label's colour, keeping
+ * its width, and joins `busy-label` to its name: Spectrum's pending button, whose spinner waits a
+ * second so a quick task flashes nothing. What a reader hears as the name of a focused button
+ * changes is the reader's, which `tests/manual/button-busy.html` measures.
  *
  * @example
  * ```html
@@ -154,7 +170,15 @@ export class UiButton extends LitElement {
                 cursor: not-allowed;
             }
 
-            button.primary[aria-disabled='true'] {
+            /* A busy button refuses a press as one marked aria-disabled does, and is drawn as it
+               rests: the work is the page's answer to the reader, so the button does not fade. The
+               fades below leave it out inside :where(), which weighs nothing, so the forced
+               colours' GrayText still comes after them and wins. */
+            button[data-busy] {
+                cursor: progress;
+            }
+
+            button.primary[aria-disabled='true']:where(:not([data-busy])) {
                 background: color-mix(in srgb, ${reference('--ui-color-primary')} 50%, transparent);
                 color: color-mix(
                     in srgb,
@@ -163,7 +187,7 @@ export class UiButton extends LitElement {
                 );
             }
 
-            button.secondary[aria-disabled='true'] {
+            button.secondary[aria-disabled='true']:where(:not([data-busy])) {
                 background: color-mix(
                     in srgb,
                     ${reference('--ui-color-surface-control')} 50%,
@@ -271,6 +295,56 @@ export class UiButton extends LitElement {
                 background: ${reference('--ui-color-pressed')};
                 transition-duration: 0s;
             }
+
+            /* Busy, and settled into it: the ring in the label's place, the label kept where it was
+               so the button keeps its width, and the word that says it busy joined to its name. Both
+               wait a second, so a task that ends sooner changes nothing a reader sees or hears. */
+            .busy {
+                position: absolute;
+                inset: 0;
+                display: grid;
+                place-items: center;
+                pointer-events: none;
+                visibility: hidden;
+                animation: ui-busy-settle 0s ${unsafeCSS(String(settling))}s forwards;
+            }
+
+            button[data-busy] .label {
+                animation: ui-busy-label 0s ${unsafeCSS(String(settling))}s forwards;
+            }
+
+            /* The ring, drawn in the label's colour, the one colour every variant holds against its
+               own fill, and without its track, which a fill would show through. */
+            .busy ui-progress {
+                --ui-color-accent: currentColor;
+                --ui-color-surface-muted: transparent;
+                column-gap: 0;
+                /* The progress writes the text's colour on itself, which the ring's currentColor
+                   would read; the button's label is the colour it is drawn in. */
+                color: inherit;
+            }
+
+            /* Said and not seen, once the ring is drawn. */
+            .busy span {
+                position: absolute;
+                inline-size: 1px;
+                block-size: 1px;
+                overflow: hidden;
+                clip-path: inset(50%);
+                white-space: nowrap;
+            }
+
+            @keyframes ui-busy-settle {
+                to {
+                    visibility: visible;
+                }
+            }
+
+            @keyframes ui-busy-label {
+                to {
+                    opacity: 0;
+                }
+            }
         `,
         buttonEffects('button'),
     ];
@@ -300,6 +374,8 @@ export class UiButton extends LitElement {
         value: { type: String, reflect: true },
         toggle: { type: Boolean, reflect: true },
         pressed: { type: Boolean, reflect: true },
+        busy: { type: Boolean, reflect: true },
+        busyLabel: { type: String, attribute: 'busy-label' },
     };
 
     /**
@@ -342,6 +418,17 @@ export class UiButton extends LitElement {
      * written by the page, it says nothing. Reflected, so CSS can select on it.
      */
     pressed = false;
+
+    /**
+     * Whether the task the button started is still running. A busy button refuses a press and
+     * keeps its tab stop, as one marked `aria-disabled` does, and after a second draws the
+     * indeterminate ring in its label's place, keeping its width, and adds {@link busyLabel} to its
+     * name. Reflected, so CSS can select on it.
+     */
+    busy = false;
+
+    /** What a busy button adds to its name once its ring is drawn — `busy` unless the host says. */
+    busyLabel = 'busy';
 
     readonly #internals = this.attachInternals();
 
@@ -444,9 +531,13 @@ export class UiButton extends LitElement {
         });
     };
 
-    /** Whether the page marked the button `aria-disabled="true"`, which ARIA reads as disabled. */
+    /**
+     * Whether the button refuses a press while keeping its stop: it is busy, or the page marked it
+     * `aria-disabled="true"`, which ARIA reads as disabled. Its own button carries the state for
+     * both, so a reader hears it can not be used now, and the effects stand down by the guard.
+     */
     #refused(): boolean {
-        return this.getAttribute('aria-disabled') === 'true';
+        return this.busy || this.getAttribute('aria-disabled') === 'true';
     }
 
     /**
@@ -495,7 +586,10 @@ export class UiButton extends LitElement {
         return this.variant === 'danger' ? 'primary danger' : this.variant;
     }
 
-    /** A native `<button>` around the default slot, described by what a tooltip hands it. */
+    /**
+     * A native `<button>` around the default slot, described by what a tooltip hands it, and the
+     * ring and the word a busy one draws once it has settled.
+     */
     override render(): TemplateResult {
         return html`
             <button
@@ -504,13 +598,22 @@ export class UiButton extends LitElement {
                 aria-pressed=${this.toggle ? String(this.pressed) : nothing}
                 aria-disabled=${this.#refused() ? 'true' : nothing}
                 aria-describedby=${this.#description.described()}
+                ?data-busy=${this.busy}
                 part="button"
                 @focus=${arrive}
                 ${followed()}
                 @pointerdown=${pressed}
                 @keydown=${pressed}
             >
-                <slot></slot>
+                <span class="label"><slot></slot></span>
+                ${
+                    this.busy
+                        ? html`<span class="busy"
+                              ><span>${this.busyLabel}</span
+                              ><ui-progress shape="round" aria-hidden="true"></ui-progress
+                          ></span>`
+                        : nothing
+                }
                 <span class="edge" aria-hidden="true"></span>
             </button>
             ${this.#description.carrier()}

@@ -17,6 +17,7 @@ import '@rak200/ui';
 - [`type`](#type)
 - [`name` and `value`](#name-and-value)
 - [`toggle` and `pressed`](#toggle-and-pressed)
+- [`busy`](#busy)
 - [`ButtonVariant`](#buttonvariant)
 - [`ButtonType`](#buttontype)
 - [In a form](#in-a-form)
@@ -172,6 +173,35 @@ pressed or not. In forced colours a pressed toggle names the system's `Highlight
 `HighlightText`, which the mode keeps, as a checked box does.
 
 Both are reflected, so either can be selected on in CSS.
+
+## `busy`
+
+```html
+<ui-button busy>Save</ui-button>
+```
+
+**A busy button is one whose task is still running**, which a second press must not reach. It
+refuses a press as one marked `aria-disabled="true"` does — a click is cancelled, reaches no listener
+of yours, sends no form and turns no toggle — and it keeps its tab stop, where `disabled` would take
+the focus from the reader who pressed it, to `<body>`. Its own button carries `aria-disabled`, so a
+reader hears that it cannot be used now, and its effects stand down. It is drawn as it rests rather
+than faded, under the progress cursor: the work is the page's answer to the reader.
+
+**After a second it draws the indeterminate ring in its label's place**, the
+[`<ui-progress>`](progress.md) spinner in the label's colour, the label kept where it was so the
+button keeps its width, and its name gains `busy-label` — `busy` unless you write another, so
+_Save_ is heard as _Save busy_. A task that ends within the second changes nothing a reader sees or
+hears. Under less motion the ring turns three times slower, as every indeterminate progress does.
+
+| Attribute    | Type    | Default  | Means                                                      |
+| ------------ | ------- | -------- | ---------------------------------------------------------- |
+| `busy`       | boolean | `false`  | the task is running: no press, and the ring after a second |
+| `busy-label` | string  | `'busy'` | what the name gains once the ring is drawn                 |
+
+`busy` is reflected. Set it as the task starts and take it off as the task ends; the button is then
+as it was, the focus still on it. **What a reader hears as the name of a focused button changes is
+the reader's**: some announce it and some do not, which a person measures on
+`tests/manual/button-busy.html`.
 
 ## `ButtonVariant`
 

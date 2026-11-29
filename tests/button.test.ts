@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { cdp, userEvent } from 'vitest/browser';
+import { cdp, page, userEvent } from 'vitest/browser';
 // The playwright provider is what puts `send` on `CDPSession` — see `tokens.test.ts`,
 // which needs the same line for the same reason.
 import type {} from '@vitest/browser-playwright';
@@ -9,6 +9,7 @@ import { pointTo } from './pointing.js';
 import { mountStory } from './stories.js';
 import meta, {
     AriaDisabled,
+    Busy,
     Danger,
     Disabled,
     Primary,
@@ -925,6 +926,267 @@ describe('aria-disabled', () => {
         }
 
         expect(sent).toBe(0);
+    });
+});
+
+describe('busy', () => {
+    /** A task, so a click the element acts on a task later has been acted on. */
+    async function acted(element: UiButton): Promise<void> {
+        await new Promise((resolve) => {
+            setTimeout(resolve, 0);
+        });
+        await element.updateComplete;
+    }
+
+    /** What `selector` finds in the button's shadow root. */
+    function within(element: UiButton, selector: string): HTMLElement {
+        const found = element.shadowRoot?.querySelector<HTMLElement>(selector);
+
+        if (found === null || found === undefined) {
+            throw new Error(`no ${selector} in the button`);
+        }
+
+        return found;
+    }
+
+    /** Lets the second a busy button waits run out, as the page would, and nothing else. */
+    function settle(element: UiButton): void {
+        for (const animation of element.shadowRoot?.getAnimations() ?? []) {
+            if (
+                animation instanceof CSSAnimation &&
+                animation.animationName.startsWith('ui-busy')
+            ) {
+                animation.finish();
+            }
+        }
+    }
+
+    it('refuses a press and keeps its stop, its own button marked as one that cannot be used now', async () => {
+        const element = await mount('<ui-button busy>Save</ui-button>');
+
+        expect(inner(element).getAttribute('aria-disabled')).toBe('true');
+        expect(inner(element).disabled, 'never disabled, which takes the focus to <body>').toBe(
+            false,
+        );
+        expect(inner(element).hasAttribute('data-busy')).toBe(true);
+
+        await userEvent.tab();
+
+        expect(element.shadowRoot?.activeElement, 'tab reached it').toBe(inner(element));
+    });
+
+    it('keeps a click from the page, the form and the toggle', async () => {
+        const form = document.createElement('form');
+        let sent = 0;
+        let heard = 0;
+        const hear = (): void => {
+            heard += 1;
+        };
+
+        form.innerHTML =
+            '<ui-button busy>Send</ui-button><ui-button toggle busy type="button">Bold</ui-button>';
+        form.addEventListener('submit', (event) => {
+            event.preventDefault();
+            sent += 1;
+        });
+        document.body.append(form);
+
+        const [send, bold] = form.querySelectorAll('ui-button');
+
+        if (send === undefined || bold === undefined) {
+            throw new Error('the buttons are not there');
+        }
+
+        await send.updateComplete;
+        await bold.updateComplete;
+        document.addEventListener('click', hear);
+
+        try {
+            inner(send).click();
+            send.click();
+            inner(bold).click();
+            await acted(send);
+        } finally {
+            document.removeEventListener('click', hear);
+        }
+
+        expect(heard, 'no listener hears it').toBe(0);
+        expect(sent, 'the form is not sent').toBe(0);
+        expect(bold.pressed, 'the toggle does not turn').toBe(false);
+    });
+
+    it("sends nothing by Enter in a field, where it is the form's default button", async () => {
+        const form = document.createElement('form');
+        let sent = 0;
+
+        form.innerHTML =
+            '<ui-input label="Name" name="name"></ui-input><ui-button busy>Send</ui-button>';
+        form.addEventListener('submit', (event) => {
+            event.preventDefault();
+            sent += 1;
+        });
+        document.body.append(form);
+
+        const field = form.querySelector('ui-input');
+
+        await field?.updateComplete;
+        field?.shadowRoot?.querySelector('input')?.focus();
+        await userEvent.keyboard('{Enter}');
+
+        for (let task = 0; task < 2; task++) {
+            await new Promise((resolve) => {
+                setTimeout(resolve, 0);
+            });
+        }
+
+        expect(sent).toBe(0);
+    });
+
+    it.each([
+        ['a primary', 'primary', '--ui-color-primary', '--ui-color-primary-contrast'],
+        ['a secondary', 'secondary', '--ui-color-surface-control', '--ui-color-text'],
+    ] as const)(
+        'draws %s as it rests rather than faded, under a cursor that says the work goes on',
+        async (_, variant, fill, label) => {
+            const element = await mount(`<ui-button busy variant="${variant}">Save</ui-button>`);
+
+            element.style.setProperty(fill, 'rgb(0, 0, 255)');
+            element.style.setProperty(label, 'rgb(255, 0, 0)');
+            element.style.setProperty('--ui-duration-state', '0s');
+
+            const styles = getComputedStyle(inner(element));
+
+            expect(styles.backgroundColor, 'its fill, whole').toBe('rgb(0, 0, 255)');
+            expect(styles.color, 'its label, whole').toBe('rgb(255, 0, 0)');
+            expect(styles.cursor).toBe('progress');
+
+            await userEvent.hover(inner(element));
+
+            expect(background(element), 'and no answer to the pointer').toBe('rgb(0, 0, 255)');
+        },
+    );
+
+    it("waits a second, then draws the ring in its label's place and says it is busy", async () => {
+        const element = await mount('<ui-button busy>Save</ui-button>');
+        const ring = getComputedStyle(within(element, '.busy'));
+        const label = getComputedStyle(within(element, '.label'));
+
+        expect([ring.animationName, ring.animationDelay, ring.animationFillMode]).toEqual([
+            'ui-busy-settle',
+            '1s',
+            'forwards',
+        ]);
+        expect([label.animationName, label.animationDelay, label.animationFillMode]).toEqual([
+            'ui-busy-label',
+            '1s',
+            'forwards',
+        ]);
+        expect(ring.visibility, 'nothing drawn in the first second').toBe('hidden');
+        expect(label.opacity).toBe('1');
+        await expect
+            .element(page.getByRole('button', { name: 'Save', exact: true }))
+            .toBeInTheDocument();
+
+        settle(element);
+
+        expect(ring.visibility).toBe('visible');
+        expect(label.opacity).toBe('0');
+        await expect.element(page.getByRole('button', { name: 'Save busy' })).toBeInTheDocument();
+    });
+
+    it("keeps its width as the ring takes the label's place", async () => {
+        const host = document.createElement('div');
+
+        host.innerHTML =
+            '<ui-button>Save the report</ui-button><ui-button busy>Save the report</ui-button>';
+        document.body.append(host);
+
+        const [resting, busy] = host.querySelectorAll('ui-button');
+
+        if (resting === undefined || busy === undefined) {
+            throw new Error('the buttons are not there');
+        }
+
+        await resting.updateComplete;
+        await busy.updateComplete;
+        settle(busy);
+
+        expect(inner(busy).getBoundingClientRect().width).toBe(
+            inner(resting).getBoundingClientRect().width,
+        );
+    });
+
+    it("draws its ring in the label's colour, hidden from the tree, with no track for the fill to show through", async () => {
+        const element = await mount('<ui-button busy>Save</ui-button>');
+
+        settle(element);
+
+        const progress = within(element, 'ui-progress');
+        const drawn = progress.shadowRoot?.querySelector('progress');
+
+        if (drawn === null || drawn === undefined) {
+            throw new Error('the ring is not drawn');
+        }
+
+        const ring = getComputedStyle(drawn);
+
+        expect(ring.borderTopColor, "the button's label, not the page's text").toBe(
+            getComputedStyle(inner(element)).color,
+        );
+        expect(ring.borderRightColor).toBe('rgba(0, 0, 0, 0)');
+        expect(progress.getAttribute('aria-hidden')).toBe('true');
+        expect(getComputedStyle(progress).columnGap, 'so the ring is centred').toBe('0px');
+    });
+
+    it('says what busy-label says once the ring is drawn', async () => {
+        const element = await mount('<ui-button busy busy-label="saving">Save</ui-button>');
+
+        settle(element);
+
+        await expect.element(page.getByRole('button', { name: 'Save saving' })).toBeInTheDocument();
+    });
+
+    it('reflects busy, and lets go of all of it as the work ends', async () => {
+        const element = await mount('<ui-button>Save</ui-button>');
+        let heard = 0;
+
+        expect(element.shadowRoot?.querySelector('.busy'), 'a button at rest draws none').toBe(
+            null,
+        );
+
+        element.busy = true;
+        await element.updateComplete;
+
+        expect(element.hasAttribute('busy')).toBe(true);
+        expect(inner(element).getAttribute('aria-disabled')).toBe('true');
+
+        element.busy = false;
+        await element.updateComplete;
+        element.addEventListener('click', () => {
+            heard += 1;
+        });
+        inner(element).click();
+
+        expect([
+            element.hasAttribute('busy'),
+            inner(element).hasAttribute('aria-disabled'),
+            inner(element).hasAttribute('data-busy'),
+            element.shadowRoot?.querySelector('.busy') ?? null,
+            heard,
+        ]).toEqual([false, false, false, null, 1]);
+    });
+
+    it.each([
+        ['as it starts', false],
+        ['once its ring is drawn', true],
+    ])('meets the bar %s', async (_, settled) => {
+        const element = await mount('<ui-button busy>Save</ui-button>');
+
+        if (settled) {
+            settle(element);
+        }
+
+        await expectAccessible(element);
     });
 });
 
@@ -2764,6 +3026,7 @@ describe('ui-button stories', () => {
         ['Danger', Danger],
         ['Toggle', Toggle],
         ['AriaDisabled', AriaDisabled],
+        ['Busy', Busy],
         ['Disabled', Disabled],
         ['States', States],
     ] as const)('%s renders a real button and meets the bar', async (name, story) => {

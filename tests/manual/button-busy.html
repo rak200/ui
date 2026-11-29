@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>A busy button, heard</title>
+        <!--
+            What a screen reader says of a <ui-button busy>: the name of the focused button
+            changing as its ring is drawn, a task that ends before the ring, and a button already
+            busy when the reader reaches it (#439).
+
+            A step, not a test: no engine the suite drives is a screen reader, so what a reader
+            hears there is measured by a person, with the screen readers readers use. It lives in
+            tests/manual/ for the reasons interaction-states.mjs gives beside it.
+
+            ## Running it
+
+                npm run workbench -- --host
+
+            Then open /tests/manual/button-busy.html at the network address Vite prints, on each
+            device. The page imports the package from src/, as a scratch page does, and has none of
+            the workbench's shell, which a screen reader would read along with it.
+
+            ## The pairs
+
+            NVDA with Firefox and with Chrome, and JAWS with Chrome, on Windows; VoiceOver with
+            Safari, on macOS and on iOS; TalkBack with Chrome, on Android.
+
+            ## Each case
+
+            Put the focus on the case's button and press it; on a phone, double-tap it. Then write
+            down, word for word, what is announced while the button is busy, and as it ends.
+
+            - Case 1: a task of four seconds. Whether the name the button gains after a second —
+              "Save the report busy" — is announced unasked while the focus rests on it, and whether
+              it is announced as unavailable. As the task ends, whether anything is said, and that
+              the focus is still on the button.
+            - Case 2: a task of half a second, which ends before the ring is drawn. Nothing should
+              be announced beyond the press.
+            - Case 3: Tab onto the button, which is busy before the reader reaches it. What its name
+              and its state are read as. Then press it: nothing should happen.
+
+            ## Where it goes
+
+            A comment on #439, with the version of the screen reader, the browser and the system.
+            A name change no reader announces unasked is a finding to record, and the reason the
+            docs say a reader's announcement is the reader's; a button that loses the focus as it
+            becomes busy, or that answers a press while busy, is a defect.
+        -->
+        <script type="module">
+            import '@rak200/ui';
+
+            for (const [id, time] of [
+                ['long', 4000],
+                ['short', 500],
+            ]) {
+                const button = document.getElementById(id);
+
+                button.addEventListener('click', () => {
+                    button.busy = true;
+                    setTimeout(() => {
+                        button.busy = false;
+                    }, time);
+                });
+            }
+        </script>
+        <style>
+            body {
+                margin: 0;
+                padding: 1rem;
+                font-family: system-ui, sans-serif;
+            }
+
+            section {
+                display: grid;
+                gap: 0.5rem;
+                justify-items: start;
+                margin-block-end: 2rem;
+            }
+
+            h2 {
+                margin: 0;
+                font-size: 1.125rem;
+            }
+        </style>
+    </head>
+    <body>
+        <main>
+            <h1>A busy button, heard</h1>
+
+            <section>
+                <h2>Case 1: a task of four seconds</h2>
+                <ui-button id="long" type="button">Save the report</ui-button>
+            </section>
+
+            <section>
+                <h2>Case 2: a task of half a second</h2>
+                <ui-button id="short" type="button">Save the draft</ui-button>
+            </section>
+
+            <section>
+                <h2>Case 3: busy before the reader reaches it</h2>
+                <ui-button busy type="button">Export the ledger</ui-button>
+            </section>
+        </main>
+    </body>
+</html>
