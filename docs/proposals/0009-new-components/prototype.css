@@ -145,6 +145,14 @@ figure > p {
     margin: 0;
 }
 
+/* One reading of a moment, a bar and a ring side by side. */
+[data-specimen] .reading {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 12rem);
+    gap: 0.5rem 1.5rem;
+    align-items: end;
+}
+
 /* The index's cards, one for each step. */
 .steps {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));

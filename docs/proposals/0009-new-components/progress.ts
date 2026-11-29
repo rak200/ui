@@ -13,14 +13,18 @@
  *
  * **The indeterminate loop is the component's drawing, not an effect**, RFC 0013's fourth point. Its
  * period is no token, so the collapse does not take it to nothing; where the collapse is written,
- * the band fades where it stands instead of crossing, and the spinner's arc where it rests instead
- * of turning. It finds the collapse in the count the collapse takes to one, as the toast's ring
- * does, and in the reader's setting as well, which is how an engine with no container style query
- * reaches it — Firefox before 151.
+ * the band crosses three times slower and the spinner turns three times slower, the reading RFC
+ * 0013's Decision chose. It finds the collapse in the count the collapse takes to one, as the
+ * toast's ring does, and in the reader's setting as well, which is how an engine with no container
+ * style query reaches it — Firefox before 151.
+ *
+ * **The review compared five readings of less motion**, which the page still draws side by side:
+ * `rest` names the one a progress takes, and `resting` draws it whatever the motion, so all five
+ * can be judged at once. Both are the review's, not the proposal's.
  */
 import { offer } from './frame.js';
 
-import { LitElement, css, html, unsafeCSS, type TemplateResult } from 'lit';
+import { LitElement, css, html, unsafeCSS, type CSSResult, type TemplateResult } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
 
 import { query } from '../../../src/motion.js';
@@ -87,18 +91,63 @@ function share(value: number, min: number, max: number): number {
     return max > min ? Math.min(1, Math.max(0, (value - min) / (max - min))) : 0;
 }
 
-/** The progress's reading of less motion: the band at rest in the middle, and the arc at rest. */
-const resting = css`
-    progress:indeterminate + .fill,
-    :host(:dir(rtl)) progress:indeterminate + .fill {
-        inset-inline-start: 35%;
-        animation: ui-progress-wait 2s ease-in-out infinite alternate;
-    }
+/**
+ * The readings of less motion the review compared, each under the host's `rest`, and each for the
+ * bar and the spinner: `slow`, the one chosen and the default, keeps them moving three times slower;
+ * `fade` rests the band in the middle and the arc at the top and fades them; `pulse` fades the whole
+ * track and the whole ring; `steps` moves them between places without sliding; `still` stops them.
+ * `on` narrows each rule to the hosts that take it: every host, under the collapse and the reader's
+ * setting, and a host marked `resting` whatever the motion, which the page's comparison is.
+ */
+function readings(on: string): CSSResult {
+    return unsafeCSS(`
+        :host(${on}:not([rest])) progress:indeterminate + .fill,
+        :host(${on}[rest='slow']) progress:indeterminate + .fill {
+            animation-duration: 4.2s;
+        }
 
-    :host([shape='round']) progress {
-        animation: ui-progress-rest 2s ease-in-out infinite alternate;
-    }
-`;
+        :host(${on}[shape='round']:not([rest])) progress,
+        :host(${on}[shape='round'][rest='slow']) progress {
+            animation-duration: 2.7s;
+        }
+
+        :host(${on}[rest='fade']) progress:indeterminate + .fill {
+            inset-inline-start: 35%;
+            animation: ui-progress-wait 2s ease-in-out infinite alternate;
+        }
+
+        :host(${on}[shape='round'][rest='fade']) progress {
+            animation: ui-progress-rest 2s ease-in-out infinite alternate;
+        }
+
+        :host(${on}[rest='pulse']) progress:indeterminate + .fill {
+            inset-inline-start: 0;
+            inline-size: 100%;
+            animation: ui-progress-pulse 2s ease-in-out infinite alternate;
+        }
+
+        :host(${on}[shape='round'][rest='pulse']) progress {
+            animation: ui-progress-ring 2s ease-in-out infinite alternate;
+        }
+
+        :host(${on}[rest='steps']) progress:indeterminate + .fill {
+            animation: ui-progress-steps 2.4s step-end infinite;
+        }
+
+        :host(${on}[shape='round'][rest='steps']) progress {
+            animation: ui-progress-turn 2.4s steps(4, end) infinite;
+        }
+
+        :host(${on}[rest='still']) progress:indeterminate + .fill {
+            inset-inline-start: 35%;
+            animation: none;
+        }
+
+        :host(${on}[shape='round'][rest='still']) progress {
+            animation: none;
+        }
+    `);
+}
 
 /** The condition each effect of the progress is drawn under, by moment and effect. */
 const progressIs = query('progress');
@@ -109,6 +158,8 @@ export class UiProgress extends LitElement {
         max: { type: Number },
         label: { type: String },
         shape: { type: String, reflect: true },
+        rest: { type: String, reflect: true },
+        resting: { type: Boolean, reflect: true },
     };
 
     static override styles = [
@@ -211,16 +262,57 @@ export class UiProgress extends LitElement {
 
             /* Less motion, written by the collapse or asked for by the reader. */
             @container style(--ui-iteration-settle: 1) {
-                ${resting}
+                ${readings('')}
             }
 
             @media (prefers-reduced-motion: reduce) {
-                ${resting}
+                ${readings('')}
             }
+
+            ${readings('[resting]')}
 
             @keyframes ui-progress-wait {
                 to {
                     opacity: 0.4;
+                }
+            }
+
+            @keyframes ui-progress-pulse {
+                from {
+                    opacity: 0.15;
+                }
+
+                to {
+                    opacity: 0.6;
+                }
+            }
+
+            @keyframes ui-progress-steps {
+                0% {
+                    inset-inline-start: 0%;
+                }
+
+                33.333% {
+                    inset-inline-start: 35%;
+                }
+
+                66.667%,
+                100% {
+                    inset-inline-start: 70%;
+                }
+            }
+
+            @keyframes ui-progress-ring {
+                from {
+                    border-color: ${reference('--ui-color-surface-muted')};
+                }
+
+                to {
+                    border-color: color-mix(
+                        in srgb,
+                        ${reference('--ui-color-accent')} 60%,
+                        ${reference('--ui-color-surface-muted')}
+                    );
                 }
             }
 
@@ -253,6 +345,15 @@ export class UiProgress extends LitElement {
 
     /** `bar`, the default, or `round` for a spinner. */
     shape: 'bar' | 'round' = 'bar';
+
+    /**
+     * The review's, and no part of the proposal: which reading of less motion the progress takes —
+     * `slow`, the one chosen, which none written means, `fade`, `pulse`, `steps` or `still`.
+     */
+    rest: 'fade' | 'slow' | 'pulse' | 'steps' | 'still' | undefined = undefined;
+
+    /** The review's too: draws the progress in its reading of less motion, whatever the motion. */
+    resting = false;
 
     override render(): TemplateResult {
         const fill =
