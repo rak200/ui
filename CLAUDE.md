@@ -43,6 +43,7 @@ src/
 ├── next.ts          # the next tip — internal, a tip glided over from the one closed just before
 ├── passage.ts       # a surface's passage in script — internal, its pieces and its grain, one filter
 ├── pointer.ts       # the pointer engine — internal, where the pointer is for the lights that follow it
+├── progress.ts      # <ui-progress> and <ui-meter> — the platform's element, and a fill of their own
 ├── radio.ts         # <ui-radio-group> and <ui-radio> — the drawing, over a group the platform runs
 ├── rain.ts          # the scrim's rain — internal, falling code drawn on a canvas in the accent
 ├── reach.ts         # whether the keys reach an element — internal, read off its kind
@@ -82,6 +83,7 @@ tests/               # mirrors src/, one test file per unit
 ├── next.test.ts
 ├── passage.test.ts
 ├── pointer.test.ts
+├── progress.test.ts
 ├── radio.test.ts
 ├── rain.test.ts
 ├── reach.test.ts
@@ -117,6 +119,7 @@ stories/             # mirrors src/ too — what the playground shows
 ├── icon.stories.ts
 ├── input.stories.ts
 ├── menu.stories.ts
+├── progress.stories.ts
 ├── radio.stories.ts
 ├── select.stories.ts
 ├── table.stories.ts
@@ -358,6 +361,14 @@ explains. This file restates none of them.
   is omitted rather than written blank. The `updated()` loop beside it says why the control is
   iterated rather than asserted — a null branch there is a coverage hole and an immortal mutant at
   once, and there is exactly one control to iterate.
+- **Why a progress and a meter draw their fill on an element of their own, why the meter reads its
+  region itself, why the track is edged, and why the indeterminate loop slows rather than stops
+  under reduced motion** — the docblocks in `src/progress.ts`, [ARCHITECTURE.md](ARCHITECTURE.md)'s
+  _The platform owns what the platform is good at_ and _Motion is tokens, and reduced motion is one
+  rule_, and `docs/progress.md`. RFC 0013 settled the fill and the loop: an engine's pseudo-element
+  fill jumps in Firefox, and a loop whose motion is the message keeps a period that is no token, as
+  the toast's dwell does. The track's edge and the fill are floored in `tests/tokens.test.ts`, which
+  measured the muted track at 1.03 to 1.52:1 beside the page.
 - **Why `ui-toaster` renders two live regions into its shadow root, when every other ARIA
   relationship here is light-DOM only** — the docblock on `UiToaster` in `src/toast.ts`, and
   [ARCHITECTURE.md](ARCHITECTURE.md), _Containment is the one relationship that does cross_. A

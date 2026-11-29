@@ -180,6 +180,19 @@ draws the mixed state it was never asked for, floors itself at 24×24, and names
 `forced-colors` block. That list is the price of the decision rather than a set of extras, and it is
 the reason a component takes the drawing over only where the alternative is worse.
 
+**A progress and a meter keep their element and draw their own fill.** `<ui-progress>` and
+`<ui-meter>` render the platform's `<progress>` and `<meter>`, so the role, the value a reader hears
+and the indeterminate state stay the platform's. What the platform draws there does not survive a
+theme: each engine paints the value through pseudo-elements of its own family, a selector list
+naming both families is dropped whole by an engine that knows one, and Firefox lays its bar out
+rather than styling it, so a fill painted there jumps where the other two move it — measured for
+RFC 0013. So the engine's bar is drawn in nothing, and the fill is a box of the component's over the
+track, as wide as the share it writes. The meter reads its region off `low`, `high` and `optimum` by
+the HTML standard's rule, since no engine says which region it drew, and draws it in the outcome
+colours. The track is edged in a field's boundary colour: the muted surface it is drawn in stood at
+1.03 to 1.52:1 beside the page, measured over every palette, and its end is what the share is read
+against.
+
 ## The browser floor
 
 **Chrome and Edge 144, Firefox 148 and Safari 26.2, on iOS as well**, and the same numbers on
@@ -569,6 +582,14 @@ an infinite loop runs on in all three engines.
 That is the argument for motion being tokens at all, and it is stronger than the theming one: a
 hardcoded `150ms` is not merely un-overridable, it is an accessibility defect that every component
 would otherwise have to fix on its own.
+
+**One loop is slowed rather than collapsed: the indeterminate progress's**, whose motion is the
+message — a band that stopped would read as stuck, the case WCAG's understanding of 2.2.2 names as
+motion that is essential. Its periods are no token, as the toast's dwell is none, and for a reader
+who asked for less motion its band crosses three times slower and its spinner turns three times
+slower. It reads the collapse off the count the collapse takes to one, and the reader's setting off
+the media query, which an engine with no container style query still reaches. RFC 0013 chose it over
+a band that fades, which fell under 3:1 against the track at its faintest.
 
 ### Which effect runs is the consumer's
 
