@@ -182,58 +182,58 @@ placement on `<ui-dialog>`.
 1. **`<ui-progress>` and `<ui-meter>`**, first because RFC 0010's busy button draws its ring with
    the indeterminate progress. Each renders its element beside its label; a progress with no `value`
    is indeterminate, and drawn round where the host asks for a spinner. How each draws its fill, and
-   the indeterminate loop under less motion, are settled in RFC 0013's Decision.
+   the indeterminate loop under less motion, are settled in RFC 0013's Decision. #522
 2. **`<ui-accordion>`, in the APG's shape.** Each item renders its header — a `button` with
    `aria-expanded`, alone in a heading whose level the host sets — and its panel, both in its own
    root, with the host's header text and content slotted. An `exclusive` attribute keeps one item
    open, which the accordion writes itself, a few lines, since no `name` groups panels in roots of
    their own. A closed panel is hidden `until-found`, so the page's find opens it. It is drawn as a
    menu is: each header as the menu's item, the accordion bounded on every side as the menu's
-   panel, and an open item's header in the accent, with the accent's label.
+   panel, and an open item's header in the accent, with the accent's label. #523
 3. **`<ui-alert>` and `<ui-badge>`.** An alert is the toast's variants in the page's flow — the
    edge, the icon hidden from the tree, the message, room for a heading and for actions — and
    announces nothing. A badge is a word in an outcome colour, edged in it, on the surface. Neither
    claims a role, as `<ui-card>` claims none, and a message in either says what happened in words,
-   as a toast's does.
+   as a toast's does. #524
 4. **`<ui-tabs>`**, over the tabs and panels the host gives it: the roles, the ids and the roving
    tabindex written onto them, as the menu writes onto its items; the arrows and their mirror, Home,
    End and automatic activation; every panel but the selected one hidden `until-found`. The
    selected tab takes the accent and runs into the panel's edge, the accent too, as a browser's
-   selected tab runs into its page.
+   selected tab runs into its page. #525
 5. **`<ui-breadcrumb>`**: a `<nav>` named by an attribute with a default, as `dismiss-label` is,
    and a list item for each link the host slots. The last link takes `aria-current="page"`, and the
-   separators are drawn with an empty alternative text.
+   separators are drawn with an empty alternative text. #526
 6. **`<ui-popover>`**, the menu's arrangement round any content. It renders its trigger and its
    panel in one root, so `aria-expanded` and `aria-controls` resolve, and slots the host's content
    into the panel, which `popover="auto"` lifts, dismisses on a click outside and closes on Escape,
    hung from its trigger by anchor positioning as the menu's is. What it is to a reader — a
    disclosure, or a dialog that is not modal — and where the focus goes as it opens, its pull
-   request decides.
+   request decides. #527
 7. **`<ui-slider>`**, a seventh form control: an `<input type="range">` beside its label in one
    root, joined to the form as every field is, its thumb drawn under both engine families'
    pseudo-elements and floored at 24px, and the track filled up to the value — through
-   `::-moz-range-progress` in Firefox, and a value the component writes in the other two.
+   `::-moz-range-progress` in Firefox, and a value the component writes in the other two. #528
 8. **`<ui-file>`**, an eighth: an `<input type="file">` beside its label, its button drawn through
    `::file-selector-button` as a secondary `<ui-button>` is drawn, and the chosen files listed by
    name, each with a button that takes it out, in a box edged as a field's is, where the pointer
-   drops files, the button staying the way in for everyone else.
+   drops files, the button staying the way in for everyone else. #529
 
 9. **`<ui-skeleton>`**: the shape of what is loading — lines of text, a block, a circle — drawn on
    the muted surface and hidden from the tree. It announces nothing: `aria-busy` is the host's
    region's, which the docs page says. A shimmer is an effect, which reaches it in a pull request of
-   its own.
+   its own. #530
 10. **`<ui-avatar>`**: the host's picture, rendered as an `<img>` with the alternative text it is
     given, and the initials of a `name` where the picture fails, on a colour every palette is
-    measured for in `tests/tokens.test.ts`, as the outcome colours are.
+    measured for in `tests/tokens.test.ts`, as the outcome colours are. #531
 11. **`<ui-stepper>`**: an `<ol>` of the steps the host writes, the current one marked
     `aria-current="step"`, and each step's state — done, current, to come — written in words a
-    reader hears as well as drawn.
+    reader hears as well as drawn. #532
 12. **`<ui-pagination>`**: a `<nav>` named by an attribute with a default, as the breadcrumb's is, and
     the pages with their gaps, the current one marked `aria-current="page"`. Each page is the
     library's `<ui-button>`, the current page a primary one: a link where the host gives an address,
-    for which `<ui-button>` takes an `href` ahead of the step, and a button that announces the page
-    asked for where it gives none. How the address is written and what the event carries are the API
-    its pull request decides, last of the set for that reason.
+    for which `<ui-button>` takes an `href` ahead of the step, #533, and a button that announces the
+    page asked for where it gives none. How the address is written and what the event carries are
+    the API its pull request decides, last of the set for that reason. #534
 
 **The combobox and the tree view** are the proposals of their own ARCHITECTURE.md says they would
 be.
@@ -313,14 +313,17 @@ which the proposed design is written:
    file's name, and the focus goes on to the next file's. Where the field takes several, files
    chosen or dropped again join the list rather than take its place, a file already there once.
 
+It is built in the design's order, each step an issue of its own, #522 to #532 and #534, and the
+button's change ahead of the twelfth, #533.
+
 ## Rollout
 
-1. **One pull request for each step above**, in its order, each bringing its component whole: the
-   element, its tests, its story, its page in `docs/` and in `tests/manual/`. The twelfth follows
-   one of its own, which gives `<ui-button>` its `href` and its `current`. The last marks this
-   proposal `Implemented`.
-2. **Each step enters ROADMAP.md with an issue of its own** once this proposal is accepted, and the
-   button's change with one too.
+1. **One pull request for each step above**, in its order, each bringing its component whole — the
+   element, its tests, its story, its page in `docs/` and in `tests/manual/` — and closing the issue
+   named at its end. The twelfth follows #533, which gives `<ui-button>` its `href` and its
+   `current`. The last pull request marks this proposal `Implemented`.
+2. **Each step is in ROADMAP.md with its issue**, and the button's change with #533; the pull
+   request that delivers each removes it.
 
 ## Related
 
