@@ -22,7 +22,7 @@ Then open the address Vite prints. The dev server compiles `src/` directly, so n
 | `breadcrumb.html` | 5 — a breadcrumb of four levels, and a long one named in the page's language         |
 | `popover.html`    | 6 — a popover read as a disclosure, and as a dialog that is not modal                |
 | `slider.html`     | 7 — two sliders in a form, which sends and resets their values                       |
-| `file.html`       | 8 — a file field taking several files, chosen or dropped                             |
+| `file.html`       | 8 — a file field taking several files, chosen or dropped, and taking them out        |
 | `skeleton.html`   | 9 — a card and a list while they load, in a region that says it is busy              |
 | `avatar.html`     | 10 — a picture, a picture that fails, initials, three sizes                          |
 | `stepper.html`    | 11 — the third of four steps, and a stepper in the page's language                   |

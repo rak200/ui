@@ -214,8 +214,9 @@ placement on `<ui-dialog>`.
    pseudo-elements and floored at 24px, and the track filled up to the value — through
    `::-moz-range-progress` in Firefox, and a value the component writes in the other two.
 8. **`<ui-file>`**, an eighth: an `<input type="file">` beside its label, its button drawn through
-   `::file-selector-button` as a secondary `<ui-button>` is drawn, the chosen files listed by name,
-   and a place to drop files for the pointer, the button staying the way in for everyone else.
+   `::file-selector-button` as a secondary `<ui-button>` is drawn, and the chosen files listed by
+   name, each with a button that takes it out, in a box edged as a field's is, where the pointer
+   drops files, the button staying the way in for everyone else.
 
 9. **`<ui-skeleton>`**: the shape of what is loading — lines of text, a block, a circle — drawn on
    the muted surface and hidden from the tree. It announces nothing: `aria-busy` is the host's
@@ -297,6 +298,12 @@ settled, and the proposed design above is written to them:
    `aria-pressed`, so the current page is marked where a reader meets it and nowhere else. A page
    out of reach is a disabled button, since a link has no state for it. How the address is written
    and what the event carries are left to the step's pull request with the rest of its API.
+9. **The file field is a box, and a file chosen can be taken out**: one edge, in a field's colour,
+   round the button, the line under it and the files chosen, where the first drawing's dashed edge
+   round the button alone was too faint to read as the field's and left the list outside it. Each
+   file has a button of its own that takes it out, named by an attribute with a default and the
+   file's name, and the focus goes on to the next file's. Where the field takes several, files
+   chosen or dropped again join the list rather than take its place, a file already there once.
 
 ## Rollout
 
