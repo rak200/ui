@@ -197,7 +197,9 @@ placement on `<ui-dialog>`.
    as a toast's does.
 4. **`<ui-tabs>`**, over the tabs and panels the host gives it: the roles, the ids and the roving
    tabindex written onto them, as the menu writes onto its items; the arrows and their mirror, Home,
-   End and automatic activation; every panel but the selected one hidden `until-found`.
+   End and automatic activation; every panel but the selected one hidden `until-found`. The
+   selected tab takes the accent and runs into the panel's edge, the accent too, as a browser's
+   selected tab runs into its page.
 5. **`<ui-breadcrumb>`**: a `<nav>` named by an attribute with a default, as `dismiss-label` is,
    and a list item for each link the host slots. The last link takes `aria-current="page"`, and the
    separators are drawn with an empty alternative text.
@@ -226,9 +228,11 @@ placement on `<ui-dialog>`.
     `aria-current="step"`, and each step's state — done, current, to come — written in words a
     reader hears as well as drawn.
 12. **`<ui-pagination>`**: a `<nav>` named by an attribute with a default, as the breadcrumb's is, and
-    the pages with their gaps, the current one marked `aria-current="page"`. Whether a page is a link
-    the host builds or a button that announces the page asked for is the API its pull request
-    decides, last of the set for that reason.
+    the pages with their gaps, the current one marked `aria-current="page"`. Each page is the
+    library's `<ui-button>`, the current page a primary one: a link where the host gives an address,
+    for which `<ui-button>` takes an `href` ahead of the step, and a button that announces the page
+    asked for where it gives none. How the address is written and what the event carries are the API
+    its pull request decides, last of the set for that reason.
 
 **The combobox and the tree view** are the proposals of their own ARCHITECTURE.md says they would
 be.
@@ -278,13 +282,30 @@ settled, and the proposed design above is written to them:
    with no edge at the sides, could not be told from the content an open item showed; lit with the
    hover colour, as an open submenu's trigger is, the open header was told apart, and the review
    took the accent instead.
+7. **The selected tab takes the accent, and runs into the panel's edge**, as a browser's selected
+   tab runs into its page: a mark of the component's own in the accent, under the tab and anchored
+   to it, its foot flaring into a frame round the panels whose edge is the accent too, and the tab's
+   label in the accent's label, its focus ring drawn inside in that label. It takes the accordion's
+   reading of an open item, where the first drawing underlined the selected tab.
+8. **The pagination's pages are the library's buttons**: a primary `<ui-button>` for the current
+   page and a secondary one for every other, the previous and the next among them, so a page takes
+   the button's look, its effects and every theme's taste, where the first drawing drew buttons of
+   its own. **They are links where the host gives an address, and buttons where it gives none**, so
+   `<ui-button>` takes an `href`, the feature RFC 0010's catalogue priced and left out: a link
+   rendered in its `<button>`'s place, under the button's sheets. It takes a `current` beside it,
+   which it writes on the link or the button as `aria-current`, the way it writes `pressed` as
+   `aria-pressed`, so the current page is marked where a reader meets it and nowhere else. A page
+   out of reach is a disabled button, since a link has no state for it. How the address is written
+   and what the event carries are left to the step's pull request with the rest of its API.
 
 ## Rollout
 
 1. **One pull request for each step above**, in its order, each bringing its component whole: the
-   element, its tests, its story, its page in `docs/` and in `tests/manual/`. The last marks this
+   element, its tests, its story, its page in `docs/` and in `tests/manual/`. The twelfth follows
+   one of its own, which gives `<ui-button>` its `href` and its `current`. The last marks this
    proposal `Implemented`.
-2. **Each step enters ROADMAP.md with an issue of its own** once this proposal is accepted.
+2. **Each step enters ROADMAP.md with an issue of its own** once this proposal is accepted, and the
+   button's change with one too.
 
 ## Related
 

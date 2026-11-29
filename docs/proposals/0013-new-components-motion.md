@@ -13,8 +13,8 @@ theme chose there, or has moments no taste names: a panel opening in the page's 
 a value moving, a page still loading.
 
 **A moment's name is public from the first release that draws it**, by RFC 0004's amendment, so the
-first component to have one would name it for the rest unseen: the tabs' mark would move as the
-pagination's does, and the progress's fill as the meter's. This proposal studies the new
+first component to have one would name it for the rest unseen: the meter's fill would move by the
+progress's moment, and the tabs' mark by the progress's effect. This proposal studies the new
 components' motion together, before the first of them lands, and decides which of the page's
 moments each answers, which moments it has of its own and what they are called, what each theme's
 taste chooses there, and how each is drawn where the platform leaves a gap. What a component is at
@@ -147,15 +147,15 @@ person's to check, on a page in `tests/manual/`, since no driver here searches a
 ### 1 — Which of the page's moments each component answers
 
 - **A button answers them as a button.** The popover's trigger takes the button's sheet under its
-  own taste name, as the menu's does.
+  own taste name, as the menu's does. The pagination's pages are the library's `<ui-button>`, so
+  they answer them under the button's own.
 - **A form control answers the form's.** The slider and the file input take the label at the focus
   and an error, and the pointer's and the focus's kinds as far as their pseudo-elements draw them:
   the effects on the control's own properties, and none of those on a layer, each left out with that
   reason on its page. The slider draws its focus round the whole control, where the ring lands, or
   hands the ring its thumb's box; the prototype draws both.
-- **An item answers with its colour, as the menu's do.** The tabs, the pagination's pages, the
-  accordion's headers and the breadcrumb's links take no sheet and fly no ring; their moment is
-  their own.
+- **An item answers with its colour, as the menu's do.** The tabs, the accordion's headers and the
+  breadcrumb's links take no sheet and fly no ring; their moment is their own.
 - **The alert arrives and leaves as a card does, and answers neither the pointer nor a focus
   within**: it is a message in the page's flow, which nothing asks the reader to point at.
 
@@ -164,24 +164,23 @@ person's to check, on a page in `tests/manual/`, since no driver here searches a
 Each name below is the moment's, and each effect one the catalogue already draws where a component
 that exists draws its like; a blank is left to the review of the prototypes.
 
-| Component  | Moment   | Default | Matrix      | Glass    | Its like                                 |
-| ---------- | -------- | ------- | ----------- | -------- | ---------------------------------------- |
-| popover    | `enter`  |         | glitch      | refocus  | the menu's panel; a cascade needs items  |
-| popover    | `exit`   | fold    | glitch      | defocus  | the menu's panel                         |
-| alert      | `enter`  | fade    | materialize | dissolve | the card                                 |
-| alert      | `exit`   | fade    | erode       | dissolve | the card                                 |
-| accordion  | `enter`  |         |             |          | none: an overlay's never moves the page  |
-| accordion  | `exit`   |         |             |          | none                                     |
-| accordion  | `caret`  | flip    | flip        | flip     | the menu's caret                         |
-| tabs       | `select` | glide   | glide       | glide    | the ring and the next tip                |
-| pagination | `select` | glide   | glide       | glide    | the tabs                                 |
-| progress   | `value`  | glide   | glide       | glide    | the tabs' mark                           |
-| meter      | `value`  | glide   | glide       | glide    | the progress                             |
-| skeleton   | `busy`   | shimmer | scan        | shimmer  | the button's sheen and scan              |
-| avatar     | `enter`  | fade    | pop         | refocus  | the icon, whose draw follows its strokes |
-| stepper    | `check`  | draw    | draw        | draw     | the checkbox                             |
-| file       | `enter`  | glow    | glow        | glow     | a table's row as it is added             |
-| file       | `drop`   |         |             |          | none                                     |
+| Component | Moment   | Default | Matrix      | Glass    | Its like                                 |
+| --------- | -------- | ------- | ----------- | -------- | ---------------------------------------- |
+| popover   | `enter`  |         | glitch      | refocus  | the menu's panel; a cascade needs items  |
+| popover   | `exit`   | fold    | glitch      | defocus  | the menu's panel                         |
+| alert     | `enter`  | fade    | materialize | dissolve | the card                                 |
+| alert     | `exit`   | fade    | erode       | dissolve | the card                                 |
+| accordion | `enter`  |         |             |          | none: an overlay's never moves the page  |
+| accordion | `exit`   |         |             |          | none                                     |
+| accordion | `caret`  | flip    | flip        | flip     | the menu's caret                         |
+| tabs      | `select` | glide   | glide       | glide    | the ring and the next tip                |
+| progress  | `value`  | glide   | glide       | glide    | the tabs' mark                           |
+| meter     | `value`  | glide   | glide       | glide    | the progress                             |
+| skeleton  | `busy`   | shimmer | scan        | shimmer  | the button's sheen and scan              |
+| avatar    | `enter`  | fade    | pop         | refocus  | the icon, whose draw follows its strokes |
+| stepper   | `check`  | draw    | draw        | draw     | the checkbox                             |
+| file      | `enter`  | glow    | glow        | glow     | a table's row as it is added             |
+| file      | `drop`   |         |             |          | none                                     |
 
 **`glide` is one effect**: what marks a place moves there from the place it marked before, as the
 ring flies from the control the reader saw it on last and the next tip from the one before it. A
@@ -196,9 +195,9 @@ file's `enter` is its line in the list, and a badge has no moment.
   write, rather than through each engine's pseudo-element, so it moves in Firefox too, and the
   meter reads its region from the HTML standard's rule itself. That changes how RFC 0009's first
   step draws its fill, so it is settled ahead of the rest, as the fourth point is.
-- **The tabs' and the pagination's mark is anchored to the item chosen**, in the component's root,
-  and glides on a transition, which Firefox skips, as it closes a popover at once: CSS where it has
-  the primitive, by RFC 0004's fifth answer, over a script that would measure both items.
+- **The tabs' mark is anchored to the tab chosen**, in the component's root, and glides on a
+  transition, which Firefox skips, as it closes a popover at once: CSS where it has the primitive,
+  by RFC 0004's fifth answer, over a script that would measure both tabs.
 - **A loop that waits — the skeleton's — collapses to one round**, since its shape already says
   that something is loading; it brings a count the collapse takes to one, as RFC 0004 has each name
   arrive with the first effect that reads it.
