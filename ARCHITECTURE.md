@@ -341,6 +341,15 @@ enabled again, and nothing called it back. So each element writes its own `disab
 attribute before it renders and gives its controls `:disabled`, which takes both. The attribute
 stays the host's, and `disabled` reads `false` under a disabled fieldset, as on a native control.
 
+**A button that cannot be used now keeps its stop.** `disabled` takes the focus from the reader
+who pressed a button, to `<body>`, in all three engines, measured for RFC 0010. So a `<ui-button>`
+the page marks `aria-disabled="true"`, and one that is `busy`, refuse a press without it: the click
+is cancelled before any listener hears it, no form is acted on, and their own button carries
+`aria-disabled` for the tree. A busy button is drawn as it rests rather than faded, and after a
+second — Spectrum's, so a quick task flashes nothing — draws the indeterminate ring of a
+`<ui-progress>` in its label's place and joins a word to its name. What a reader hears of that
+change is the reader's, which a person measures.
+
 **The attribute pass-through is a declared API rather than a forwarding table.** Each element
 declares the attributes it accepts, and the objection this shape used to answer — _no pass-through
 list to fall out of step with `type`, `inputmode` or whatever comes next_ — is answered differently

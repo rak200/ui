@@ -21,7 +21,7 @@ descends from one written elsewhere, is joined to it by mother↔daughter links.
 | [0007](0007-workbench.md)             | The workbench              | tooling | Implemented |
 | [0008](0008-density.md)               | Density                    | library | Implemented |
 | [0009](0009-new-components.md)        | New components             | library | Accepted    |
-| [0010](0010-component-features.md)    | Component features         | library | Accepted    |
+| [0010](0010-component-features.md)    | Component features         | library | Implemented |
 | [0011](0011-the-console.md)           | The console                | library | Implemented |
 | [0012](0012-seeing-under-a-dialog.md) | Seeing under a dialog      | library | Exploring   |
 | [0013](0013-new-components-motion.md) | The new components' motion | library | Exploring   |

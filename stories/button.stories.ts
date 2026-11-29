@@ -82,6 +82,20 @@ export const AriaDisabled: StoryObj<ButtonArgs> = {
 };
 
 /**
+ * Busy while its task runs: a press is refused and the tab stop kept, as an `aria-disabled`
+ * button's is, and after a second the ring of an indeterminate progress takes the label's place,
+ * the button keeping its width.
+ */
+export const Busy: StoryObj<ButtonArgs> = {
+    render: (): TemplateResult => html`
+        <div style="display: flex; gap: 0.5rem; align-items: center">
+            <ui-button busy>Save the report</ui-button>
+            <ui-button busy variant="secondary">Export</ui-button>
+        </div>
+    `,
+};
+
+/**
  * Refusing interaction, which is a different rendering rather than the same one greyed:
  * the cursor changes with the opacity, and the real `<button>` underneath carries the
  * semantics the platform gives it.

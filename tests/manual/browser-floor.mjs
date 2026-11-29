@@ -118,6 +118,7 @@ const heard = {
         'only Chromium knows it, and src/theme.ts lists it beside prefers-contrast: more, so an engine without it still answers the list through the other',
     'css.properties.appearance.base-select': drawnList,
     'css.properties.cursor.not-allowed': noCursor,
+    'css.properties.cursor.progress': noCursor,
     'css.properties.field-sizing': grows,
     'css.properties.field-sizing.content': grows,
     'css.properties.forced-color-adjust': noForcedColours,

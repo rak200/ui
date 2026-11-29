@@ -576,8 +576,11 @@ proposed design above is written to the answers:
    - a context menu reads its keys itself, and its panel is placed from a point;
    - a tip's own side takes anchored insets in an island.
 
-It is built in the design's order, each step an issue of its own, #441 to #468, and the busy
-button's, #439.
+It was built in the design's order, each step an issue of its own and a pull request closing it:
+the first five in #474, a stack of five merged as one; the sixth to the eleventh in #476 to #481;
+the thirteenth to the twentieth in #482 to #489; the twenty-first to the twenty-ninth in #493 to
+#501; and the twelfth, the busy button, last, in #538, once RFC 0009's progress had landed in
+#536.
 
 ## Rollout
 
