@@ -26,6 +26,7 @@ import {
 import { reference } from '../src/reference.js';
 import { kinds, type Taste } from '../src/motion.js';
 import { glass, matrix, themeStyleSheet } from '../src/theme.js';
+import { UiAccordion, UiAccordionItem } from '../src/accordion.js';
 import { UiButton } from '../src/button.js';
 import { UiCard, rules as cardRules } from '../src/card.js';
 import { UiButtonGroup, rules as groupRules } from '../src/group.js';
@@ -1198,6 +1199,16 @@ describe('the compact density, as the browser applies it', () => {
             (region: HTMLElement) => length(one(region, '[slot="tip"]'), 'max-inline-size'),
         ],
         [
+            "an accordion's header",
+            '<ui-accordion><ui-accordion-item><span slot="heading">Billing</span></ui-accordion-item></ui-accordion>',
+            (region: HTMLElement) => height(within(region, 'ui-accordion-item', 'button')),
+        ],
+        [
+            "an accordion's padding",
+            '<ui-accordion><ui-accordion-item><span slot="heading">Billing</span></ui-accordion-item></ui-accordion>',
+            (region: HTMLElement) => length(one(region, 'ui-accordion'), 'padding-top'),
+        ],
+        [
             "a progress's track",
             '<ui-progress label="Uploading" value="0.4"></ui-progress>',
             (region: HTMLElement) => height(within(region, 'ui-progress', 'progress')),
@@ -1364,6 +1375,8 @@ describe('the references components write', () => {
     // Every component, and the list is the assertion: one left out is a component free to
     // hand-write a fallback, which is exactly what this block exists to stop.
     const styles = [
+        UiAccordion.styles,
+        UiAccordionItem.styles,
         UiButton.styles,
         UiButtonGroup.styles,
         // The rules the group adopts into the tree its buttons are in, as the table's are.

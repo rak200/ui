@@ -180,6 +180,16 @@ draws the mixed state it was never asked for, floors itself at 24×24, and names
 `forced-colors` block. That list is the price of the decision rather than a set of extras, and it is
 the reason a component takes the drawing over only where the alternative is worse.
 
+**An accordion is the APG's, not the host's `<details>`.** `<ui-accordion-item>` renders its header,
+a button alone in a heading whose level the host sets, and its panel in one shadow root, so both
+references resolve. The platform's `<details name>` would open with no script and find for
+nothing, but a `<summary>` is a disclosure ARIA in HTML allows no role, heard as a disclosure
+triangle, a button or a summary depending on the pairing, and a `name` groups the `<details>` of
+one tree only — measured for RFC 0009 in three engines — so panels each in a root of their own
+are no group, and `<ui-accordion exclusive>` keeps one open itself, a few lines. A closed panel
+is still hidden `until-found`, so the page's find opens it. It is drawn as a menu is: each header
+as the menu's item and an open one in the accent.
+
 **A progress and a meter keep their element and draw their own fill.** `<ui-progress>` and
 `<ui-meter>` render the platform's `<progress>` and `<meter>`, so the role, the value a reader hears
 and the indeterminate state stay the platform's. What the platform draws there does not survive a

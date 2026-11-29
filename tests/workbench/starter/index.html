@@ -122,6 +122,17 @@
                     </table>
                 </ui-table>
 
+                <ui-accordion exclusive>
+                    <ui-accordion-item open>
+                        <span slot="heading">How is a transfer sent?</span>
+                        <p>From the account chosen, the same day where it is sent before noon.</p>
+                    </ui-accordion-item>
+                    <ui-accordion-item>
+                        <span slot="heading">Can one be cancelled?</span>
+                        <p>Until the bank takes it, from the transfers waiting.</p>
+                    </ui-accordion-item>
+                </ui-accordion>
+
                 <ui-progress label="Importing the statements, 40%" value="0.4"></ui-progress>
                 <ui-progress label="Syncing the ledger" shape="round"></ui-progress>
                 <ui-meter

@@ -23,6 +23,7 @@ along the way, is [ARCHITECTURE.md](ARCHITECTURE.md), which is the consumer-faci
 src/
 ├── tokens.ts        # the tokens: the two arrays, their values, and the emitted stylesheet
 ├── reference.ts     # how a component writes a token — internal, and the only importer of Lit here
+├── accordion.ts     # <ui-accordion> and <ui-accordion-item> — the APG's accordion, drawn as a menu
 ├── button.ts        # <ui-button>
 ├── card.ts          # <ui-card> — a surface, three regions, and the elevation category
 ├── check.ts         # the check's mark — internal, the tick and the dot played on a reader's change
@@ -64,6 +65,7 @@ src/
 tests/               # mirrors src/, one test file per unit
 ├── tokens.test.ts
 ├── reference.test.ts
+├── accordion.test.ts
 ├── button.test.ts
 ├── card.test.ts
 ├── check.test.ts
@@ -111,6 +113,7 @@ tests/               # mirrors src/, one test file per unit
 ├── docs.test.ts     # every html example in docs/, mounted, and nothing said as it mounts
 └── a11y.test.ts
 stories/             # mirrors src/ too — what the playground shows
+├── accordion.stories.ts
 ├── button.stories.ts
 ├── card.stories.ts
 ├── checkbox.stories.ts
@@ -368,6 +371,13 @@ explains. This file restates none of them.
   is omitted rather than written blank. The `updated()` loop beside it says why the control is
   iterated rather than asserted — a null branch there is a coverage hole and an immortal mutant at
   once, and there is exactly one control to iterate.
+- **Why `ui-accordion` takes the APG's shape over the host's `<details name>`, keeps one item open
+  itself, and moves the keys only from a header** — the docblocks on `UiAccordionItem` and
+  `UiAccordion` in `src/accordion.ts`, [ARCHITECTURE.md](ARCHITECTURE.md)'s paragraph on it, and
+  `docs/accordion.md`. RFC 0009 measured a `<summary>` heard differently in every pairing and a
+  `name` grouping only the `<details>` of one tree. An item announces `ui-toggle` on every change
+  after its first drawing, as `<details>` announces `toggle`, and the accordion closes only its own
+  items by it, so an accordion in a panel is left to its own.
 - **Why a progress and a meter draw their fill on an element of their own, why the meter reads its
   region itself, why the track is edged, and why the indeterminate loop slows rather than stops
   under reduced motion** — the docblocks in `src/progress.ts`, [ARCHITECTURE.md](ARCHITECTURE.md)'s
