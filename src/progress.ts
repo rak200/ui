@@ -107,9 +107,12 @@ function width(part: number): Readonly<Record<string, string>> {
     return { '--ui-fx-fill': `${String(part * 100)}%` };
 }
 
-/** Whether a number a host wrote is one the platform would take, rather than none or a slip. */
+/**
+ * Whether a number a host wrote is one the platform would take, rather than none or a slip: a
+ * none, as much as a NaN or an infinity, is not finite.
+ */
 function finite(value: number | null | undefined): value is number {
-    return typeof value === 'number' && Number.isFinite(value);
+    return Number.isFinite(value);
 }
 
 /** The shapes a progress can be drawn in. */
@@ -203,7 +206,6 @@ export class UiProgress extends LitElement {
             :host([shape='round']:state(indeterminate)) {
                 grid-template-columns: auto 1fr;
                 align-items: center;
-                gap: calc(${reference('--ui-space')} / 2);
             }
 
             /* The ring needs no edge: a spinner says that work goes on, and no share is read off
@@ -270,7 +272,7 @@ export class UiProgress extends LitElement {
     static override readonly properties = {
         value: { type: Number },
         max: { type: Number },
-        label: { type: String },
+        label: { type: String, reflect: true },
         shape: { type: String, reflect: true },
     };
 
@@ -283,7 +285,7 @@ export class UiProgress extends LitElement {
     /** What a full progress reaches; one where it is none, nothing or less, as `<progress>` has it. */
     max = 1;
 
-    /** What the progress is of, which names it. */
+    /** What the progress is of, which names it. Reflected, as a field's label is. */
     label = '';
 
     /** `bar`, the default, or `round` for a spinner while no value says how far. Reflected. */
@@ -410,7 +412,7 @@ export class UiMeter extends LitElement {
         low: { type: Number },
         high: { type: Number },
         optimum: { type: Number },
-        label: { type: String },
+        label: { type: String, reflect: true },
     };
 
     /** The measurement, held within the range. */
@@ -431,7 +433,7 @@ export class UiMeter extends LitElement {
     /** The value that is best; the middle of the range where it is none. */
     optimum: number | null = null;
 
-    /** What is measured, and what the value means, which names it. */
+    /** What is measured, and what the value means, which names it. Reflected, as a field's is. */
     label = '';
 
     /** The element beside its label, and the fill over its track in its region's colour. */

@@ -347,6 +347,26 @@ describe('<ui-progress>', () => {
         );
     });
 
+    it('names nothing until it is given a label, and reflects the one it is given', async () => {
+        const container = await mount('<ui-progress value="0.5"></ui-progress>');
+        const element = host(container);
+
+        expect(part(container, 'label').textContent).toBe('');
+        expect(element.getAttribute('label')).toBe('');
+
+        element.label = 'Uploading';
+        await element.updateComplete;
+
+        expect(part(container, 'label').textContent).toBe('Uploading');
+        expect(element.getAttribute('label')).toBe('Uploading');
+    });
+
+    it('is a bar unless the host asks for a spinner, and reflects which it is', async () => {
+        const container = await mount('<ui-progress label="Uploading" value="0.5"></ui-progress>');
+
+        expect(host(container).getAttribute('shape')).toBe('bar');
+    });
+
     it.each([
         ['with a value', '<ui-progress label="Uploading" value="0.4"></ui-progress>'],
         ['indeterminate', '<ui-progress label="Checking"></ui-progress>'],
@@ -532,6 +552,20 @@ describe('<ui-meter>', () => {
         expect(getComputedStyle(part(container, '.fill')).backgroundColor).toBe(
             computed('background-color', 'Highlight', 'forced-color-adjust: none'),
         );
+    });
+
+    it('names nothing until it is given a label, and reflects the one it is given', async () => {
+        const container = await mount('<ui-meter value="0.3"></ui-meter>');
+        const element = host(container);
+
+        expect(part(container, 'label').textContent).toBe('');
+        expect(element.getAttribute('label')).toBe('');
+
+        element.label = 'Storage';
+        await element.updateComplete;
+
+        expect(part(container, 'label').textContent).toBe('Storage');
+        expect(element.getAttribute('label')).toBe('Storage');
     });
 
     it.each([
