@@ -196,7 +196,9 @@ placement on `<ui-dialog>`.
    as a toast's does.
 4. **`<ui-tabs>`**, over the tabs and panels the host gives it: the roles, the ids and the roving
    tabindex written onto them, as the menu writes onto its items; the arrows and their mirror, Home,
-   End and automatic activation; every panel but the selected one hidden `until-found`.
+   End and automatic activation; every panel but the selected one hidden `until-found`. The
+   selected tab takes the accent and runs into the panel's edge, the accent too, as a browser's
+   selected tab runs into its page.
 5. **`<ui-breadcrumb>`**: a `<nav>` named by an attribute with a default, as `dismiss-label` is,
    and a list item for each link the host slots. The last link takes `aria-current="page"`, and the
    separators are drawn with an empty alternative text.
@@ -277,6 +279,11 @@ settled, and the proposed design above is written to them:
    with no edge at the sides, could not be told from the content an open item showed; lit with the
    hover colour, as an open submenu's trigger is, the open header was told apart, and the review
    took the accent instead.
+7. **The selected tab takes the accent, and runs into the panel's edge**, as a browser's selected
+   tab runs into its page: a mark of the component's own in the accent, under the tab and anchored
+   to it, its foot flaring into a frame round the panels whose edge is the accent too, and the tab's
+   label in the accent's label, its focus ring drawn inside in that label. It takes the accordion's
+   reading of an open item, where the first drawing underlined the selected tab.
 
 ## Rollout
 
