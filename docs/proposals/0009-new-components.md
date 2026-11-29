@@ -181,7 +181,8 @@ placement on `<ui-dialog>`.
 
 1. **`<ui-progress>` and `<ui-meter>`**, first because RFC 0010's busy button draws its ring with
    the indeterminate progress. Each renders its element beside its label; a progress with no `value`
-   is indeterminate, and drawn round where the host asks for a spinner.
+   is indeterminate, and drawn round where the host asks for a spinner. How each draws its fill, and
+   the indeterminate loop under less motion, are settled in RFC 0013's Decision.
 2. **`<ui-accordion>`, in the APG's shape.** Each item renders its header — a `button` with
    `aria-expanded`, alone in a heading whose level the host sets — and its panel, both in its own
    root, with the host's header text and content slotted. An `exclusive` attribute keeps one item
