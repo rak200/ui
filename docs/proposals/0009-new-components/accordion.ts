@@ -7,8 +7,8 @@
  *
  * **It is drawn as a menu is**: each header as the menu's item, the accordion bounded on every side
  * as the menu's panel, with no shadow, since it lies in the page rather than over it, and a menu's
- * separator between two items. An open item's header stays lit, as an open submenu's trigger does,
- * so it stands apart from what it opened.
+ * separator between two items. An open item's header takes the accent and its label, so it stands
+ * apart from what it opened.
  */
 import './frame.js';
 
@@ -56,16 +56,40 @@ export class UiAccordionItem extends LitElement {
                 ${reference('--ui-easing-state')};
         }
 
-        /* Lit under the pointer, as an item is, and while its panel is open, as an open submenu's
-           trigger is, so the header stands apart from what it opened. */
-        button:hover,
-        :host([open]) button {
+        /* Lit under the pointer, as an item is. */
+        button:hover {
             background: ${reference('--ui-color-hover')};
+        }
+
+        /* Open, the header takes the accent and the accent's label, a pair every palette holds at
+           4.5:1, so it stands apart from what it opened; under the pointer, the accent's own hover,
+           which the palettes hold at 4.5:1 with the same label. */
+        :host([open]) button {
+            background: ${reference('--ui-color-accent')};
+            color: ${reference('--ui-color-accent-contrast')};
+        }
+
+        :host([open]) button:hover {
+            background: ${reference('--ui-color-accent-hover')};
         }
 
         button:focus-visible {
             outline: 2px solid ${reference('--ui-color-focus')};
             outline-offset: -2px;
+        }
+
+        /* On the accent the ring goes outside, as a primary button's does: the focus is drawn in
+           the accent's colour, which a ring inside it would vanish into. */
+        :host([open]) button:focus-visible {
+            outline-offset: 2px;
+        }
+
+        @media (forced-colors: active) {
+            :host([open]) button {
+                forced-color-adjust: none;
+                background: Highlight;
+                color: HighlightText;
+            }
         }
 
         svg {

@@ -188,7 +188,7 @@ placement on `<ui-dialog>`.
    open, which the accordion writes itself, a few lines, since no `name` groups panels in roots of
    their own. A closed panel is hidden `until-found`, so the page's find opens it. It is drawn as a
    menu is: each header as the menu's item, the accordion bounded on every side as the menu's
-   panel, and an open item's header lit as an open submenu's trigger is.
+   panel, and an open item's header in the accent, with the accent's label.
 3. **`<ui-alert>` and `<ui-badge>`.** An alert is the toast's variants in the page's flow — the
    edge, the icon hidden from the tree, the message, room for a heading and for actions — and
    announces nothing. A badge is a word in an outcome colour, edged in it, on the surface. Neither
@@ -271,10 +271,12 @@ settled, and the proposed design above is written to them:
    pagination last, since its API is still to decide.
 5. **The drawer is not a component of this set**: it is RFC 0012's placement on `<ui-dialog>`.
 6. **The accordion is drawn as a menu**: its headers as the menu's items and its edge on every side
-   as the menu's panel's, with a menu's separator between two items, and the open item's header lit
-   as an open submenu's trigger is, so a header stands apart from the content it opened. The first
-   drawing, a bold header between lines with no edge at the sides, could not be told from the
-   content an open item showed.
+   as the menu's panel's, with a menu's separator between two items, and the open item's header in
+   the accent, with the accent's label and its focus ring outside, as a primary button's, so a
+   header stands apart from the content it opened. The first drawing, a bold header between lines
+   with no edge at the sides, could not be told from the content an open item showed; lit with the
+   hover colour, as an open submenu's trigger is, the open header was told apart, and the review
+   took the accent instead.
 
 ## Rollout
 
