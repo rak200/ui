@@ -230,7 +230,8 @@ placement on `<ui-dialog>`.
 12. **`<ui-pagination>`**: a `<nav>` named by an attribute with a default, as the breadcrumb's is, and
     the pages with their gaps, the current one marked `aria-current="page"`. Whether a page is a link
     the host builds or a button that announces the page asked for is the API its pull request
-    decides, last of the set for that reason.
+    decides, last of the set for that reason. Its buttons are the library's `<ui-button>`, the
+    current page a primary one.
 
 **The combobox and the tree view** are the proposals of their own ARCHITECTURE.md says they would
 be.
@@ -285,6 +286,13 @@ settled, and the proposed design above is written to them:
    to it, its foot flaring into a frame round the panels whose edge is the accent too, and the tab's
    label in the accent's label, its focus ring drawn inside in that label. It takes the accordion's
    reading of an open item, where the first drawing underlined the selected tab.
+8. **The pagination's buttons are the library's**: a primary `<ui-button>` for the current page and
+   a secondary one for every other, the previous and the next among them, so a page takes the
+   button's look, its effects and every theme's taste, where the first drawing drew buttons of its
+   own. A `<ui-button>` hands its own button no `aria-current`, so the current page says what it is
+   in words hidden in its label, and it is no link, so links the host's address builds are still
+   the component's own drawing: whether `<ui-button>` takes an `href`, a change of RFC 0010's kind,
+   or the pagination keeps to buttons, is left to the step's pull request with the rest of its API.
 
 ## Rollout
 
