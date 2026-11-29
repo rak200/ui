@@ -5,7 +5,7 @@
 
 ## Motivation
 
-The package registers eighteen tags, and a page built from them still writes some of its parts by
+The package registers nineteen tags, and a page built from them still writes some of its parts by
 hand: the questions a help page folds away, the sections of a settings page behind tabs, how far an
 upload has got, a warning that stays above a form, a status beside a row's name. Each of those is
 then drawn without the tokens, the themes or the effects, and held to no accessibility bar, beside
@@ -21,8 +21,7 @@ should learn to do is RFC 0010's.
 **[The prototypes](0009-new-components/README.md) draw each step of the proposed design**, one page a
 step, from the token layer and beside the package's own components, under every theme, scheme,
 density and direction. Where the design leaves a question to a step's pull request, the page draws
-each answer: the popover as a disclosure and as a dialog that is not modal, and the pagination's
-pages as links and as buttons.
+each answer: the popover as a disclosure and as a dialog that is not modal.
 
 ### The test, as the package already states it
 
@@ -58,7 +57,8 @@ Read from `@mdn/browser-compat-data` 8.1.8:
 | `::file-selector-button`                       | 89        | 82         | 14.1                    | file             |
 
 **Everything the candidates need is at the floor but one thing**: a height eased to `auto`, which
-only Chromium has, so an accordion opens at once in the other two.
+only Chromium has, so an accordion eased that way would open at once in the other two. RFC 0013
+opens and shuts the panel on a grid row instead, which the three engines all ease.
 
 ### Measured: an exclusive group is the tree's
 
@@ -244,10 +244,11 @@ be.
 - **Its interaction states, and no effect.** RFC 0004's catalogue and each theme's taste reach a new
   component in a pull request of their own, once it has landed, so that it is judged on its shape
   before its motion. Which effects those are, and what the moments they answer are called, is
-  RFC 0013's.
+  RFC 0013's. The pagination's pages are `<ui-button>`s, and bring the button's effects with them.
 - **No category of tokens** unless one is measured missing. The outcome colours, the surfaces, the
   border, the space and the type scale cover every component above.
-- **Its density**: its height under RFC 0008's `compact`, tested, once that lands.
+- **Its density**: its height in a `compact` region, RFC 0008's, measured in `tests/tokens.test.ts`
+  as every component's is.
 - **Its passes**: axe on every state in the suite, and a page in `tests/manual/` for the keyboard
   and the screen reader a person runs, as `table-announcement.html` is for the table.
 - **Its page in `docs/`**, its story, its place on the workbench's starter, and a paragraph in
@@ -267,8 +268,15 @@ be.
 
 ## Decision
 
-**Not taken yet.** The proposal stays in study until its set is accepted. These questions are
-settled, and the proposed design above is written to them:
+**Accepted on 2026-11-29.** The twelve steps above enter, fourteen components among them, one pull
+request a step in their order, the twelfth after one of its own that gives `<ui-button>` its `href`
+and its `current`. The set is closed: the combobox and the tree view stay the proposals of their
+own ARCHITECTURE.md says they would be. Two questions are left to their steps' pull requests by
+design: what the popover is to a reader and where its focus goes as it opens, and how the
+pagination's address is written and what its event carries. Each component's motion is RFC 0013's,
+still in study, and reaches it in a pull request of its own once it has landed; the two questions
+the progress's first step asked of it are settled there. The questions settled along the way, to
+which the proposed design is written:
 
 1. **The accordion takes the APG's shape**, over the host's `<details name>`.
 2. **The popover, the slider and the file input join the five proposed.**
