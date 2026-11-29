@@ -139,12 +139,13 @@ describe('<ui-alert>', () => {
             throw new Error('no toast in the fixture');
         }
 
+        // Its shapes, element by element, which leaves out the markers Lit writes between them.
+        const shapes = (drawn: Element): string[] =>
+            [...drawn.children].map((shape) => shape.outerHTML);
+
         expect(icon.getAttribute('aria-hidden')).toBe('true');
-        expect(icon.innerHTML.replaceAll(/<!--[^>]*-->/g, '').trim()).toBe(
-            within(toast, 'svg')
-                .innerHTML.replaceAll(/<!--[^>]*-->/g, '')
-                .trim(),
-        );
+        expect(shapes(icon).length).toBeGreaterThan(0);
+        expect(shapes(icon)).toEqual(shapes(within(toast, 'svg')));
     });
 
     it.each(outcomes)(
