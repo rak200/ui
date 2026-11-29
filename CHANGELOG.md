@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.9.7](https://github.com/rak200/ui/compare/0.9.6...0.9.7) (2026-11-29)
+
+
+### Features
+
+* **button:** a busy &lt;ui-button&gt;, which refuses a press, keeps its stop and draws the ring ([#538](https://github.com/rak200/ui/issues/538)) ([f135d02](https://github.com/rak200/ui/commit/f135d02e2e5eeaca181c830a901242441cbbe5df))
+* **progress:** &lt;ui-progress&gt; and &lt;ui-meter&gt;, the platform's elements with a fill of their own ([#536](https://github.com/rak200/ui/issues/536)) ([3ffe209](https://github.com/rak200/ui/commit/3ffe209e0018e543271f852c066e1e93b230e3ef))
+
 ## [0.9.6](https://github.com/rak200/ui/compare/0.9.5...0.9.6) (2026-11-28)
 
 
