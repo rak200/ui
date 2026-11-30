@@ -212,6 +212,15 @@ the find. A room for each panel means slots assigned by hand, and so a watch on 
 which draws the tabs again as one is added, removed or moved to another slot. The selected tab takes
 the accent as a mark of the component's under it, whose foot flares into the frame round the panels.
 
+**A breadcrumb's separators are drawn and never heard.** `<ui-breadcrumb>` slots each link the host
+writes into a list item of its own, by hand as the tabs slot their panels, in a `<nav>` named by
+`label`, `Breadcrumb` unless a page writes another, as `dismiss-label` is; the last link takes
+`aria-current="page"`. Each separator is generated content with an empty alternative text,
+`content: '/' / ''`, so a reader is handed the links and nothing between them, as Chromium's
+accessibility tree shows, and an item lays its separator and its link side by side, so a trail wraps
+between links and never inside a pair. Wrapped, its lines lie one against the next, where WCAG 2.2's
+2.5.8 saves no target by its spacing, so each link is no shorter than 24px, as a menu's item is.
+
 **A progress and a meter keep their element and draw their own fill.** `<ui-progress>` and
 `<ui-meter>` render the platform's `<progress>` and `<meter>`, so the role, the value a reader hears
 and the indeterminate state stay the platform's. What the platform draws there does not survive a

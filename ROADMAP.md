@@ -3,11 +3,6 @@
 Pending work, ordered. Released history lives in [CHANGELOG.md](CHANGELOG.md); a delivered entry
 is **removed** by the pull request that delivers it, not annotated as done.
 
-## `<ui-breadcrumb>` (#526)
-
-A named `<nav>`, a list item for each link the host slots, the last one the current page, and
-separators no reader hears.
-
 ## `<ui-popover>` (#527)
 
 The menu's arrangement round any content. What it is to a reader, and where the focus goes as it

@@ -25,6 +25,7 @@ src/
 ├── reference.ts     # how a component writes a token — internal, and the only importer of Lit here
 ├── accordion.ts     # <ui-accordion> and <ui-accordion-item> — the APG's accordion, drawn as a menu
 ├── alert.ts         # <ui-alert> and <ui-badge> — the toast's variants in the page's flow, and a word
+├── breadcrumb.ts    # <ui-breadcrumb> — the host's links in a list, and separators no reader hears
 ├── button.ts        # <ui-button>
 ├── card.ts          # <ui-card> — a surface, three regions, and the elevation category
 ├── check.ts         # the check's mark — internal, the tick and the dot played on a reader's change
@@ -69,6 +70,7 @@ tests/               # mirrors src/, one test file per unit
 ├── reference.test.ts
 ├── accordion.test.ts
 ├── alert.test.ts
+├── breadcrumb.test.ts
 ├── button.test.ts
 ├── card.test.ts
 ├── check.test.ts
@@ -119,6 +121,7 @@ tests/               # mirrors src/, one test file per unit
 stories/             # mirrors src/ too — what the playground shows
 ├── accordion.stories.ts
 ├── alert.stories.ts
+├── breadcrumb.stories.ts
 ├── button.stories.ts
 ├── card.stories.ts
 ├── checkbox.stories.ts
@@ -398,6 +401,12 @@ explains. This file restates none of them.
   added, removed or moved to another slot. The mark under the selected tab is anchored to it by a
   `::slotted()` rule, and that tab's ring is `HighlightText` under forced colours, since the tab
   keeps the colours it is given there.
+- **Why `ui-breadcrumb` draws its separators as generated content no reader hears, lays each beside
+  its link, and holds a link at 24px** — the docblock on `UiBreadcrumb` in `src/breadcrumb.ts`,
+  [ARCHITECTURE.md](ARCHITECTURE.md)'s paragraph on it, and `docs/breadcrumb.md`. Each separator's
+  alternative text is empty, which `tests/breadcrumb.test.ts` reads off Chromium's accessibility
+  tree through the protocol, in the test's own frame; axe failed the links of a wrapped trail under
+  2.5.8 until each was 24px tall, as a menu's item is.
 - **Why a progress and a meter draw their fill on an element of their own, why the meter reads its
   region itself, why the track is edged, and why the indeterminate loop slows rather than stops
   under reduced motion** — the docblocks in `src/progress.ts`, [ARCHITECTURE.md](ARCHITECTURE.md)'s

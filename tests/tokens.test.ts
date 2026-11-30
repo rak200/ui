@@ -28,6 +28,7 @@ import { kinds, type Taste } from '../src/motion.js';
 import { glass, matrix, themeStyleSheet } from '../src/theme.js';
 import { UiAccordion, UiAccordionItem } from '../src/accordion.js';
 import { UiAlert, UiBadge } from '../src/alert.js';
+import { UiBreadcrumb } from '../src/breadcrumb.js';
 import { UiButton } from '../src/button.js';
 import { UiCard, rules as cardRules } from '../src/card.js';
 import { UiButtonGroup, rules as groupRules } from '../src/group.js';
@@ -1231,6 +1232,15 @@ describe('the compact density, as the browser applies it', () => {
             (region: HTMLElement) => height(within(region, 'ui-meter', 'meter')),
         ],
         [
+            "a breadcrumb's separator",
+            '<ui-breadcrumb><a href="#home">Home</a><a href="#clients">Clients</a></ui-breadcrumb>',
+            (region: HTMLElement) =>
+                Number.parseFloat(
+                    getComputedStyle(within(region, 'ui-breadcrumb', 'li + li'), '::before')
+                        .marginInlineStart,
+                ),
+        ],
+        [
             'a tab',
             '<ui-tabs label="Account"><button type="button" slot="tab">Profile</button><div slot="panel">Profile</div></ui-tabs>',
             (region: HTMLElement) => height(one(region, '[slot="tab"]')),
@@ -1401,6 +1411,7 @@ describe('the references components write', () => {
         UiAccordionItem.styles,
         UiAlert.styles,
         UiBadge.styles,
+        UiBreadcrumb.styles,
         UiButton.styles,
         UiButtonGroup.styles,
         // The rules the group adopts into the tree its buttons are in, as the table's are.

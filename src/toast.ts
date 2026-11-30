@@ -581,10 +581,10 @@ export class UiToast extends LitElement {
     /**
      * The accessible name of the dismiss button.
      *
-     * This package's one user-facing string, and an attribute precisely because it is one:
-     * a page that is not in English replaces it rather than forking the component. It names
-     * the button and never appears on screen, which is why there is no way to leave it
-     * empty — an unnamed control is the failure this default exists to prevent.
+     * A user-facing string, and an attribute precisely because it is one: a page that is not in
+     * English replaces it rather than forking the component. It names the button and never
+     * appears on screen, which is why there is no way to leave it empty — an unnamed control is
+     * the failure this default exists to prevent.
      */
     dismissLabel = 'Dismiss';
 

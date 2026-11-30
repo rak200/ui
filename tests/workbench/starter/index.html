@@ -39,6 +39,10 @@
                 font-size: 1.125rem;
             }
 
+            .trail {
+                margin-block-end: 1rem;
+            }
+
             .row {
                 display: flex;
                 flex-wrap: wrap;
@@ -48,6 +52,12 @@
         </style>
     </head>
     <body>
+        <ui-breadcrumb class="trail">
+            <a href="#home">Home</a>
+            <a href="#invoices">Invoices</a>
+            <a href="#invoice-4207">Invoice 4207</a>
+        </ui-breadcrumb>
+
         <main>
             <ui-card>
                 <h2 slot="header">Transfer</h2>

@@ -83,9 +83,10 @@ that shows one on purpose quiets that code round it.
 'danger'`.
 
 **`dismiss-label` is a user-facing string, and so it is an attribute**: a page that is not in
-English replaces it rather than forking the component. The package's others are `<ui-input>`'s
-`clear-label`, `reveal-label` and `count-text`, which have no default, since each draws its part
-only where a page writes it.
+English replaces it rather than forking the component. So are `<ui-button>`'s `busy-label` and
+`<ui-breadcrumb>`'s `label`, which have a default as this one does, and `<ui-input>`'s
+`clear-label`, `reveal-label` and `count-text`, which have none, since each draws its part only
+where a page writes it.
 
 ### A heading
 
