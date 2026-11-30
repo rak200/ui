@@ -210,19 +210,20 @@ describe('<ui-tabs>', () => {
 
     it('keeps the ids the host gave, and writes ids of its own apart from another set', async () => {
         const container = await mount(
-            `${three}<ui-tabs label="Other"><button type="button" slot="tab" id="mine">Mine</button><div slot="panel" id="my-panel">Mine</div></ui-tabs>`,
+            `${three}${three}<ui-tabs label="Other"><button type="button" slot="tab" id="mine">Mine</button><div slot="panel" id="my-panel">Mine</div></ui-tabs>`,
         );
-        const [first, second] = container.querySelectorAll('ui-tabs');
+        const [first, second, given] = container.querySelectorAll('ui-tabs');
 
-        if (first === undefined || second === undefined) {
-            throw new Error('the two sets are not there');
+        if (first === undefined || second === undefined || given === undefined) {
+            throw new Error('the three sets are not there');
         }
 
-        const mine = second.querySelector('[slot="tab"]');
+        const mine = given.querySelector('[slot="tab"]');
 
         expect([mine?.id, mine?.getAttribute('aria-controls')]).toEqual(['mine', 'my-panel']);
-        expect(tab(container, 0).id).not.toBe('');
-        expect(tab(container, 0).id).not.toBe(tab(second, 0).id);
+        expect(tab(first, 0).id).not.toBe('');
+        expect(tab(first, 0).id, 'two sets that write their own').not.toBe(tab(second, 0).id);
+        expect(panel(first, 0).id).not.toBe(panel(second, 0).id);
     });
 
     it('names its tab list only where it has a label, and reflects the label', async () => {
