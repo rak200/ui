@@ -12,6 +12,7 @@ export { UiMeter, UiProgress, type ProgressShape } from './progress.js';
 export { UiRadio, UiRadioGroup, type RadioOrientation, type RadioVariant } from './radio.js';
 export { UiOptgroup, UiOption, UiSelect } from './select.js';
 export { UiTable } from './table.js';
+export { UiTabs } from './tabs.js';
 export { glass, matrix, themeStyleSheet, type Taste, type Theme } from './theme.js';
 export { UiToast, UiToaster, type ToastVariant } from './toast.js';
 export { UiTooltip, type TooltipSide } from './tooltip.js';

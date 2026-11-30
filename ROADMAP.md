@@ -3,11 +3,6 @@
 Pending work, ordered. Released history lives in [CHANGELOG.md](CHANGELOG.md); a delivered entry
 is **removed** by the pull request that delivers it, not annotated as done.
 
-## `<ui-tabs>` (#525)
-
-Over the tabs and panels the host gives it, the roving tabindex written onto them, and the
-selected tab in the accent, running into the panel's edge.
-
 ## `<ui-breadcrumb>` (#526)
 
 A named `<nav>`, a list item for each link the host slots, the last one the current page, and

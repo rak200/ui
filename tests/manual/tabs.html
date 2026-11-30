@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Tabs, by the keys and the page's find</title>
+        <!--
+            What a person does with <ui-tabs> by the keys and the page's find, and what a screen
+            reader says of it: three tabs over three panels, the same right to left, and a word
+            that only a hidden panel holds (#525).
+
+            A step, not a test: no engine the suite drives is a screen reader, and none of them
+            lets a test run the page's find, so both are measured by a person. It lives in
+            tests/manual/ for the reasons interaction-states.mjs gives beside it.
+
+            ## Running it
+
+                npm run workbench -- --host
+
+            Then open /tests/manual/tabs.html at the network address Vite prints, on each device.
+            The page imports the package from src/, as a scratch page does, and has none of the
+            workbench's shell, which a screen reader would read along with it.
+
+            ## The pairs
+
+            NVDA with Firefox and with Chrome, and JAWS with Chrome, on Windows; VoiceOver with
+            Safari, on macOS and on iOS; TalkBack with Chrome, on Android. The find and the mark in
+            Chrome, Firefox and Safari on a desktop.
+
+            ## Each case
+
+            Write down, word for word, what is announced at each step.
+
+            - Case 1: press Tab from the button before the tabs. The selected tab is announced as a
+              tab, selected, with its place among three and the list's name, Account. Press the
+              right arrow twice and Home and End: each tab is selected as it is reached, and the
+              mark under it follows. Press Tab: the panel is announced, named by its tab. Press Tab
+              again: the button after the tabs, and no hidden panel on the way.
+            - Case 2: in the right-to-left set, the left arrow goes on to the next tab and the right
+              arrow back, and the mark runs into the frame at both ends as it did.
+            - Case 3: with the first tab selected, find "invoice" with the page's find. The Billing
+              tab is selected and its panel shown, scrolled to the word in Chrome and Firefox; in
+              Safari, selected without being scrolled to it.
+            - Case 4: on Windows, turn a contrast theme on. The mark, its foot and the frame are drawn
+              in the theme's highlight, and the selected tab's label and its focus ring in the
+              highlight's text.
+
+            ## Where it goes
+
+            A comment on #525, with the version of the screen reader, the browser and the system. A
+            hidden panel reached by Tab, a find that does not select the tab, or a mark left under a
+            tab no longer selected is a defect.
+        -->
+        <script type="module">
+            import '@rak200/ui';
+        </script>
+        <style>
+            body {
+                margin: 0;
+                padding: 1rem;
+                font-family: system-ui, sans-serif;
+            }
+
+            section {
+                display: grid;
+                gap: 0.5rem;
+                max-inline-size: 36rem;
+                margin-block-end: 2rem;
+            }
+
+            h2 {
+                margin: 0;
+                font-size: 1.125rem;
+            }
+        </style>
+    </head>
+    <body>
+        <main>
+            <h1>Tabs, by the keys and the page's find</h1>
+
+            <section>
+                <h2>Cases 1, 3 and 4: three tabs over three panels</h2>
+                <button type="button">Before the tabs</button>
+                <ui-tabs label="Account">
+                    <button type="button" slot="tab">Profile</button>
+                    <button type="button" slot="tab">Billing</button>
+                    <button type="button" slot="tab">Team</button>
+                    <div slot="panel">
+                        <p>Your name, your photo and the language the app speaks.</p>
+                    </div>
+                    <div slot="panel">
+                        <p>The card you pay with, and every invoice the app has sent you.</p>
+                    </div>
+                    <div slot="panel">
+                        <p>Who works in the workspace, and the seats left on your plan.</p>
+                    </div>
+                </ui-tabs>
+                <button type="button">After the tabs</button>
+            </section>
+
+            <section dir="rtl" lang="ar">
+                <h2>الحالة 2: من اليمين إلى اليسار</h2>
+                <ui-tabs label="الحساب">
+                    <button type="button" slot="tab">الملف</button>
+                    <button type="button" slot="tab">الفواتير</button>
+                    <button type="button" slot="tab">الفريق</button>
+                    <div slot="panel"><p>اسمك وصورتك.</p></div>
+                    <div slot="panel"><p>البطاقة التي تدفع بها.</p></div>
+                    <div slot="panel"><p>من يعمل في مساحة العمل.</p></div>
+                </ui-tabs>
+            </section>
+        </main>
+    </body>
+</html>

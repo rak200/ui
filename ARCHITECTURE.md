@@ -199,6 +199,19 @@ are no group, and `<ui-accordion exclusive>` keeps one open itself, a few lines.
 is still hidden `until-found`, so the page's find opens it. It is drawn as a menu is: each header
 as the menu's item and an open one in the accent.
 
+**Tabs write onto the host's elements, and hide a room of their own.** `<ui-tabs>` takes the APG's
+shape over the tabs and panels the host writes, and writes the roles, the ids, `aria-controls` and
+`aria-labelledby` onto them, as the menu writes onto its items, so both ends of every reference stand
+in the host's tree; the tab list is a role drawn round the tabs, named by a copied string, and its
+roving tabindex and keys are a few lines, as the menu's are. A panel out of sight is hidden
+`until-found`, as a closed accordion panel is, but on a room of the component's into which the panel
+is slotted, never on the panel: `until-found` hides only what an element holds, so a host's panel
+hidden itself kept its padding, its border and its stop in the tab order, measured, and a host's
+`[hidden] { display: none }` reset, which normalize.css and Bootstrap both ship, would take it from
+the find. A room for each panel means slots assigned by hand, and so a watch on the host's children,
+which draws the tabs again as one is added, removed or moved to another slot. The selected tab takes
+the accent as a mark of the component's under it, whose foot flares into the frame round the panels.
+
 **A progress and a meter keep their element and draw their own fill.** `<ui-progress>` and
 `<ui-meter>` render the platform's `<progress>` and `<meter>`, so the role, the value a reader hears
 and the indeterminate state stay the platform's. What the platform draws there does not survive a
