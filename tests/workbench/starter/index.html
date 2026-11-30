@@ -143,6 +143,15 @@
                     </ui-accordion-item>
                 </ui-accordion>
 
+                <ui-tabs label="Invoice">
+                    <button type="button" slot="tab">Details</button>
+                    <button type="button" slot="tab">History</button>
+                    <button type="button" slot="tab">Notes</button>
+                    <div slot="panel"><p>Acme, due on the 15th, BRL 1,200.00.</p></div>
+                    <div slot="panel"><p>Sent on the 1st, and opened on the 2nd.</p></div>
+                    <div slot="panel"><p>Call before the reminder goes out.</p></div>
+                </ui-tabs>
+
                 <ui-progress label="Importing the statements, 40%" value="0.4"></ui-progress>
                 <ui-progress label="Syncing the ledger" shape="round"></ui-progress>
                 <ui-meter

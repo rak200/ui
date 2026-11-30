@@ -40,6 +40,7 @@ import { UiMeter, UiProgress } from '../src/progress.js';
 import { UiRadio, UiRadioGroup } from '../src/radio.js';
 import { UiSelect } from '../src/select.js';
 import { rules as tableRules, UiTable, veils } from '../src/table.js';
+import { UiTabs } from '../src/tabs.js';
 import { UiToast, UiToaster } from '../src/toast.js';
 import { UiTooltip } from '../src/tooltip.js';
 
@@ -1229,6 +1230,16 @@ describe('the compact density, as the browser applies it', () => {
             '<ui-meter label="Storage" value="0.3"></ui-meter>',
             (region: HTMLElement) => height(within(region, 'ui-meter', 'meter')),
         ],
+        [
+            'a tab',
+            '<ui-tabs label="Account"><button type="button" slot="tab">Profile</button><div slot="panel">Profile</div></ui-tabs>',
+            (region: HTMLElement) => height(one(region, '[slot="tab"]')),
+        ],
+        [
+            "a tab panel's frame",
+            '<ui-tabs label="Account"><button type="button" slot="tab">Profile</button><div slot="panel">Profile</div></ui-tabs>',
+            (region: HTMLElement) => length(within(region, 'ui-tabs', '.frame'), 'padding-top'),
+        ],
         // A ring the size of an icon, which the text sizes, as it sizes a glyph.
         [
             'a spinner',
@@ -1414,6 +1425,7 @@ describe('the references components write', () => {
         // The rules the table adopts into the tree its rows are in, a component's as much as its
         // shadow root's are.
         tableRules,
+        UiTabs.styles,
         UiTextarea.styles,
         UiToast.styles,
         UiToaster.styles,

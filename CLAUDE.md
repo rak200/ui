@@ -58,6 +58,7 @@ src/
 ├── select.ts        # <ui-select>, <ui-option>, <ui-optgroup> — the box, the caret, and choices
 │                   #   the platform could not take slotted
 ├── table.ts        # <ui-table> — a surface around your table, in the tree your table is in
+├── tabs.ts         # <ui-tabs> — the APG's tabs over the host's, each panel in a room of its own
 ├── theme.ts         # the shipped themes, as data, and the function that renders one
 ├── toast.ts         # <ui-toaster> and <ui-toast> — two live regions, and a clock that is not a token
 ├── tooltip.ts       # <ui-tooltip> — a popover the platform lifts, placed by hand
@@ -99,6 +100,7 @@ tests/               # mirrors src/, one test file per unit
 ├── submit.test.ts
 ├── select.test.ts
 ├── table.test.ts
+├── tabs.test.ts
 ├── theme.test.ts
 ├── toast.test.ts
 ├── tooltip.test.ts
@@ -129,6 +131,7 @@ stories/             # mirrors src/ too — what the playground shows
 ├── radio.stories.ts
 ├── select.stories.ts
 ├── table.stories.ts
+├── tabs.stories.ts
 ├── theme.stories.ts
 ├── toast.stories.ts
 ├── tooltip.stories.ts
@@ -387,6 +390,14 @@ explains. This file restates none of them.
   `name` grouping only the `<details>` of one tree. An item announces `ui-toggle` on every change
   after its first drawing, as `<details>` announces `toggle`, and the accordion closes only its own
   items by it, so an accordion in a panel is left to its own.
+- **Why `ui-tabs` writes onto the host's tabs and panels, and hides a room of its own rather than a
+  panel** — the docblock on `UiTabs` in `src/tabs.ts`, [ARCHITECTURE.md](ARCHITECTURE.md)'s
+  paragraph on it, and `docs/tabs.md`'s _Found by the page's find_. A panel hidden `until-found`
+  itself kept its padding, its border and its stop in the tab order, so each panel is slotted by hand
+  into a room the shadow root hides, and two observers on the host draw the tabs again as a child is
+  added, removed or moved to another slot. The mark under the selected tab is anchored to it by a
+  `::slotted()` rule, and that tab's ring is `HighlightText` under forced colours, since the tab
+  keeps the colours it is given there.
 - **Why a progress and a meter draw their fill on an element of their own, why the meter reads its
   region itself, why the track is edged, and why the indeterminate loop slows rather than stops
   under reduced motion** — the docblocks in `src/progress.ts`, [ARCHITECTURE.md](ARCHITECTURE.md)'s
