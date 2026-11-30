@@ -327,6 +327,15 @@ describe('<ui-badge>', () => {
         expect(element.hasAttribute('variant')).toBe(false);
     });
 
+    it('shows its word, which a host would see nothing of were it not slotted', async () => {
+        const container = await mount('<ui-badge variant="success">Paid</ui-badge>');
+        const word = document.createRange();
+
+        word.selectNodeContents(badge(container));
+
+        expect(word.getBoundingClientRect().width).toBeGreaterThan(0);
+    });
+
     it('claims no role', async () => {
         const container = await mount('<ui-badge variant="danger">Overdue</ui-badge>');
 
