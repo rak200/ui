@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>A breadcrumb, heard and wrapped</title>
+        <!--
+            What a screen reader says of <ui-breadcrumb>, and how a long trail wraps: four levels,
+            the same right to left, and a long trail in a narrow box (#526).
+
+            A step, not a test: no engine the suite drives is a screen reader, so what a reader
+            hears there is measured by a person, with the screen readers readers use. The suite
+            reads Chromium's accessibility tree, which is what a reader is handed and not what it
+            says. It lives in tests/manual/ for the reasons interaction-states.mjs gives beside it.
+
+            ## Running it
+
+                npm run workbench -- --host
+
+            Then open /tests/manual/breadcrumb.html at the network address Vite prints, on each
+            device. The page imports the package from src/, as a scratch page does, and has none of
+            the workbench's shell, which a screen reader would read along with it.
+
+            ## The pairs
+
+            NVDA with Firefox and with Chrome, and JAWS with Chrome, on Windows; VoiceOver with
+            Safari, on macOS and on iOS; TalkBack with Chrome, on Android. The wrapping in Chrome,
+            Firefox and Safari on a desktop.
+
+            ## Each case
+
+            Write down, word for word, what is announced at each step.
+
+            - Case 1: move through the first breadcrumb with the reader's own keys, then by its
+              landmarks. It is announced as a navigation named Breadcrumb, a list of four items,
+              each link by its text, the last as the current page, and no slash between them.
+            - Case 2: press Tab through the links. Each takes the focus ring, the current page too,
+              since it is a link.
+            - Case 3: in the right-to-left breadcrumb, the links and the slashes between them run
+              from right to left, and the reader reads them in that order.
+            - Case 4: narrow the window, or zoom to 400%, until the long trail wraps. It wraps
+              between links: no line ends with a slash whose link went on to the next.
+            - Case 5: on Windows, turn a contrast theme on. The links keep their underline and the
+              current page has none, so the two still differ.
+
+            ## Where it goes
+
+            A comment on #526, with the version of the screen reader, the browser and the system. A
+            slash read aloud, a current page not announced as one, or a slash left apart from its
+            link is a defect.
+        -->
+        <script type="module">
+            import '@rak200/ui';
+        </script>
+        <style>
+            body {
+                margin: 0;
+                padding: 1rem;
+                font-family: system-ui, sans-serif;
+            }
+
+            section {
+                display: grid;
+                gap: 0.5rem;
+                max-inline-size: 36rem;
+                margin-block-end: 2rem;
+            }
+
+            h2 {
+                margin: 0;
+                font-size: 1.125rem;
+            }
+        </style>
+    </head>
+    <body>
+        <main>
+            <h1>A breadcrumb, heard and wrapped</h1>
+
+            <section>
+                <h2>Cases 1, 2 and 5: four levels</h2>
+                <ui-breadcrumb>
+                    <a href="#home">Home</a>
+                    <a href="#clients">Clients</a>
+                    <a href="#acme">Acme</a>
+                    <a href="#invoice-4207">Invoice 4207</a>
+                </ui-breadcrumb>
+            </section>
+
+            <section dir="rtl" lang="ar">
+                <h2>الحالة 3: من اليمين إلى اليسار</h2>
+                <ui-breadcrumb label="مسار التنقل">
+                    <a href="#home">الرئيسية</a>
+                    <a href="#clients">العملاء</a>
+                    <a href="#acme">أكمي</a>
+                </ui-breadcrumb>
+            </section>
+
+            <section lang="pt-BR" style="max-inline-size: 18rem">
+                <h2>Caso 4: um caminho longo</h2>
+                <ui-breadcrumb label="Caminho">
+                    <a href="#inicio">Início</a>
+                    <a href="#configuracoes">Configurações</a>
+                    <a href="#espaco">Espaço de trabalho</a>
+                    <a href="#integracoes">Integrações com outros sistemas</a>
+                    <a href="#banco">Banco do Brasil</a>
+                </ui-breadcrumb>
+            </section>
+        </main>
+    </body>
+</html>
