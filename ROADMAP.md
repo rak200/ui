@@ -3,11 +3,6 @@
 Pending work, ordered. Released history lives in [CHANGELOG.md](CHANGELOG.md); a delivered entry
 is **removed** by the pull request that delivers it, not annotated as done.
 
-## `<ui-slider>` (#528)
-
-A seventh form control: the platform's range, its thumb drawn for both engine families and the
-track filled up to the value.
-
 ## `<ui-file>` (#529)
 
 An eighth form control: the platform's file input in a field's box, its files listed and each

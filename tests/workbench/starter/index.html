@@ -81,6 +81,13 @@
                         <ui-radio value="now" checked>Now</ui-radio>
                         <ui-radio value="later">Later</ui-radio>
                     </ui-radio-group>
+                    <ui-slider
+                        label="Instalments, in months"
+                        name="instalments"
+                        min="1"
+                        max="12"
+                        value="1"
+                    ></ui-slider>
                     <ui-textarea label="Note" name="note" rows="3"></ui-textarea>
                     <ui-checkbox label="Save as a template" name="template"></ui-checkbox>
                     <ui-switch label="Notify me" name="notify" checked></ui-switch>

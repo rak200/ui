@@ -59,6 +59,7 @@ src/
 ├── submit.ts        # a form's implicit submission — internal, Enter handed on from a field's control
 ├── select.ts        # <ui-select>, <ui-option>, <ui-optgroup> — the box, the caret, and choices
 │                   #   the platform could not take slotted
+├── slider.ts        # <ui-slider> — the platform's range, its value settled before it is drawn
 ├── table.ts        # <ui-table> — a surface around your table, in the tree your table is in
 ├── tabs.ts         # <ui-tabs> — the APG's tabs over the host's, each panel in a room of its own
 ├── theme.ts         # the shipped themes, as data, and the function that renders one
@@ -103,6 +104,7 @@ tests/               # mirrors src/, one test file per unit
 ├── state.test.ts
 ├── submit.test.ts
 ├── select.test.ts
+├── slider.test.ts
 ├── table.test.ts
 ├── tabs.test.ts
 ├── theme.test.ts
@@ -136,6 +138,7 @@ stories/             # mirrors src/ too — what the playground shows
 ├── progress.stories.ts
 ├── radio.stories.ts
 ├── select.stories.ts
+├── slider.stories.ts
 ├── table.stories.ts
 ├── tabs.stories.ts
 ├── theme.stories.ts
@@ -418,6 +421,13 @@ explains. This file restates none of them.
   it turns at the screen's edge. `enter()` asks the platform what takes the focus by focusing, and
   a `beforetoggle` reading of `:focus-within` replaces the menu's Escape flag, which a menu in the
   panel would have left set.
+- **Why `ui-slider` settles its value on a range the page never draws, and writes what its thumb
+  and track are drawn in on the range it draws** — the docblocks on `UiSlider`, `share()` and the
+  sheet in `src/slider.ts`, [ARCHITECTURE.md](ARCHITECTURE.md)'s paragraph on it, and
+  `docs/slider.md`. The value is needed as the element draws, for its reading, its form value and
+  the run up to it; each engine family draws a range under pseudo-elements of its own, which a rule
+  naming both loses, so a state writes custom properties once, and the run is Firefox's own
+  `::-moz-range-progress` and an image sized by `--ui-fx-share` in the other two.
 - **Why a progress and a meter draw their fill on an element of their own, why the meter reads its
   region itself, why the track is edged, and why the indeterminate loop slows rather than stops
   under reduced motion** — the docblocks in `src/progress.ts`, [ARCHITECTURE.md](ARCHITECTURE.md)'s

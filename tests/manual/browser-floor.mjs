@@ -93,7 +93,7 @@ const noCursor = 'iOS draws no cursor, and an iPad shows its own pointer instead
 
 /** Why a forced colour that keeps its own colour moves no floor. */
 const noForcedColours =
-    "Safari has no forced colours mode, so the forced-colors block src/progress.ts names it in never applies there; where the mode is, the fill and the spinner's arc keep the highlight it draws them in";
+    "Safari has no forced colours mode, so the forced-colors blocks src/progress.ts and src/slider.ts name it in never apply there; where the mode is, the progress's fill and spinner's arc keep the highlight it draws them in, and the slider's thumb and track the mode's colours it writes";
 
 /** Why a textarea's growth moves no floor. */
 const grows =
