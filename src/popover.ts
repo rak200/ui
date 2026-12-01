@@ -259,6 +259,9 @@ export class UiPopover extends LitElement {
     readonly #description = new Description(this);
 
     /** Whether the close hands the focus back, read as the panel starts to close. */
+    // Stryker disable next-line BooleanLiteral: every close is announced by a `beforetoggle` that
+    // writes this before the `toggle` reads it, so what it starts as is never read — an
+    // equivalent mutant.
     #returning = false;
 
     /** Builds the trigger and the panel, and wires the one to the other. */
@@ -322,12 +325,13 @@ export class UiPopover extends LitElement {
     }
 
     /**
-     * As the panel starts to close, reads whether the reader was inside it, the last moment the
-     * focus is still there: on Escape, and as the page closes it. A click outside has already moved
-     * it, and a menu in the panel that Escape closes leaves the panel open, so neither is read.
+     * As the panel starts to open or close, reads whether the reader is inside it, the last moment
+     * the focus is still there as it closes: on Escape, and as the page closes it. A click outside
+     * has already moved it, a menu in the panel that Escape closes leaves the panel open, and on the
+     * way in nothing inside can hold the focus, the panel being hidden, so none of them reads as in.
      */
-    readonly #onBeforeToggle = (event: ToggleEvent): void => {
-        this.#returning = event.newState === 'closed' && this.#panel.matches(':focus-within');
+    readonly #onBeforeToggle = (): void => {
+        this.#returning = this.#panel.matches(':focus-within');
     };
 
     /**
