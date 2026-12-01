@@ -33,8 +33,8 @@ const dialog = `
         <span slot="trigger">Share</span>
         <button type="button" disabled>Disabled</button>
         <a id="nowhere">No address</a>
-        <div tabindex="-1" id="box"><input id="email" type="email" aria-label="Email" /></div>
-        <button type="button" id="send">Send</button>
+        <div tabindex="-1" id="box"><input id="email" type="email" aria-label="Email" style="min-block-size: 24px" /></div>
+        <button type="button" id="send" style="min-block-size: 24px">Send</button>
     </ui-popover>
     <button type="button" id="after">After</button>
 `;
