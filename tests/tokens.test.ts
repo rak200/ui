@@ -41,6 +41,7 @@ import { UiPopover } from '../src/popover.js';
 import { UiMeter, UiProgress } from '../src/progress.js';
 import { UiRadio, UiRadioGroup } from '../src/radio.js';
 import { UiSelect } from '../src/select.js';
+import { UiSlider } from '../src/slider.js';
 import { rules as tableRules, UiTable, veils } from '../src/table.js';
 import { UiTabs } from '../src/tabs.js';
 import { UiToast, UiToaster } from '../src/toast.js';
@@ -1233,6 +1234,11 @@ describe('the compact density, as the browser applies it', () => {
             (region: HTMLElement) => height(within(region, 'ui-meter', 'meter')),
         ],
         [
+            "a slider's label, over its range",
+            '<ui-slider label="Volume"></ui-slider>',
+            (region: HTMLElement) => length(within(region, 'ui-slider', '.stack'), 'row-gap'),
+        ],
+        [
             "a breadcrumb's separator",
             '<ui-breadcrumb><a href="#home">Home</a><a href="#clients">Clients</a></ui-breadcrumb>',
             (region: HTMLElement) =>
@@ -1444,6 +1450,7 @@ describe('the references components write', () => {
         UiRadio.styles,
         UiRadioGroup.styles,
         UiSelect.styles,
+        UiSlider.styles,
         UiSwitch.styles,
         UiTable.styles,
         // The rules the table adopts into the tree its rows are in, a component's as much as its
@@ -2521,11 +2528,13 @@ describe('the contrast floors', () => {
                     }
                 });
 
-                it('identifies a checked control against what lies beside it', () => {
+                it("identifies a checked control, and a slider's thumb, against what lies beside it", () => {
                     // A checked box's boundary is its fill's own colour, so the fill is what owes
-                    // 3:1 against what lies beside it. Where a shadow or a glow lies outside, the
-                    // mark may meet the floor against the fill instead — RFC 0003's decision —
-                    // and only there, so a palette without one is held to the fill.
+                    // 3:1 against what lies beside it; a slider's thumb is ringed in it, round the
+                    // raised surface, which is one of the two things beside it. Where a shadow or
+                    // a glow lies outside, the mark may meet the floor against the fill instead —
+                    // RFC 0003's decision — and only there, so a palette without one is held to
+                    // the fill.
                     const fill = Math.min(
                         ...outside(palette, scheme).map((beside) =>
                             contrastRatio(
@@ -2543,9 +2552,10 @@ describe('the contrast floors', () => {
                     expect(palette.glows ? Math.max(fill, mark) : fill).toBeGreaterThanOrEqual(3);
                 });
 
-                it("keeps a progress's fill, and a meter's in each region, at 3:1 against the track it fills", () => {
-                    // WCAG 1.4.11: the fill is the share done, which the eye reads against the
-                    // track it runs along, laid on the page or on a raised surface.
+                it("keeps a progress's fill, a meter's in each region and a slider's run, at 3:1 against the track it fills", () => {
+                    // WCAG 1.4.11: the fill is the share done, or the value a slider stands at,
+                    // which the eye reads against the track it runs along, laid on the page or on
+                    // a raised surface.
                     for (const beside of outside(palette, scheme)) {
                         const track = laid('--ui-color-surface-muted', beside, scheme, palette);
 
@@ -2563,7 +2573,7 @@ describe('the contrast floors', () => {
                     }
                 });
 
-                it("edges a progress's track and a meter's where the whole ends, at 3:1 on one side of the edge", () => {
+                it("edges a progress's track, a meter's and a slider's where the whole ends, at 3:1 on one side of the edge", () => {
                     // The muted track all but vanishes beside the page, 1.03 to 1.52:1, so its
                     // edge is what says where the whole ends, which the share is read against —
                     // a boundary, held as a field's is, on whichever side of it is higher.

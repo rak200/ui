@@ -13,6 +13,7 @@ export { UiPopover, type PopoverKind } from './popover.js';
 export { UiMeter, UiProgress, type ProgressShape } from './progress.js';
 export { UiRadio, UiRadioGroup, type RadioOrientation, type RadioVariant } from './radio.js';
 export { UiOptgroup, UiOption, UiSelect } from './select.js';
+export { UiSlider } from './slider.js';
 export { UiTable } from './table.js';
 export { UiTabs } from './tabs.js';
 export { glass, matrix, themeStyleSheet, type Taste, type Theme } from './theme.js';

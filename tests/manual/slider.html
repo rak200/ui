@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>A slider, by the keys and heard</title>
+        <!--
+            What a person does with <ui-slider> by the keys, and what a screen reader says of it:
+            a slider on its own, two in a form that sends and resets them, one right to left, one
+            that cannot be used and one in error, and the lot under forced colours (#528).
+
+            A step, not a test: no engine the suite drives is a screen reader, so what a reader
+            hears there is measured by a person, with the screen readers readers use. It lives in
+            tests/manual/ for the reasons interaction-states.mjs gives beside it.
+
+            ## Running it
+
+                npm run workbench -- --host
+
+            Then open /tests/manual/slider.html at the network address Vite prints, on each
+            device. The page imports the package from src/, as a scratch page does, and has none of
+            the workbench's shell, which a screen reader would read along with it.
+
+            ## The pairs
+
+            NVDA with Firefox and with Chrome, and JAWS with Chrome, on Windows; VoiceOver with
+            Safari, on macOS and on iOS; TalkBack with Chrome, on Android. Forced colours with a
+            contrast theme on Windows, in Chrome, Edge and Firefox.
+
+            ## Each case
+
+            Write down, word for word, what is announced at each step.
+
+            - Case 1, on its own: press Tab to it. It is announced as a slider named Volume, at
+              40. Press the right arrow: 41, and the reading at the end of the label's line says 41
+              too, without being announced a second time. Page Up moves it by a tenth of the range,
+              Home to 0 and End to 100. Drag the thumb: it stays under the pointer as the reading
+              grows from two digits to three.
+            - Case 2, in a form: Tab to the budget, announced at 750. The arrows move it by 50.
+              Press Enter: the form is sent, and the line under it says what it sent. Move both
+              sliders and press Reset: each is back where the page wrote it, 40 and 750.
+            - Case 3, right to left: the run up to the value fills from the right, and the thumb
+              stands a quarter of the way in from the right. The arrows move it as the platform
+              moves a range of its own in that browser.
+            - Case 4, one that cannot be used and one in error: Tab passes the first by. The
+              second is announced with its name, its value, and then its message.
+            - Case 5, forced colours: turn a contrast theme on. The thumb, the run up to the value,
+              the rest of the track and its edge are each drawn in the theme's colours; the slider
+              that cannot be used is drawn in the theme's colour for that.
+
+            ## Where it goes
+
+            A comment on #528, with the version of the screen reader, the browser and the system. A
+            value announced twice, a slider unnamed, a form that sends no value or resets to
+            another, a run that fills from the wrong end, or a part that vanishes under forced
+            colours is a defect.
+        -->
+        <script type="module">
+            import '@rak200/ui';
+
+            const form = document.querySelector('form');
+            const sent = document.querySelector('#sent');
+
+            form.addEventListener('submit', (event) => {
+                event.preventDefault();
+                const entries = [...new FormData(form).entries()].map(
+                    ([name, value]) => `${name}=${String(value)}`,
+                );
+
+                sent.textContent = `Sent: ${entries.join(', ')}`;
+            });
+        </script>
+        <style>
+            body {
+                margin: 0;
+                padding: 1rem;
+                font-family: system-ui, sans-serif;
+            }
+
+            section {
+                display: grid;
+                gap: 1rem;
+                max-inline-size: 28rem;
+                margin-block-end: 2rem;
+            }
+
+            h2 {
+                margin: 0;
+                font-size: 1.125rem;
+            }
+
+            .buttons {
+                display: flex;
+                gap: 0.5rem;
+            }
+        </style>
+    </head>
+    <body>
+        <main>
+            <h1>A slider, by the keys and heard</h1>
+
+            <section>
+                <h2>Case 1: on its own</h2>
+                <ui-slider label="Volume" value="40"></ui-slider>
+            </section>
+
+            <section>
+                <h2>Case 2: in a form</h2>
+                <form>
+                    <section>
+                        <ui-slider label="Brightness" name="brightness" value="40"></ui-slider>
+                        <ui-slider
+                            label="Monthly budget, in steps of R$ 50"
+                            name="budget"
+                            min="0"
+                            max="2000"
+                            step="50"
+                            value="750"
+                        ></ui-slider>
+                        <div class="buttons">
+                            <ui-button type="submit">Save</ui-button>
+                            <ui-button type="reset" variant="secondary">Reset</ui-button>
+                        </div>
+                    </section>
+                </form>
+                <p id="sent" aria-live="polite">Nothing sent yet.</p>
+            </section>
+
+            <section dir="rtl" lang="ar">
+                <h2>الحالة 3: من اليمين إلى اليسار</h2>
+                <ui-slider label="مستوى الصوت" value="25"></ui-slider>
+            </section>
+
+            <section>
+                <h2>Case 4: one that cannot be used, and one in error</h2>
+                <ui-slider label="Bass" value="60" disabled></ui-slider>
+                <ui-slider
+                    label="Treble"
+                    value="90"
+                    error="Treble above 80 distorts on these speakers."
+                ></ui-slider>
+            </section>
+        </main>
+    </body>
+</html>

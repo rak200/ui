@@ -247,6 +247,21 @@ colours. The track is edged in a field's boundary colour: the muted surface it i
 1.03 to 1.52:1 beside the page, measured over every palette, and its end is what the share is read
 against.
 
+**A slider's value is settled before it is drawn.** `<ui-slider>` renders the platform's `<input
+type="range">` beside its label and joins the form as every field does, so its keys and what a
+reader hears of it are the platform's. The platform holds a range's value within its bounds and on a
+step, and at its midpoint where it was given none, and the element needs that value as it draws, for
+its reading, its form value and the run up to it: read off the drawn range, it would take a second
+render. So it reads the value off a range of the same bounds that the page never draws, and the same
+range, taken to either end with no step, reads the two ends the run is measured between. Each range
+is given its bounds before its value, since a value given first stays where the default bounds held
+it, measured in the three engines. The run is the engine's in Firefox, through
+`::-moz-range-progress`, and an image the component sizes in Chromium and WebKit, which have no
+pseudo-element for it; each family's pseudo-elements take rules of their own, as the progress found,
+so what they draw in is written on the range as custom properties, which a state and forced colours
+write once for both. <kbd>Enter</kbd> clicks the form's default button, as the platform's range does
+in Chromium and WebKit, where Firefox submits nothing from one.
+
 ## The browser floor
 
 **Chrome and Edge 144, Firefox 148 and Safari 26.2, on iOS as well**, and the same numbers on
@@ -357,9 +372,9 @@ the control stayed the host's own element, and the component was a box around it
 host's tree, so it was one end on each side — the arrangement this section names as the one that
 fails. Rendered _together_ with the control, a `<label for>` and its `aria-describedby` resolve
 cleanly, in all three engines. Every form control here now owns both ends of its own relationship:
-`<ui-checkbox>`, `<ui-switch>`, `<ui-input>`, `<ui-textarea>`, `<ui-select>` and `<ui-radio-group>`
-render their control, their label, their help and their message into one shadow root, and a host
-writes the tag and its attributes.
+`<ui-checkbox>`, `<ui-switch>`, `<ui-input>`, `<ui-textarea>`, `<ui-select>`, `<ui-radio-group>` and
+`<ui-slider>` render their control, their label, their help and their message into one shadow root,
+and a host writes the tag and its attributes.
 
 **What that costs is `ElementInternals`, and it is smaller than it looks.** A control in a shadow
 root has no form owner, so the element joins the form itself and answers for the value, the
