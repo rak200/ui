@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.9.8](https://github.com/rak200/ui/compare/0.9.7...0.9.8) (2026-12-01)
+
+
+### Features
+
+* **accordion:** &lt;ui-accordion&gt; and &lt;ui-accordion-item&gt;, the APG's accordion drawn as a menu ([#539](https://github.com/rak200/ui/issues/539)) ([5185268](https://github.com/rak200/ui/commit/51852689b3ba434fb0460cafd6347fa885436492))
+* **alert:** &lt;ui-alert&gt; and &lt;ui-badge&gt;, the toast's variants in the page's flow, and a word ([#541](https://github.com/rak200/ui/issues/541)) ([78e472d](https://github.com/rak200/ui/commit/78e472dc14444e54142b630d27fc93030b60b21f))
+* **breadcrumb:** &lt;ui-breadcrumb&gt;, the host's links in a list, and separators no reader hears ([#544](https://github.com/rak200/ui/issues/544)) ([f2b4d55](https://github.com/rak200/ui/commit/f2b4d55dace0b8553fd62a2024078016769428a6))
+* **popover:** &lt;ui-popover&gt;, the menu's arrangement round any content, a disclosure or a dialog ([#545](https://github.com/rak200/ui/issues/545)) ([50384bc](https://github.com/rak200/ui/commit/50384bc767168ba891a4d64d6c560284f4ce74bb))
+* **tabs:** &lt;ui-tabs&gt;, the APG's tabs over the host's, each panel in a room of its own ([#543](https://github.com/rak200/ui/issues/543)) ([f8f7a39](https://github.com/rak200/ui/commit/f8f7a397bdcfa3b3be880b36fe7af52830591e31))
+
 ## [0.9.7](https://github.com/rak200/ui/compare/0.9.6...0.9.7) (2026-11-29)
 
 
