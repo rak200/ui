@@ -21,7 +21,9 @@ const size = css`max(24px, calc(${reference('--ui-space')} * 3))`;
  * `::-moz-range-track` and `::-moz-range-progress` — and a selector list naming both families is
  * dropped whole by an engine that knows one, as `src/progress.ts` measured. So every rule is written
  * once for each family, and a state, the pointer, an error or forced colours, writes the properties
- * once rather than a rule for each.
+ * once rather than a rule for each. They are also what a test can read: Chromium computes no style
+ * for a range's pseudo-elements, and hands back the range's own, measured, so a token written there
+ * would be drawn and never checked.
  *
  * **The run up to the value is the engine's in Firefox, and the component's in the other two.**
  * Firefox lays `::-moz-range-progress` out from the start to the thumb, which Chromium and WebKit
