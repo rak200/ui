@@ -3,11 +3,6 @@
 Pending work, ordered. Released history lives in [CHANGELOG.md](CHANGELOG.md); a delivered entry
 is **removed** by the pull request that delivers it, not annotated as done.
 
-## `<ui-popover>` (#527)
-
-The menu's arrangement round any content. What it is to a reader, and where the focus goes as it
-opens, its pull request decides.
-
 ## `<ui-slider>` (#528)
 
 A seventh form control: the platform's range, its thumb drawn for both engine families and the

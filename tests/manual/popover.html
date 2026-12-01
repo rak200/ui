@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>A popover, by the keys and heard</title>
+        <!--
+            What a person does with <ui-popover> by the keys, and what a screen reader says of it:
+            a disclosure, a dialog that is not modal named by its trigger, and one near each edge of
+            the screen, left to right and right to left (#527).
+
+            A step, not a test: no engine the suite drives is a screen reader, so what a reader
+            hears there is measured by a person, with the screen readers readers use. It lives in
+            tests/manual/ for the reasons interaction-states.mjs gives beside it.
+
+            ## Running it
+
+                npm run workbench -- --host
+
+            Then open /tests/manual/popover.html at the network address Vite prints, on each
+            device. The page imports the package from src/, as a scratch page does, and has none of
+            the workbench's shell, which a screen reader would read along with it.
+
+            ## The pairs
+
+            NVDA with Firefox and with Chrome, and JAWS with Chrome, on Windows; VoiceOver with
+            Safari, on macOS and on iOS; TalkBack with Chrome, on Android. The edges in Chrome,
+            Firefox and Safari on a desktop.
+
+            ## Each case
+
+            Write down, word for word, what is announced at each step.
+
+            - Case 1, the disclosure: press Tab to its trigger. It is announced as a button,
+              collapsed. Press Enter: expanded, and the focus stays on it. Press Tab: the link in
+              the panel, then its button, then the button after the popover. Press Shift+Tab back
+              into the panel and Escape: the panel closes and the focus is on the trigger again.
+            - Case 2, the dialog: press Enter on its trigger, announced as a button that opens a
+              dialog. The panel opens and the focus is on the email field, announced inside a dialog
+              named Share. Press Escape: the focus is back on the trigger. Open it again and click
+              the page beside it: the panel closes and the focus stays where the click put it.
+            - Case 3, the edges: open the popovers in the corners. Each panel opens inside the
+              screen, above its trigger at the bottom and hung from the trigger's other edge at the
+              inline end, in the right-to-left row as well.
+
+            ## Where it goes
+
+            A comment on #527, with the version of the screen reader, the browser and the system. A
+            focus left on the page's body after Escape, a dialog not announced as one or unnamed, or
+            a panel off the screen is a defect.
+        -->
+        <script type="module">
+            import '@rak200/ui';
+        </script>
+        <style>
+            body {
+                margin: 0;
+                padding: 1rem;
+                min-block-size: 100vh;
+                box-sizing: border-box;
+                font-family: system-ui, sans-serif;
+            }
+
+            section {
+                display: grid;
+                gap: 0.5rem;
+                justify-items: start;
+                max-inline-size: 36rem;
+                margin-block-end: 2rem;
+            }
+
+            h2 {
+                margin: 0;
+                font-size: 1.125rem;
+            }
+
+            .corner {
+                position: fixed;
+                inset-block-end: 1rem;
+                inset-inline-end: 1rem;
+            }
+        </style>
+    </head>
+    <body>
+        <main>
+            <h1>A popover, by the keys and heard</h1>
+
+            <section>
+                <h2>Case 1: a disclosure</h2>
+                <ui-popover>
+                    <span slot="trigger">What is a credit note?</span>
+                    <p>
+                        An invoice that cancels another, in part or in whole.
+                        <a href="#law">What the law asks</a>
+                    </p>
+                    <button type="button">Got it</button>
+                </ui-popover>
+                <button type="button">After the popover</button>
+            </section>
+
+            <section>
+                <h2>Case 2: a dialog that is not modal</h2>
+                <ui-popover kind="dialog">
+                    <span slot="trigger">Share</span>
+                    <ui-input label="Email" name="email" type="email"></ui-input>
+                    <ui-button>Send</ui-button>
+                </ui-popover>
+            </section>
+
+            <section dir="rtl" lang="ar">
+                <h2>الحالة 3: من اليمين إلى اليسار</h2>
+                <ui-popover>
+                    <span slot="trigger">ما هو إشعار الدائن؟</span>
+                    <p>فاتورة تلغي أخرى، كليًا أو جزئيًا، وتُرسل كما تُرسل الفاتورة.</p>
+                </ui-popover>
+            </section>
+
+            <div class="corner">
+                <ui-popover>
+                    <span slot="trigger">Case 3: in the corner</span>
+                    <p>
+                        Opened above its trigger, from its other edge, since there is no room below
+                        it or to its side.
+                    </p>
+                </ui-popover>
+            </div>
+        </main>
+    </body>
+</html>

@@ -8,8 +8,8 @@
  * renders it into its own root where its own `aria-describedby` reaches.
  *
  * **This module exists because `<ui-menu>` is the second element to need it**: two answers
- * to one problem is one too many. Six classes carry the protocol — the eight elements are six
- * classes — and a copy in each would have been six chances for one of them to drift into
+ * to one problem is one too many. Every control that takes the sentence carries the protocol
+ * through it, and a copy in each would have been one chance more for one of them to drift into
  * accepting text it never renders.
  *
  * **What it does not own is the rendering.** `<ui-button>` draws its control from a
@@ -46,7 +46,7 @@ const id = 'description';
  * handoff — so drawing it again would show it twice.
  *
  * It is written on the node rather than adopted from a stylesheet because a stylesheet is
- * a thing each of the six components has to remember, and the day one forgets, the
+ * a thing each component that takes the sentence has to remember, and the day one forgets, the
  * sentence renders **visibly** beside the tip that already carries it. Measured, on the
  * first host that consumed this module without adopting the rule: 363px of text nobody
  * asked to see. There is no token in any of these values and nothing here for a host to
@@ -170,8 +170,8 @@ export class Description {
      * **The composition is here rather than at each call site so the order is decided
      * once.** RFC 0006 put the handed sentence after `error` and `help`: it is
      * supplementary by construction, where an error is what sent the reader looking and
-     * help was already in flow. Six classes carry this, and *put it last* is not a rule
-     * six of them should each be remembering — the failure that shape invites is
+     * help was already in flow. Every control that takes the sentence carries this, and *put it
+     * last* is not a rule each of them should be remembering — the failure that shape invites is
      * writing the sentence **into** the attribute rather than into the list, at which
      * point the instruction and the error overwrite each other.
      *

@@ -37,6 +37,7 @@ import { UiDialog } from '../src/dialog.js';
 import { UiIcon } from '../src/icon.js';
 import { UiInput, UiTextarea } from '../src/input.js';
 import { UiMenu, rules as menuRules } from '../src/menu.js';
+import { UiPopover } from '../src/popover.js';
 import { UiMeter, UiProgress } from '../src/progress.js';
 import { UiRadio, UiRadioGroup } from '../src/radio.js';
 import { UiSelect } from '../src/select.js';
@@ -1241,6 +1242,17 @@ describe('the compact density, as the browser applies it', () => {
                 ),
         ],
         [
+            "a popover's trigger",
+            '<ui-popover><span slot="trigger">Share</span><p>Copy the link.</p></ui-popover>',
+            (region: HTMLElement) => height(within(region, 'ui-popover', 'button')),
+        ],
+        [
+            "a popover's panel",
+            '<ui-popover><span slot="trigger">Share</span><p>Copy the link.</p></ui-popover>',
+            (region: HTMLElement) =>
+                length(within(region, 'ui-popover', '[popover]'), 'padding-top'),
+        ],
+        [
             'a tab',
             '<ui-tabs label="Account"><button type="button" slot="tab">Profile</button><div slot="panel">Profile</div></ui-tabs>',
             (region: HTMLElement) => height(one(region, '[slot="tab"]')),
@@ -1427,6 +1439,7 @@ describe('the references components write', () => {
         // The rules the menu adopts into the tree its sections are in, as the table's are.
         menuRules,
         UiMeter.styles,
+        UiPopover.styles,
         UiProgress.styles,
         UiRadio.styles,
         UiRadioGroup.styles,

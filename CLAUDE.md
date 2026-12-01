@@ -46,6 +46,7 @@ src/
 ├── next.ts          # the next tip — internal, a tip glided over from the one closed just before
 ├── passage.ts       # a surface's passage in script — internal, its pieces and its grain, one filter
 ├── pointer.ts       # the pointer engine — internal, where the pointer is for the lights that follow it
+├── popover.ts       # <ui-popover> — the menu's arrangement round any content, a disclosure or a dialog
 ├── progress.ts      # <ui-progress> and <ui-meter> — the platform's element, and a fill of their own
 ├── radio.ts         # <ui-radio-group> and <ui-radio> — the drawing, over a group the platform runs
 ├── rain.ts          # the scrim's rain — internal, falling code drawn on a canvas in the accent
@@ -90,6 +91,7 @@ tests/               # mirrors src/, one test file per unit
 ├── next.test.ts
 ├── passage.test.ts
 ├── pointer.test.ts
+├── popover.test.ts
 ├── progress.test.ts
 ├── radio.test.ts
 ├── rain.test.ts
@@ -130,6 +132,7 @@ stories/             # mirrors src/ too — what the playground shows
 ├── icon.stories.ts
 ├── input.stories.ts
 ├── menu.stories.ts
+├── popover.stories.ts
 ├── progress.stories.ts
 ├── radio.stories.ts
 ├── select.stories.ts
@@ -407,6 +410,14 @@ explains. This file restates none of them.
   alternative text is empty, which `tests/breadcrumb.test.ts` reads off Chromium's accessibility
   tree through the protocol, in the test's own frame; axe failed the links of a wrapped trail under
   2.5.8 until each was 24px tall, as a menu's item is.
+- **Why `ui-popover` is a disclosure or a dialog by `kind`, moves the focus into a dialog itself,
+  and reads whether to give the focus back as the panel starts to close** — the docblock on
+  `UiPopover` in `src/popover.ts`, [ARCHITECTURE.md](ARCHITECTURE.md)'s paragraph on it, and
+  `docs/popover.md`. It is the menu's arrangement, and its trigger is a secondary button's box
+  written out and measured against one, as the menu's is; the panel is as wide as what it holds, so
+  it turns at the screen's edge. `enter()` asks the platform what takes the focus by focusing, and
+  a `beforetoggle` reading of `:focus-within` replaces the menu's Escape flag, which a menu in the
+  panel would have left set.
 - **Why a progress and a meter draw their fill on an element of their own, why the meter reads its
   region itself, why the track is edged, and why the indeterminate loop slows rather than stops
   under reduced motion** — the docblocks in `src/progress.ts`, [ARCHITECTURE.md](ARCHITECTURE.md)'s

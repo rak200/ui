@@ -221,6 +221,19 @@ accessibility tree shows, and an item lays its separator and its link side by si
 between links and never inside a pair. Wrapped, its lines lie one against the next, where WCAG 2.2's
 2.5.8 saves no target by its spacing, so each link is no shorter than 24px, as a menu's item is.
 
+**A popover is what its host says it is to a reader.** `<ui-popover>` is the menu's arrangement
+round any content: its trigger and its panel in one root, the panel `popover="auto"`, hung from the
+trigger as the menu's is and as wide as what it holds, so it turns at the screen's edge rather than
+narrowing. RFC 0009 left its reading to its pull request, and the libraries a host compares it with
+split, a disclosure in one and a dialog in another, so the host says which by `kind`. A disclosure,
+the default, leaves the focus on the trigger, and Tab goes into the panel by the platform's own
+popover order, measured across the root. A dialog that is not modal is named by its trigger's text
+unless `label` names it, and takes the focus to the first control it holds, which the platform's
+own dialog does not: shown as a popover it focused itself, and never what is slotted, measured.
+**The focus comes back to the trigger where the reader was inside as the panel closed**, which is
+read as the panel starts to close, so an Escape that closes a menu in the panel decides nothing,
+where the menu's own reading, a flag Escape sets, would have kept one for the panel's next close.
+
 **A progress and a meter keep their element and draw their own fill.** `<ui-progress>` and
 `<ui-meter>` render the platform's `<progress>` and `<meter>`, so the role, the value a reader hears
 and the indeterminate state stay the platform's. What the platform draws there does not survive a
@@ -298,8 +311,8 @@ measured correctly and read too broadly: what strands a slotted control is the l
 outside, not the control being inside. RFC 0005 measured the other shapes and moved every form
 control here to the second arrangement.
 
-**Where a component owns _both_ ends, the relationship goes inside**, and `<ui-menu>` is the one
-that does. A menu button's `aria-haspopup`, `aria-expanded` and `aria-controls` all point from a
+**Where a component owns _both_ ends, the relationship goes inside**, and `<ui-menu>` is the
+first that does, `<ui-popover>` taking its arrangement round any content. A menu button's `aria-haspopup`, `aria-expanded` and `aria-controls` all point from a
 trigger at a panel, and both are elements the component renders — so they share one tree scope, the
 IDREF resolves, and a consumer has nothing to miswire. That is not an exception to the rule above
 but the same rule read forwards: the elements in a relationship must be in one tree, and which tree
