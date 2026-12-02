@@ -20,6 +20,7 @@ One page per unit, sized by what a reader would look up on its own.
 | `UiProgress`    | [progress.md](progress.md)     | `<ui-progress>` and `<ui-meter>`, the loop, and the regions        |
 | `UiRadioGroup`  | [radio.md](radio.md)           | `<ui-radio-group>` and `<ui-radio>`, and whose the behaviour is    |
 | `UiSelect`      | [select.md](select.md)         | `<ui-select>`, its choices, and what the platform still refuses    |
+| `UiSkeleton`    | [skeleton.md](skeleton.md)     | `<ui-skeleton>`, its shapes, and the region that says it is busy   |
 | `UiSlider`      | [slider.md](slider.md)         | `<ui-slider>`, the value the platform settles, and its form        |
 | `UiTable`       | [table.md](table.md)           | the `<ui-table>` element, what it styles, and what it is not       |
 | `UiTabs`        | [tabs.md](tabs.md)             | `<ui-tabs>`, its tabs and panels, its keys, and the page's find    |

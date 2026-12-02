@@ -276,6 +276,17 @@ own input takes them, measured. It sends an empty file where it holds none, as t
 input does in the three engines, and hands its input's `change` on only where it stopped at the
 root: Chromium and WebKit fire it not composed, and Firefox composed, measured.
 
+**A skeleton holds the place of what is loading, and says nothing of it.** `<ui-skeleton>` draws
+lines of text, a block or a circle on the muted surface, and is hidden from the tree by its own
+`ElementInternals`, which leaves the page's attributes alone and which Chromium's accessibility tree
+honours as it honours `aria-hidden`, measured; its shapes carry no text either. That something is
+loading is the region's to say, by `aria-busy`, since only the page knows when to take it away. A
+line of text is a line of the text it stands for, the bar three quarters of the line's height in the
+middle of it, so the content takes the place the skeleton held and nothing under it moves as it
+arrives, measured in the three engines. A block and a circle are sized by the page as any box is: no
+custom property could carry a size a page gives one element, since a name of this package's is a
+token or a name of the motion's.
+
 ## The browser floor
 
 **Chrome and Edge 144, Firefox 148 and Safari 26.2, on iOS as well**, and the same numbers on
