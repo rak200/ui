@@ -25,6 +25,7 @@ src/
 ├── reference.ts     # how a component writes a token — internal, and the only importer of Lit here
 ├── accordion.ts     # <ui-accordion> and <ui-accordion-item> — the APG's accordion, drawn as a menu
 ├── alert.ts         # <ui-alert> and <ui-badge> — the toast's variants in the page's flow, and a word
+├── avatar.ts        # <ui-avatar> — the host's picture, and the initials of a name where it fails
 ├── breadcrumb.ts    # <ui-breadcrumb> — the host's links in a list, and separators no reader hears
 ├── button.ts        # <ui-button>
 ├── card.ts          # <ui-card> — a surface, three regions, and the elevation category
@@ -74,6 +75,7 @@ tests/               # mirrors src/, one test file per unit
 ├── reference.test.ts
 ├── accordion.test.ts
 ├── alert.test.ts
+├── avatar.test.ts
 ├── breadcrumb.test.ts
 ├── button.test.ts
 ├── card.test.ts
@@ -129,6 +131,7 @@ tests/               # mirrors src/, one test file per unit
 stories/             # mirrors src/ too — what the playground shows
 ├── accordion.stories.ts
 ├── alert.stories.ts
+├── avatar.stories.ts
 ├── breadcrumb.stories.ts
 ├── button.stories.ts
 ├── card.stories.ts
@@ -446,6 +449,11 @@ explains. This file restates none of them.
   `src/skeleton.ts`, [ARCHITECTURE.md](ARCHITECTURE.md)'s paragraph on it, and `docs/skeleton.md`.
   `tests/skeleton.test.ts` reads the host's own node off Chromium's accessibility tree through the
   protocol, and measures three lines against three lines of text.
+- **Why `ui-avatar` is heard by its name as a picture and as initials, cuts the initials by
+  grapheme, and sizes its initials off the circle** — the docblocks on `UiAvatar`, `initials()` and
+  the sheet in `src/avatar.ts`, [ARCHITECTURE.md](ARCHITECTURE.md)'s paragraph on it, and
+  `docs/avatar.md`. Their pair is the one `tests/tokens.test.ts` floors for a checked control's
+  mark.
 - **Why a progress and a meter draw their fill on an element of their own, why the meter reads its
   region itself, why the track is edged, and why the indeterminate loop slows rather than stops
   under reduced motion** — the docblocks in `src/progress.ts`, [ARCHITECTURE.md](ARCHITECTURE.md)'s

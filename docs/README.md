@@ -6,6 +6,7 @@ One page per unit, sized by what a reader would look up on its own.
 | --------------- | ------------------------------ | ------------------------------------------------------------------ |
 | `UiAccordion`   | [accordion.md](accordion.md)   | `<ui-accordion>` and its items, their headings, and their keys     |
 | `UiAlert`       | [alert.md](alert.md)           | `<ui-alert>` and `<ui-badge>`, and why neither announces itself    |
+| `UiAvatar`      | [avatar.md](avatar.md)         | `<ui-avatar>`, the picture, the initials, and what a reader hears  |
 | `UiBreadcrumb`  | [breadcrumb.md](breadcrumb.md) | `<ui-breadcrumb>`, its links, and separators no reader hears       |
 | `UiButton`      | [button.md](button.md)         | the `<ui-button>` element, its attributes and its parts            |
 | `UiCard`        | [card.md](card.md)             | `<ui-card>`, its regions, why it is not a button, and its link     |

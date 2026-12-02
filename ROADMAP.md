@@ -3,11 +3,6 @@
 Pending work, ordered. Released history lives in [CHANGELOG.md](CHANGELOG.md); a delivered entry
 is **removed** by the pull request that delivers it, not annotated as done.
 
-## `<ui-avatar>` (#531)
-
-The host's picture, and the initials of a name where it fails, on a colour every palette is
-measured for.
-
 ## `<ui-stepper>` (#532)
 
 An `<ol>` of the host's steps, the current one marked `aria-current="step"`, each step's state in

@@ -28,6 +28,7 @@ import { kinds, type Taste } from '../src/motion.js';
 import { glass, matrix, themeStyleSheet } from '../src/theme.js';
 import { UiAccordion, UiAccordionItem } from '../src/accordion.js';
 import { UiAlert, UiBadge } from '../src/alert.js';
+import { UiAvatar } from '../src/avatar.js';
 import { UiBreadcrumb } from '../src/breadcrumb.js';
 import { UiButton } from '../src/button.js';
 import { UiCard, rules as cardRules } from '../src/card.js';
@@ -1216,6 +1217,11 @@ describe('the compact density, as the browser applies it', () => {
             (region: HTMLElement) => length(one(region, 'ui-accordion'), 'padding-top'),
         ],
         [
+            'an avatar',
+            '<ui-avatar name="Ana Souza"></ui-avatar>',
+            (region: HTMLElement) => one(region, 'ui-avatar').getBoundingClientRect().width,
+        ],
+        [
             "an alert's padding",
             '<ui-alert>The new rate starts in March.</ui-alert>',
             (region: HTMLElement) => length(one(region, 'ui-alert'), 'padding-top'),
@@ -1450,6 +1456,7 @@ describe('the references components write', () => {
         UiAccordion.styles,
         UiAccordionItem.styles,
         UiAlert.styles,
+        UiAvatar.styles,
         UiBadge.styles,
         UiBreadcrumb.styles,
         UiButton.styles,
@@ -1991,9 +1998,10 @@ describe('the contrast floors', () => {
                     }
                 });
 
-                it("keeps a checked control's mark legible, at rest and under the pointer", () => {
-                    // The tick, the dot and the thumb are the accent's label, drawn whole on a
-                    // fill that may let the page through.
+                it("keeps a checked control's mark, and an avatar's initials, legible, at rest and under the pointer", () => {
+                    // The tick, the dot, the thumb and an avatar's initials are the accent's label,
+                    // drawn whole on a fill that may let the page through. The initials are text,
+                    // and the mark is held at the text's 4.5:1 already.
                     for (const token of ['--ui-color-accent', '--ui-color-accent-hover'] as const) {
                         for (const fill of over(token, palette, scheme)) {
                             expect(
