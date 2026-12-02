@@ -287,6 +287,17 @@ arrives, measured in the three engines. A block and a circle are sized by the pa
 custom property could carry a size a page gives one element, since a name of this package's is a
 token or a name of the motion's.
 
+**An avatar is the host's picture, and its name where the picture fails.** `<ui-avatar>` renders the
+platform's `<img>` with the alternative text it is given, the name unless the page writes an `alt`,
+and the initials of the name in its place where there is no picture or it fails to load, named
+alike, so a reader hears the name in both; an `alt` written empty says nothing in both, as an `<img
+alt="">` does. The initials are the first character of the first word and of the last, cut by
+grapheme, so a letter and its accent written apart or an emoji are taken whole. They are drawn in
+the accent's label on the accent, the pair a checked control's mark already holds at the text's
+4.5:1 in every palette, which the floors now name the avatar in. Each size is a number of spaces,
+and the initials two fifths of the circle read off it as a container, so a page sizes one as any
+box, with no custom property.
+
 ## The browser floor
 
 **Chrome and Edge 144, Firefox 148 and Safari 26.2, on iOS as well**, and the same numbers on
