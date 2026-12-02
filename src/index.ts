@@ -17,6 +17,7 @@ export { UiRadio, UiRadioGroup, type RadioOrientation, type RadioVariant } from 
 export { UiOptgroup, UiOption, UiSelect } from './select.js';
 export { UiSkeleton, type SkeletonShape } from './skeleton.js';
 export { UiSlider } from './slider.js';
+export { UiStepper } from './stepper.js';
 export { UiTable } from './table.js';
 export { UiTabs } from './tabs.js';
 export { glass, matrix, themeStyleSheet, type Taste, type Theme } from './theme.js';

@@ -23,6 +23,7 @@ One page per unit, sized by what a reader would look up on its own.
 | `UiSelect`      | [select.md](select.md)         | `<ui-select>`, its choices, and what the platform still refuses    |
 | `UiSkeleton`    | [skeleton.md](skeleton.md)     | `<ui-skeleton>`, its shapes, and the region that says it is busy   |
 | `UiSlider`      | [slider.md](slider.md)         | `<ui-slider>`, the value the platform settles, and its form        |
+| `UiStepper`     | [stepper.md](stepper.md)       | `<ui-stepper>`, its steps, their states in words, the current one  |
 | `UiTable`       | [table.md](table.md)           | the `<ui-table>` element, what it styles, and what it is not       |
 | `UiTabs`        | [tabs.md](tabs.md)             | `<ui-tabs>`, its tabs and panels, its keys, and the page's find    |
 | `Theme`         | [theme.md](theme.md)           | the shipped themes, the shape a theme takes, and its stylesheet    |

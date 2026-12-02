@@ -63,6 +63,7 @@ src/
 │                   #   the platform could not take slotted
 ├── skeleton.ts      # <ui-skeleton> — the shape of what is loading, hidden by its internals
 ├── slider.ts        # <ui-slider> — the platform's range, its value settled before it is drawn
+├── stepper.ts       # <ui-stepper> — the host's steps in a list, each step's state in words
 ├── table.ts        # <ui-table> — a surface around your table, in the tree your table is in
 ├── tabs.ts         # <ui-tabs> — the APG's tabs over the host's, each panel in a room of its own
 ├── theme.ts         # the shipped themes, as data, and the function that renders one
@@ -111,6 +112,7 @@ tests/               # mirrors src/, one test file per unit
 ├── select.test.ts
 ├── skeleton.test.ts
 ├── slider.test.ts
+├── stepper.test.ts
 ├── table.test.ts
 ├── tabs.test.ts
 ├── theme.test.ts
@@ -148,6 +150,7 @@ stories/             # mirrors src/ too — what the playground shows
 ├── select.stories.ts
 ├── skeleton.stories.ts
 ├── slider.stories.ts
+├── stepper.stories.ts
 ├── table.stories.ts
 ├── tabs.stories.ts
 ├── theme.stories.ts
@@ -454,6 +457,10 @@ explains. This file restates none of them.
   the sheet in `src/avatar.ts`, [ARCHITECTURE.md](ARCHITECTURE.md)'s paragraph on it, and
   `docs/avatar.md`. Their pair is the one `tests/tokens.test.ts` floors for a checked control's
   mark.
+- **Why `ui-stepper` writes `aria-current="step"` onto the host's step, says the other states in
+  hidden words, and draws the current number in the text** — the docblock on `UiStepper` in
+  `src/stepper.ts`, [ARCHITECTURE.md](ARCHITECTURE.md)'s paragraph on it, and `docs/stepper.md`.
+  The steps are slotted by hand, as the breadcrumb's links are, and the words are attributes.
 - **Why a progress and a meter draw their fill on an element of their own, why the meter reads its
   region itself, why the track is edged, and why the indeterminate loop slows rather than stops
   under reduced motion** — the docblocks in `src/progress.ts`, [ARCHITECTURE.md](ARCHITECTURE.md)'s

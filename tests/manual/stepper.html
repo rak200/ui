@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>A stepper, heard</title>
+        <!--
+            What a screen reader says of <ui-stepper>: the steps of a checkout, the reader moving on
+            through them, the same steps in the page's own language, right to left, and the lot under
+            forced colours (#532).
+
+            A step, not a test: no engine the suite drives is a screen reader, so what a reader
+            hears there is measured by a person, with the screen readers readers use. It lives in
+            tests/manual/ for the reasons interaction-states.mjs gives beside it.
+
+            ## Running it
+
+                npm run workbench -- --host
+
+            Then open /tests/manual/stepper.html at the network address Vite prints, on each device.
+            The page imports the package from src/, as a scratch page does, and has none of the
+            workbench's shell, which a screen reader would read along with it.
+
+            ## The pairs
+
+            NVDA with Firefox and with Chrome, and JAWS with Chrome, on Windows; VoiceOver with
+            Safari, on macOS and on iOS; TalkBack with Chrome, on Android. Forced colours with a
+            contrast theme on Windows, in Chrome, Edge and Firefox.
+
+            ## Each case
+
+            Write down, word for word, what is announced at each step, moving through the page with
+            the reader's own keys.
+
+            - Case 1, a checkout: the list is announced as Checkout, of four items. Cart and Address
+              are announced with done after them, Payment as the current step, and Review with to
+              come after it. No number or tick is announced. Press Next: Payment is announced done,
+              and Review is the current step.
+            - Case 2, in the page's language: the list is announced as Cadastro, Conta with
+              concluído after it, Empresa as the current step, and Banco with a seguir after it.
+            - Case 3, right to left: the steps run from the right, the first at the right edge, and
+              each line joins a step to the one before it.
+            - Case 4, forced colours: turn a contrast theme on. A step done is a filled circle with
+              its tick, the current step is ringed in the theme's highlight, and a step to come is
+              ringed in its text.
+
+            ## Where it goes
+
+            A comment on #532, with the version of the screen reader, the browser and the system. A
+            step whose state is not heard, a current step not announced as one, a mark's number or
+            tick announced, or a state drawn the same as another under forced colours is a defect.
+        -->
+        <script type="module">
+            import '@rak200/ui';
+
+            const stepper = document.querySelector('#checkout');
+
+            document.querySelector('#next').addEventListener('click', () => {
+                stepper.current = Math.min(stepper.current + 1, stepper.children.length + 1);
+            });
+        </script>
+        <style>
+            body {
+                margin: 0;
+                padding: 1rem;
+                font-family: system-ui, sans-serif;
+            }
+
+            section {
+                display: grid;
+                gap: 1rem;
+                justify-items: start;
+                margin-block-end: 2rem;
+            }
+
+            h2 {
+                margin: 0;
+                font-size: 1.125rem;
+            }
+        </style>
+    </head>
+    <body>
+        <main>
+            <h1>A stepper, heard</h1>
+
+            <section>
+                <h2>Case 1: a checkout</h2>
+                <ui-stepper id="checkout" label="Checkout" current="3">
+                    <span>Cart</span>
+                    <span>Address</span>
+                    <span>Payment</span>
+                    <span>Review</span>
+                </ui-stepper>
+                <button id="next" type="button">Next</button>
+            </section>
+
+            <section lang="pt-BR">
+                <h2>Caso 2: no idioma da página</h2>
+                <ui-stepper
+                    label="Cadastro"
+                    current="2"
+                    done-label="concluído"
+                    next-label="a seguir"
+                >
+                    <span>Conta</span>
+                    <span>Empresa</span>
+                    <span>Banco</span>
+                </ui-stepper>
+            </section>
+
+            <section dir="rtl" lang="ar">
+                <h2>الحالة 3: من اليمين إلى اليسار</h2>
+                <ui-stepper label="الدفع" current="2" done-label="تم" next-label="قادم">
+                    <span>السلة</span>
+                    <span>العنوان</span>
+                    <span>الدفع</span>
+                </ui-stepper>
+            </section>
+        </main>
+    </body>
+</html>
