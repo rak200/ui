@@ -1,4 +1,4 @@
-import { LitElement, css, html, type PropertyValues, type TemplateResult } from 'lit';
+import { LitElement, css, html, type TemplateResult } from 'lit';
 import { reference } from './reference.js';
 
 /** The sizes an avatar is drawn at. */
@@ -143,19 +143,15 @@ export class UiAvatar extends LitElement {
     /** `small`, `medium`, the default, or `large`. Reflected, which the sheet draws each by. */
     size: AvatarSize = 'medium';
 
-    /** Whether the picture written failed to load, which a picture written again forgets. */
-    #failed = false;
+    /**
+     * The address of the picture that failed to load, so the initials stand in for it, and a
+     * picture written at another address is tried, with nothing to forget.
+     */
+    #failedSrc: string | undefined;
 
-    /** Forgets a failed picture once another is written, before the render tries it. */
-    override willUpdate(changed: PropertyValues<this>): void {
-        if (changed.has('src')) {
-            this.#failed = false;
-        }
-    }
-
-    /** The picture failed to load: the initials stand in. */
+    /** The picture failed to load: the initials stand in for it. */
     readonly #fail = (): void => {
-        this.#failed = true;
+        this.#failedSrc = this.src;
         this.requestUpdate();
     };
 
@@ -163,7 +159,7 @@ export class UiAvatar extends LitElement {
     override render(): TemplateResult {
         const heard = this.alt ?? this.name;
 
-        if (this.src !== '' && !this.#failed) {
+        if (this.src !== '' && this.src !== this.#failedSrc) {
             return html`<img part="picture" src=${this.src} alt=${heard} @error=${this.#fail} />`;
         }
 
