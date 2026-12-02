@@ -11,6 +11,7 @@ import '../src/button.js';
 import '../src/tooltip.js';
 import type { UiFile } from '../src/file.js';
 import { keptFiles } from '../src/state.js';
+import { escaped } from './escaped.js';
 
 /** The markup the behavioural tests use, unless one needs a different shape. */
 const fixture = '<ui-file label="Receipts" name="receipts" multiple></ui-file>';
@@ -543,8 +544,12 @@ describe('files dropped', () => {
         const form = await mount(fixture);
         const element = field(form);
 
-        await drop(element, file('a.txt', 3, 1), file('b.txt', 3, 1));
-        await drop(element, file('a.txt', 4, 1), file('a.txt', 3, 2));
+        // One at a time, each against the one held, which a drop compares it with, and each
+        // differing from it in one way alone.
+        await drop(element, file('a.txt', 3, 1));
+        await drop(element, file('b.txt', 3, 1));
+        await drop(element, file('a.txt', 4, 1));
+        await drop(element, file('a.txt', 3, 2));
 
         expect(listed(element)).toEqual(['a.txt', 'b.txt', 'a.txt', 'a.txt']);
     });
@@ -630,7 +635,14 @@ describe('files dropped', () => {
         text.setData('text/plain', 'not a file');
 
         const events = await drag(element, ['dragenter', 'dragover', 'drop'], text);
-        const bare = await drag(element, ['dragenter', 'dragover', 'drop'], null);
+        let bare: DragEvent[] = [];
+        // A drag with no transfer at all, which no pointer makes but a script can: refused rather
+        // than thrown on, which a listener would report to nobody.
+        const thrown = await escaped(async () => {
+            bare = await drag(element, ['dragenter', 'dragover', 'drop'], null);
+        });
+
+        expect(thrown).toEqual([]);
 
         expect([...events, ...bare].map((event) => event.defaultPrevented)).toEqual([
             false,

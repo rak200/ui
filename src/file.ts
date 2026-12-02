@@ -117,8 +117,8 @@ const sheet = css`
         border-radius: ${reference('--ui-radius')};
         background: ${reference('--ui-color-surface-control')};
         color: ${reference('--ui-color-text')};
+        /* The field's own face, which the host's font token sets, inherited through the input. */
         font: inherit;
-        font-family: ${reference('--ui-font')};
         box-shadow: ${reference('--ui-elevation-button')};
         cursor: pointer;
         transition:

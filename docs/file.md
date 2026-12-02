@@ -102,11 +102,12 @@ none is left, so it is not lost with the button it was on.
 - **A reset empties the field**, as it empties the platform's own.
 - A `<fieldset disabled>` above the element disables it, and enabling the fieldset enables it again.
   It leaves the `disabled` attribute as you wrote it, as it does on an `<input>`.
-- **The browser restores the files in Firefox alone.** The element saves them for a back-navigation,
-  and Firefox hands them back; Chromium restores no state of an element of this kind that is not
-  text, and WebKit hands it back without its files, measured (#529), so there the field comes back
-  empty, where the platform's own file input comes back with its files. It takes back only a state
-  it saved itself (#380).
+- **The browser restores the files in Firefox alone.** The element saves them for a
+  back-navigation through `keptFiles()`, in the internal `src/state.ts`, and Firefox hands them back
+  to `restoredFiles()`, which takes back only a state the element saved itself (#380). Chromium
+  restores no state of an element of this kind that is not text, and WebKit hands it back without
+  its files, measured (#529), so there the field comes back empty, where the platform's own file
+  input comes back with its files.
 - **<kbd>Enter</kbd> opens the picker**, as on the platform's own file input, and submits nothing.
 
 Constraint validation is the platform's: the element writes the files it holds back onto its input,
