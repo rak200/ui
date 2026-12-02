@@ -60,6 +60,7 @@ src/
 ├── submit.ts        # a form's implicit submission — internal, Enter handed on from a field's control
 ├── select.ts        # <ui-select>, <ui-option>, <ui-optgroup> — the box, the caret, and choices
 │                   #   the platform could not take slotted
+├── skeleton.ts      # <ui-skeleton> — the shape of what is loading, hidden by its internals
 ├── slider.ts        # <ui-slider> — the platform's range, its value settled before it is drawn
 ├── table.ts        # <ui-table> — a surface around your table, in the tree your table is in
 ├── tabs.ts         # <ui-tabs> — the APG's tabs over the host's, each panel in a room of its own
@@ -106,6 +107,7 @@ tests/               # mirrors src/, one test file per unit
 ├── state.test.ts
 ├── submit.test.ts
 ├── select.test.ts
+├── skeleton.test.ts
 ├── slider.test.ts
 ├── table.test.ts
 ├── tabs.test.ts
@@ -141,6 +143,7 @@ stories/             # mirrors src/ too — what the playground shows
 ├── progress.stories.ts
 ├── radio.stories.ts
 ├── select.stories.ts
+├── skeleton.stories.ts
 ├── slider.stories.ts
 ├── table.stories.ts
 ├── tabs.stories.ts
@@ -438,6 +441,11 @@ explains. This file restates none of them.
   input judges `required` from the files written back onto it; its `change` is handed on only where
   it stopped at the root; and a drag over the box is counted in and out, as an element inside it is
   entered before the one it came from is left.
+- **Why `ui-skeleton` is hidden by its internals, leaves `aria-busy` to the page, and is sized as a
+  box rather than by a property** — the docblocks on `UiSkeleton` and its sheet in
+  `src/skeleton.ts`, [ARCHITECTURE.md](ARCHITECTURE.md)'s paragraph on it, and `docs/skeleton.md`.
+  `tests/skeleton.test.ts` reads the host's own node off Chromium's accessibility tree through the
+  protocol, and measures three lines against three lines of text.
 - **Why a progress and a meter draw their fill on an element of their own, why the meter reads its
   region itself, why the track is edged, and why the indeterminate loop slows rather than stops
   under reduced motion** — the docblocks in `src/progress.ts`, [ARCHITECTURE.md](ARCHITECTURE.md)'s

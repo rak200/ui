@@ -42,6 +42,7 @@ import { UiPopover } from '../src/popover.js';
 import { UiMeter, UiProgress } from '../src/progress.js';
 import { UiRadio, UiRadioGroup } from '../src/radio.js';
 import { UiSelect } from '../src/select.js';
+import { UiSkeleton } from '../src/skeleton.js';
 import { UiSlider } from '../src/slider.js';
 import { rules as tableRules, UiTable, veils } from '../src/table.js';
 import { UiTabs } from '../src/tabs.js';
@@ -1245,6 +1246,16 @@ describe('the compact density, as the browser applies it', () => {
             (region: HTMLElement) => height(within(region, 'ui-file', 'input')),
         ],
         [
+            "a skeleton's line, which is a line of the text",
+            '<ui-skeleton lines="2"></ui-skeleton>',
+            (region: HTMLElement) => height(within(region, 'ui-skeleton', '[part="shape"]')),
+        ],
+        [
+            "a skeleton's block",
+            '<ui-skeleton shape="block"></ui-skeleton>',
+            (region: HTMLElement) => height(one(region, 'ui-skeleton')),
+        ],
+        [
             "a slider's label, over its range",
             '<ui-slider label="Volume"></ui-slider>',
             (region: HTMLElement) => length(within(region, 'ui-slider', '.stack'), 'row-gap'),
@@ -1462,6 +1473,7 @@ describe('the references components write', () => {
         UiRadio.styles,
         UiRadioGroup.styles,
         UiSelect.styles,
+        UiSkeleton.styles,
         UiSlider.styles,
         UiSwitch.styles,
         UiTable.styles,
