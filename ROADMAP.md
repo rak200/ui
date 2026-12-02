@@ -3,11 +3,6 @@
 Pending work, ordered. Released history lives in [CHANGELOG.md](CHANGELOG.md); a delivered entry
 is **removed** by the pull request that delivers it, not annotated as done.
 
-## `<ui-stepper>` (#532)
-
-An `<ol>` of the host's steps, the current one marked `aria-current="step"`, each step's state in
-words as well as drawn.
-
 ## An `href` and a `current` on `<ui-button>` (#533)
 
 What RFC 0009's pagination asks of the button: a link rendered in its `<button>`'s place under the

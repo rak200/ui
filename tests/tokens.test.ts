@@ -45,6 +45,7 @@ import { UiRadio, UiRadioGroup } from '../src/radio.js';
 import { UiSelect } from '../src/select.js';
 import { UiSkeleton } from '../src/skeleton.js';
 import { UiSlider } from '../src/slider.js';
+import { UiStepper } from '../src/stepper.js';
 import { rules as tableRules, UiTable, veils } from '../src/table.js';
 import { UiTabs } from '../src/tabs.js';
 import { UiToast, UiToaster } from '../src/toast.js';
@@ -1262,6 +1263,11 @@ describe('the compact density, as the browser applies it', () => {
             (region: HTMLElement) => height(one(region, 'ui-skeleton')),
         ],
         [
+            "a stepper's mark",
+            '<ui-stepper><span>Cart</span><span>Address</span></ui-stepper>',
+            (region: HTMLElement) => height(within(region, 'ui-stepper', '.mark')),
+        ],
+        [
             "a slider's label, over its range",
             '<ui-slider label="Volume"></ui-slider>',
             (region: HTMLElement) => length(within(region, 'ui-slider', '.stack'), 'row-gap'),
@@ -1482,6 +1488,7 @@ describe('the references components write', () => {
         UiSelect.styles,
         UiSkeleton.styles,
         UiSlider.styles,
+        UiStepper.styles,
         UiSwitch.styles,
         UiTable.styles,
         // The rules the table adopts into the tree its rows are in, a component's as much as its
@@ -1998,10 +2005,10 @@ describe('the contrast floors', () => {
                     }
                 });
 
-                it("keeps a checked control's mark, and an avatar's initials, legible, at rest and under the pointer", () => {
-                    // The tick, the dot, the thumb and an avatar's initials are the accent's label,
-                    // drawn whole on a fill that may let the page through. The initials are text,
-                    // and the mark is held at the text's 4.5:1 already.
+                it("keeps a checked control's mark, an avatar's initials and a done step's tick legible, at rest and under the pointer", () => {
+                    // The tick, the dot, the thumb, an avatar's initials and a done step's tick are
+                    // the accent's label, drawn whole on a fill that may let the page through. The
+                    // initials are text, and the mark is held at the text's 4.5:1 already.
                     for (const token of ['--ui-color-accent', '--ui-color-accent-hover'] as const) {
                         for (const fill of over(token, palette, scheme)) {
                             expect(

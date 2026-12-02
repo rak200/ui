@@ -298,6 +298,16 @@ the accent's label on the accent, the pair a checked control's mark already hold
 and the initials two fifths of the circle read off it as a container, so a page sizes one as any
 box, with no custom property.
 
+**A stepper writes onto the host's steps, and says each state in words.** `<ui-stepper>` slots each
+step the host writes into a list item of its own, by hand as the breadcrumb slots its links, in an
+`<ol>` named by `label`, and writes `aria-current="step"` onto the host's element the reader is on,
+which a reader hears as the current step. Every other step says its state after its name, in words
+hidden from the eye, `done-label` and `next-label`, attributes with an English default as every word
+a reader hears and the host did not write is, so the state is heard as well as drawn. The marks and
+the lines between steps are hidden from the tree. The current step's number is drawn in the text and
+ringed in the accent, where the prototype drew it in the accent: the accent is held at 3:1 beside
+the page, as a boundary, and a number is text, which the text is held at 4.5:1 for.
+
 ## The browser floor
 
 **Chrome and Edge 144, Firefox 148 and Safari 26.2, on iOS as well**, and the same numbers on
