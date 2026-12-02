@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>A file field, by the keys and heard</title>
+        <!--
+            What a person does with <ui-file> by the keys, the pointer and a screen reader: a field
+            of several files in a form that sends and resets it, a field of one, one that cannot be
+            used and one in error, right to left, and the lot under forced colours (#529).
+
+            A step, not a test: no engine the suite drives is a screen reader, and none opens the
+            system's picker or drags a file from the desktop, so what a reader hears and what a drop
+            does are measured by a person. It lives in tests/manual/ for the reasons
+            interaction-states.mjs gives beside it.
+
+            ## Running it
+
+                npm run workbench -- --host
+
+            Then open /tests/manual/file.html at the network address Vite prints, on each device.
+            The page imports the package from src/, as a scratch page does, and has none of the
+            workbench's shell, which a screen reader would read along with it.
+
+            ## The pairs
+
+            NVDA with Firefox and with Chrome, and JAWS with Chrome, on Windows; VoiceOver with
+            Safari, on macOS and on iOS; TalkBack with Chrome, on Android. Drops with a mouse in
+            Chrome, Firefox and Safari on a desktop. Forced colours with a contrast theme on Windows,
+            in Chrome, Edge and Firefox.
+
+            ## Each case
+
+            Write down, word for word, what is announced at each step.
+
+            - Case 1, several files: press Tab to the button. It is announced as a button that
+              chooses files, named Receipts, with its help after it. Press Enter: the system's
+              picker opens. Choose two files: both are listed under the button, and the platform's
+              line beside it says two. Choose one more: three are listed, none twice. Drag two files
+              from the desktop over the box: its edge takes the accent while they are over it; drop
+              them: they join the list. Tab to a file's button: it is announced as Remove and the
+              file's name. Press it: the file goes, and the focus is on the next file's button; on
+              the last file, on the one before; on the only file, on the button that chooses.
+            - Case 2, in a form: press Send, and the line under the form says what it sent: each
+              file under the field's name, or an empty file where it holds none. Press Reset: the
+              field is empty.
+            - Case 3, one file: choose a file, then another, then drop a third: the field holds the
+              last each time.
+            - Case 4, one that cannot be used and one in error: Tab passes the first by, and a file
+              dragged over it is refused. The second is announced with its name, then its message.
+            - Case 5, right to left: each file's button stands at the left end of its line.
+            - Case 6, forced colours: turn a contrast theme on. The box's edge, the button and each
+              file's button are drawn in the theme's colours, the edge in its highlight while files
+              are over it, and the field that cannot be used in the theme's colour for that.
+
+            ## Where it goes
+
+            A comment on #529, with the version of the screen reader, the browser and the system. A
+            file listed twice, a form that sends a file taken out, a focus lost on the page's body
+            after a file is taken out, or a drop taken by a field that cannot be used is a defect.
+        -->
+        <script type="module">
+            import '@rak200/ui';
+
+            const form = document.querySelector('form');
+            const sent = document.querySelector('#sent');
+
+            form.addEventListener('submit', (event) => {
+                event.preventDefault();
+                const entries = [...new FormData(form).entries()].map(
+                    ([name, value]) =>
+                        `${name}=${typeof value === 'string' ? value : `“${value.name}”`}`,
+                );
+
+                sent.textContent = `Sent: ${entries.join(', ')}`;
+            });
+        </script>
+        <style>
+            body {
+                margin: 0;
+                padding: 1rem;
+                font-family: system-ui, sans-serif;
+            }
+
+            section {
+                display: grid;
+                gap: 1rem;
+                max-inline-size: 32rem;
+                margin-block-end: 2rem;
+            }
+
+            h2 {
+                margin: 0;
+                font-size: 1.125rem;
+            }
+
+            .buttons {
+                display: flex;
+                gap: 0.5rem;
+            }
+        </style>
+    </head>
+    <body>
+        <main>
+            <h1>A file field, by the keys and heard</h1>
+
+            <section>
+                <h2>Cases 1 and 2: several files, in a form</h2>
+                <form>
+                    <section>
+                        <ui-file
+                            label="Receipts"
+                            name="receipts"
+                            accept="image/*,.pdf"
+                            help="Pictures or PDFs, up to 10 MB each."
+                            multiple
+                        ></ui-file>
+                        <div class="buttons">
+                            <ui-button type="submit">Send</ui-button>
+                            <ui-button type="reset" variant="secondary">Reset</ui-button>
+                        </div>
+                    </section>
+                </form>
+                <p id="sent" aria-live="polite">Nothing sent yet.</p>
+            </section>
+
+            <section>
+                <h2>Case 3: one file</h2>
+                <ui-file label="Signed contract" name="contract" accept=".pdf"></ui-file>
+            </section>
+
+            <section>
+                <h2>Case 4: one that cannot be used, and one in error</h2>
+                <ui-file label="Statement" name="statement" disabled></ui-file>
+                <ui-file
+                    label="Proof of address"
+                    name="proof"
+                    required
+                    error="A proof of address dated in the last three months is needed."
+                ></ui-file>
+            </section>
+
+            <section dir="rtl" lang="ar">
+                <h2>الحالة 5: من اليمين إلى اليسار</h2>
+                <ui-file
+                    label="المرفقات"
+                    name="attachments"
+                    multiple
+                    remove-label="إزالة"
+                    drop-text="أو أفلت الملفات هنا."
+                ></ui-file>
+            </section>
+        </main>
+    </body>
+</html>

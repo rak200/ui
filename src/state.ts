@@ -19,6 +19,13 @@
  *
  * The mark is the pair as JSON, so that no element's mark opens another's: a name is a JSON
  * string there, closed by a quote that one name cannot carry unescaped.
+ *
+ * **A field of files saves a `FormData` instead**, the mark first and each file after it, since a
+ * file is no text a mark can open. Only Firefox hands one back whole, measured with a plain
+ * form-associated element (#529): Chromium restores no state that is not text, and WebKit hands the
+ * `FormData` back without its files. So a field of files comes back as the reader left it in
+ * Firefox, and empty, as it starts, in the other two, where the platform's own file input comes back
+ * with its files; and no engine restores a file input drawn in a shadow root, measured too.
  */
 
 /** What a state is saved for and refused by: the element that draws a field. */
@@ -49,4 +56,28 @@ export function restored(field: Field, state: unknown): string | undefined {
     const own = mark(field);
 
     return typeof state === 'string' && state.startsWith(own) ? state.slice(own.length) : undefined;
+}
+
+/** The state a field of files saves: its mark under `mark`, then each file it holds under `file`. */
+export function keptFiles(field: Field, files: readonly File[]): FormData {
+    const state = new FormData();
+    state.append('mark', mark(field));
+
+    for (const file of files) {
+        state.append('file', file);
+    }
+
+    return state;
+}
+
+/**
+ * The files a state the browser hands back says a field held, where the field saved it, and only
+ * the files among them; `undefined` where another element saved it, or where it is no `FormData`.
+ */
+export function restoredFiles(field: Field, state: unknown): File[] | undefined {
+    if (!(state instanceof FormData) || state.get('mark') !== mark(field)) {
+        return undefined;
+    }
+
+    return state.getAll('file').filter((entry) => entry instanceof File);
 }

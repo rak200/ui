@@ -35,6 +35,7 @@ src/
 ├── diagnose.ts      # diagnose() — the diagnose.js entry, what a page is told when it asks
 ├── dialog.ts        # <ui-dialog> — a modal, and the scroll lock the platform leaves out
 ├── effects.ts       # the effects a component draws — internal, one sheet for each kind: a button's, a field's
+├── file.ts          # <ui-file> — the platform's file input, and the files it holds, each taken out
 ├── group.ts         # <ui-button-group> — buttons joined from outside, and a toolbar's one tab stop
 ├── held.ts          # a focus a surface holds — internal, the mark a card's sheet draws its focus from
 ├── icon.ts          # <ui-icon> — the wrapper, and the registry a plain page writes into
@@ -82,6 +83,7 @@ tests/               # mirrors src/, one test file per unit
 ├── diagnose.test.ts
 ├── dialog.test.ts
 ├── effects.test.ts
+├── file.test.ts
 ├── group.test.ts
 ├── held.test.ts
 ├── icon.test.ts
@@ -130,6 +132,7 @@ stories/             # mirrors src/ too — what the playground shows
 ├── card.stories.ts
 ├── checkbox.stories.ts
 ├── dialog.stories.ts
+├── file.stories.ts
 ├── group.stories.ts
 ├── icon.stories.ts
 ├── input.stories.ts
@@ -428,6 +431,13 @@ explains. This file restates none of them.
   the run up to it; each engine family draws a range under pseudo-elements of its own, which a rule
   naming both loses, so a state writes custom properties once, and the run is Firefox's own
   `::-moz-range-progress` and an image sized by `--ui-fx-share` in the other two.
+- **Why `ui-file` keeps the platform's button, writes the files it holds back onto it, and saves
+  them in a `FormData` only Firefox restores** — the docblocks on `UiFile` and the sheet in
+  `src/file.ts` and on `src/state.ts`, [ARCHITECTURE.md](ARCHITECTURE.md)'s paragraph on it, and
+  `docs/file.md`. `::file-selector-button` takes no layer, so the field's box takes the glow; the
+  input judges `required` from the files written back onto it; its `change` is handed on only where
+  it stopped at the root; and a drag over the box is counted in and out, as an element inside it is
+  entered before the one it came from is left.
 - **Why a progress and a meter draw their fill on an element of their own, why the meter reads its
   region itself, why the track is edged, and why the indeterminate loop slows rather than stops
   under reduced motion** — the docblocks in `src/progress.ts`, [ARCHITECTURE.md](ARCHITECTURE.md)'s

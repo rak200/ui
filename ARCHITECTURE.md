@@ -262,6 +262,20 @@ so what they draw in is written on the range as custom properties, which a state
 write once for both. <kbd>Enter</kbd> clicks the form's default button, as the platform's range does
 in Chromium and WebKit, where Firefox submits nothing from one.
 
+**A file field keeps the platform's button and lists what it holds.** `<ui-file>` renders the
+platform's `<input type="file">` beside its label, so the picker, the keys and what a reader hears
+of the button are the platform's. The button is a secondary button's box written onto
+`::file-selector-button`, which takes no layer of its own, as RFC 0013 measured, so the glow a theme
+lights a field with is drawn on the field's box instead, and the button answers the pointer anywhere
+on the input, since a press on the platform's line beside it opens the picker too, measured in the
+three engines. The element lists the files it holds, each with a button that takes it out, and
+writes them back onto the input, so the platform still judges `required` and writes the message.
+Files chosen again join the list where it takes several, since a list a reader takes files out of
+has to be one they can add to, and the box takes files dropped whatever `accept` says, as Chromium's
+own input takes them, measured. It sends an empty file where it holds none, as the platform's own
+input does in the three engines, and hands its input's `change` on only where it stopped at the
+root: Chromium and WebKit fire it not composed, and Firefox composed, measured.
+
 ## The browser floor
 
 **Chrome and Edge 144, Firefox 148 and Safari 26.2, on iOS as well**, and the same numbers on
@@ -372,9 +386,9 @@ the control stayed the host's own element, and the component was a box around it
 host's tree, so it was one end on each side — the arrangement this section names as the one that
 fails. Rendered _together_ with the control, a `<label for>` and its `aria-describedby` resolve
 cleanly, in all three engines. Every form control here now owns both ends of its own relationship:
-`<ui-checkbox>`, `<ui-switch>`, `<ui-input>`, `<ui-textarea>`, `<ui-select>`, `<ui-radio-group>` and
-`<ui-slider>` render their control, their label, their help and their message into one shadow root,
-and a host writes the tag and its attributes.
+`<ui-checkbox>`, `<ui-switch>`, `<ui-input>`, `<ui-textarea>`, `<ui-select>`, `<ui-radio-group>`,
+`<ui-slider>` and `<ui-file>` render their control, their label, their help and their message into
+one shadow root, and a host writes the tag and its attributes.
 
 **What that costs is `ElementInternals`, and it is smaller than it looks.** A control in a shadow
 root has no form owner, so the element joins the form itself and answers for the value, the
@@ -401,6 +415,10 @@ because Firefox hands a form-associated element the state another saved where th
 form out of tree order — measured with two plain elements and no library, so a field cannot stop
 it. `src/state.ts` marks a state with the field's tag and `name`; one the mark does not open is
 refused, which leaves the field as its markup declares, as a reload does in Chromium and WebKit.
+A field of files saves them in a `FormData` after its mark, which only Firefox hands back whole:
+Chromium restores no state of a form-associated element that is not text, and WebKit drops the
+files from one, measured (#529), so there a file field comes back empty, where the platform's own
+file input comes back with its files.
 
 **A `<fieldset disabled>` reaches every element here through `:disabled`, never through its
 attribute** (#382). The platform tells a form-associated element whether it is disabled by its own
