@@ -3,11 +3,6 @@
 Pending work, ordered. Released history lives in [CHANGELOG.md](CHANGELOG.md); a delivered entry
 is **removed** by the pull request that delivers it, not annotated as done.
 
-## `<ui-file>` (#529)
-
-An eighth form control: the platform's file input in a field's box, its files listed and each
-taken out by a button of its own, and a place to drop them.
-
 ## `<ui-skeleton>` (#530)
 
 The shape of what is loading, on the muted surface and hidden from the tree.

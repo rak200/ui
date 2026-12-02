@@ -11,6 +11,7 @@ One page per unit, sized by what a reader would look up on its own.
 | `UiCard`        | [card.md](card.md)             | `<ui-card>`, its regions, why it is not a button, and its link     |
 | `UiCheckbox`    | [checkbox.md](checkbox.md)     | `<ui-checkbox>` and `<ui-switch>`, and which one to reach for      |
 | `UiDialog`      | [dialog.md](dialog.md)         | the `<ui-dialog>` element, what it delegates and what it adds      |
+| `UiFile`        | [file.md](file.md)             | `<ui-file>`, files chosen or dropped, taken out, and sent          |
 | `UiButtonGroup` | [group.md](group.md)           | `<ui-button-group>`, the joined buttons, and a toolbar's keyboard  |
 | `UiIcon`        | [icon.md](icon.md)             | the `<ui-icon>` element, importing glyphs, and the accessible name |
 | `UiInput`       | [input.md](input.md)           | `<ui-input>` and `<ui-textarea>`, their attributes and validation  |

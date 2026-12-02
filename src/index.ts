@@ -6,6 +6,7 @@ export { UiCard } from './card.js';
 export { UiButtonGroup } from './group.js';
 export { UiCheckbox, UiSwitch } from './checkbox.js';
 export { UiDialog } from './dialog.js';
+export { UiFile } from './file.js';
 export { UiIcon, register } from './icon.js';
 export { UiInput, UiTextarea } from './input.js';
 export { UiMenu, type MenuAlign } from './menu.js';

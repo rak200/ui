@@ -34,6 +34,7 @@ import { UiCard, rules as cardRules } from '../src/card.js';
 import { UiButtonGroup, rules as groupRules } from '../src/group.js';
 import { UiCheckbox, UiSwitch } from '../src/checkbox.js';
 import { UiDialog } from '../src/dialog.js';
+import { UiFile } from '../src/file.js';
 import { UiIcon } from '../src/icon.js';
 import { UiInput, UiTextarea } from '../src/input.js';
 import { UiMenu, rules as menuRules } from '../src/menu.js';
@@ -1234,6 +1235,16 @@ describe('the compact density, as the browser applies it', () => {
             (region: HTMLElement) => height(within(region, 'ui-meter', 'meter')),
         ],
         [
+            "a file field's box",
+            '<ui-file label="Receipts"></ui-file>',
+            (region: HTMLElement) => length(within(region, 'ui-file', '.box'), 'padding-top'),
+        ],
+        [
+            "a file field's button",
+            '<ui-file label="Receipts"></ui-file>',
+            (region: HTMLElement) => height(within(region, 'ui-file', 'input')),
+        ],
+        [
             "a slider's label, over its range",
             '<ui-slider label="Volume"></ui-slider>',
             (region: HTMLElement) => length(within(region, 'ui-slider', '.stack'), 'row-gap'),
@@ -1439,6 +1450,7 @@ describe('the references components write', () => {
         cardRules,
         UiCheckbox.styles,
         UiDialog.styles,
+        UiFile.styles,
         UiIcon.styles,
         UiInput.styles,
         UiMenu.styles,
@@ -2464,7 +2476,8 @@ describe('the contrast floors', () => {
                 it('keeps what is written in a control legible, whatever the control rests on', () => {
                     // A value, a placeholder and a value in error are text, so each owes 4.5:1
                     // against the fill — read through, where a theme makes it translucent, to
-                    // whatever the control rests on.
+                    // whatever the control rests on. A file field's box is that fill, and the names
+                    // and the lines it writes are this text.
                     for (const fill of over('--ui-color-surface-control', palette, scheme)) {
                         for (const token of [
                             '--ui-color-text',
