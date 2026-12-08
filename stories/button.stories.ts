@@ -96,6 +96,29 @@ export const Busy: StoryObj<ButtonArgs> = {
 };
 
 /**
+ * Given an address, a link drawn as the button: a primary and a secondary one, and the pages of a
+ * pagination, the current one marked as the current page and the one out of reach a disabled
+ * button, since a link has no state for it.
+ */
+export const Link: StoryObj<ButtonArgs> = {
+    render: (): TemplateResult => html`
+        <div style="display: grid; gap: 1rem; justify-items: start">
+            <div style="display: flex; gap: 0.5rem; align-items: center">
+                <ui-button href="#report">Open the report</ui-button>
+                <ui-button variant="secondary" href="#invoices">All invoices</ui-button>
+            </div>
+            <nav aria-label="Pages" style="display: flex; gap: 0.5rem; align-items: center">
+                <ui-button variant="secondary" disabled>Previous</ui-button>
+                <ui-button href="#page-1" current="page">1</ui-button>
+                <ui-button variant="secondary" href="#page-2">2</ui-button>
+                <ui-button variant="secondary" href="#page-3">3</ui-button>
+                <ui-button variant="secondary" href="#page-2">Next</ui-button>
+            </nav>
+        </div>
+    `,
+};
+
+/**
  * Refusing interaction, which is a different rendering rather than the same one greyed:
  * the cursor changes with the opacity, and the real `<button>` underneath carries the
  * semantics the platform gives it.
