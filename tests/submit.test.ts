@@ -172,6 +172,21 @@ describe('Enter, where a form has a default button', () => {
         ).toEqual([]);
     });
 
+    it('passes over a ui-button given an address, which is a link whatever its type', async () => {
+        const form = await mount(`
+            <input name="a" value="1" />
+            <ui-button href="#elsewhere" name="l" value="l">Elsewhere</ui-button>
+            <ui-button href="#elsewhere" type="go" name="g" value="g">Elsewhere too</ui-button>
+            <button id="go">Go</button>
+        `);
+
+        expect(
+            await submissions(form, () => {
+                implicit(key('Enter'), { form }, true);
+            }),
+        ).toEqual(['go [["a","1"]]']);
+    });
+
     it('stops at a disabled ui-button the same way', async () => {
         const form = await mount(`
             <input name="a" />

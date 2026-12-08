@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>A button that is a link, heard</title>
+        <!--
+            What a screen reader says of a <ui-button> given an address: two links drawn as buttons,
+            the pages of a pagination with the current one marked, links that refuse a press and keep
+            their stop, and the lot under forced colours (#533).
+
+            A step, not a test: no engine the suite drives is a screen reader, so what a reader
+            hears there is measured by a person, with the screen readers readers use. It lives in
+            tests/manual/ for the reasons interaction-states.mjs gives beside it.
+
+            ## Running it
+
+                npm run workbench -- --host
+
+            Then open /tests/manual/button-link.html at the network address Vite prints, on each
+            device. The page imports the package from src/, as a scratch page does, and has none of
+            the workbench's shell, which a screen reader would read along with it.
+
+            ## The pairs
+
+            NVDA with Firefox and with Chrome, and JAWS with Chrome, on Windows; VoiceOver with
+            Safari, on macOS and on iOS; TalkBack with Chrome, on Android. Forced colours with a
+            contrast theme on Windows, in Chrome, Edge and Firefox.
+
+            ## Each case
+
+            Write down, word for word, what is announced at each step, moving through the page with
+            the reader's own keys and through its list of links.
+
+            - Case 1, two links: Open the report and All invoices are announced as links, and both
+              are in the reader's list of links. Enter follows each, and Space follows neither.
+            - Case 2, the pages: the navigation is announced as Pages. Previous is announced as a
+              button that is unavailable, and Tab passes it by; 1 as a link and the current page,
+              once; 2, 3 and Next as links. Follow Next: 2 is announced as the current page, and
+              Previous is a link.
+            - Case 3, links that cannot be followed now: Archive is announced as a link that is
+              unavailable, and Tab reaches it. Follow Export: a second later it is announced busy,
+              the focus still on it, and for five seconds nothing follows it, from Enter, a click, a
+              middle click or the context menu; then it follows its address again.
+            - Case 4, forced colours: turn a contrast theme on. Each link is drawn in the theme's
+              colour for a link, the current page in its highlight, and Previous and Archive in its
+              colour for what is unavailable.
+
+            ## Where it goes
+
+            A comment on #533, with the version of the screen reader, the browser and the system. A
+            link announced as a button, a current page not announced as one or announced twice, a
+            link that refuses a press and follows its address all the same, or a current page drawn
+            as the others under forced colours is a defect.
+        -->
+        <script type="module">
+            import '@rak200/ui';
+
+            const pages = [...document.querySelectorAll('#pages ui-button[data-page]')];
+            const previous = document.querySelector('#previous');
+            const next = document.querySelector('#next');
+            const exporting = document.querySelector('#export');
+
+            /** The pagination on `page`, as a page served by its address draws it. */
+            function show(page) {
+                for (const button of pages) {
+                    const current = Number(button.dataset.page) === page;
+
+                    button.current = current ? 'page' : null;
+                    button.variant = current ? 'primary' : 'secondary';
+                }
+
+                previous.href = `#page-${page - 1}`;
+                previous.disabled = page === 1;
+                next.href = `#page-${page + 1}`;
+                next.disabled = page === pages.length;
+            }
+
+            addEventListener('hashchange', () => {
+                const page = /^#page-(\d+)$/.exec(location.hash);
+
+                if (page !== null) {
+                    show(Number(page[1]));
+                }
+            });
+
+            exporting.addEventListener('click', () => {
+                setTimeout(() => {
+                    exporting.busy = true;
+                });
+                setTimeout(() => {
+                    exporting.busy = false;
+                }, 5000);
+            });
+        </script>
+        <style>
+            body {
+                margin: 0;
+                padding: 1rem;
+                font-family: system-ui, sans-serif;
+            }
+
+            section {
+                display: grid;
+                gap: 1rem;
+                justify-items: start;
+                margin-block-end: 2rem;
+            }
+
+            h2 {
+                margin: 0;
+                font-size: 1.125rem;
+            }
+
+            .row {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 0.5rem;
+                align-items: center;
+                margin: 0;
+            }
+        </style>
+    </head>
+    <body>
+        <main>
+            <h1>A button that is a link, heard</h1>
+
+            <section>
+                <h2>Case 1: two links</h2>
+                <p class="row">
+                    <ui-button href="#report">Open the report</ui-button>
+                    <ui-button variant="secondary" href="#invoices">All invoices</ui-button>
+                </p>
+            </section>
+
+            <section>
+                <h2>Case 2: the pages</h2>
+                <nav id="pages" class="row" aria-label="Pages">
+                    <ui-button id="previous" variant="secondary" href="#page-0" disabled
+                        >Previous</ui-button
+                    >
+                    <ui-button data-page="1" href="#page-1" current="page">1</ui-button>
+                    <ui-button data-page="2" variant="secondary" href="#page-2">2</ui-button>
+                    <ui-button data-page="3" variant="secondary" href="#page-3">3</ui-button>
+                    <ui-button id="next" variant="secondary" href="#page-2">Next</ui-button>
+                </nav>
+            </section>
+
+            <section>
+                <h2>Case 3: links that cannot be followed now</h2>
+                <p class="row">
+                    <ui-button variant="secondary" href="#archive" aria-disabled="true"
+                        >Archive</ui-button
+                    >
+                    <ui-button id="export" variant="secondary" href="#exported">Export</ui-button>
+                </p>
+            </section>
+        </main>
+    </body>
+</html>

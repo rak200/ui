@@ -12,11 +12,10 @@
  * secondary, as the previous and the next are, so a page takes the button's look, its effects and
  * every theme's taste. For the links, `<ui-button>` takes an `href`, and for the current page a
  * `current`, which it writes on the link or the button it renders as `aria-current`, as it writes
- * `pressed` as `aria-pressed`: the change step 12 asks of it, which `button.ts` stands in for until
- * the library has it. A page out of reach is a disabled button, since a link has no state for it.
+ * `pressed` as `aria-pressed`: the change step 12 asks of it, which the library made ahead of the
+ * pagination. A page out of reach is a disabled button, since a link has no state for it.
  */
 import './frame.js';
-import './button.js';
 
 import { LitElement, css, html, nothing, type TemplateResult } from 'lit';
 
@@ -72,7 +71,7 @@ export class UiPagination extends LitElement {
         }
 
         /* A page's number keeps its width as it changes. */
-        proposed-button {
+        ui-button {
             font-variant-numeric: tabular-nums;
         }
 
@@ -126,7 +125,7 @@ export class UiPagination extends LitElement {
         const current = text === String(this.current);
         const linked = reachable && this.href !== '';
 
-        return html`<proposed-button
+        return html`<ui-button
             variant=${current ? 'primary' : 'secondary'}
             href=${linked ? this.href.replace('{page}', String(page)) : nothing}
             current=${current ? 'page' : nothing}
@@ -145,7 +144,7 @@ export class UiPagination extends LitElement {
                           );
                       }
             }
-            >${text}</proposed-button
+            >${text}</ui-button
         >`;
     }
 }

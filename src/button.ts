@@ -1,4 +1,5 @@
-import { LitElement, css, html, nothing, unsafeCSS, type TemplateResult } from 'lit';
+import { LitElement, css, nothing, unsafeCSS, type TemplateResult } from 'lit';
+import { html, literal } from 'lit/static-html.js';
 import { Description } from './description.js';
 import { buttonEffects, pressed, usable } from './effects.js';
 import { reference } from './reference.js';
@@ -59,6 +60,20 @@ export type ButtonType = 'submit' | 'reset' | 'button';
  * second so a quick task flashes nothing. What a reader hears as the name of a focused button
  * changes is the reader's, which `tests/manual/button-busy.html` measures.
  *
+ * **Given an address, it is a link**: it renders an `<a>` in its `<button>`'s place, under sheets
+ * that name the two together, so the link takes the button's look and its effects, and a click and
+ * <kbd>Enter</kbd> follow it as the platform follows any link, into a new tab too. It acts on no
+ * form and turns as no toggle, and <kbd>Space</kbd>, which follows no link, presses none. A link has
+ * no state for `disabled`, so a disabled one is drawn and heard as the disabled button it renders
+ * instead. One that refuses a press and keeps its stop, busy or marked `aria-disabled`, stays a
+ * link without its address, named a link and kept in the tab order, so nothing follows it, from a
+ * click, a middle click or a menu.
+ *
+ * **What it is the current one of is written on what it renders**, as `aria-current`, the way
+ * `pressed` is written as `aria-pressed`, so the element itself carries none: written there, it
+ * would stay on a generic round the control, which Chromium keeps in the tree as it keeps a
+ * `<span>`, measured for RFC 0009, and a reader could hear twice that it is the current one.
+ *
  * @example
  * ```html
  * <ui-button variant="primary">Save</ui-button>
@@ -72,7 +87,7 @@ export class UiButton extends LitElement {
                 display: inline-block;
             }
 
-            button {
+            :is(button, a) {
                 font: inherit;
                 font-family: ${reference('--ui-font')};
                 border: 1px solid transparent;
@@ -99,6 +114,22 @@ export class UiButton extends LitElement {
                 isolation: isolate;
             }
 
+            /* What a <button> has from the browser, and a link does not: the button's box, and text
+               that takes none of the spacing, the case, the indent or the shadow a page hands down,
+               which the browser resets on a button. Measured in the three engines, a link left
+               without them took all five from the page round it. */
+            a {
+                display: inline-block;
+                box-sizing: border-box;
+                text-align: center;
+                text-decoration: none;
+                letter-spacing: normal;
+                word-spacing: normal;
+                text-transform: none;
+                text-indent: 0;
+                text-shadow: none;
+            }
+
             /* An icon written in the button is fitted to the label's line, which src/icon.ts says
            how it takes: centred on it and no taller than it, so a button holding an icon, or
            only one, is as tall as one with a label and stands on the same baseline beside it in
@@ -115,7 +146,7 @@ export class UiButton extends LitElement {
             /* What a theme's glow is drawn on: a layer over the button rather than the button,
            because a theme writes the glow in currentColor and a button's own colour is its
            label. inset: -1px reaches back over the border, so the glow hugs the boundary. */
-            button::before {
+            :is(button, a)::before {
                 content: '';
                 position: absolute;
                 inset: -1px;
@@ -124,7 +155,7 @@ export class UiButton extends LitElement {
                 box-shadow: ${reference('--ui-elevation-control')};
             }
 
-            button${usable}:hover::before {
+            :is(button, a)${usable}:hover::before {
                 box-shadow: ${reference('--ui-elevation-control-hover')};
             }
 
@@ -134,7 +165,7 @@ export class UiButton extends LitElement {
            draws what it drew before until a theme softens the edge. A button hovers on its
            fill, and on its edge too where a theme gives the pointer one: a translucent fill's
            own hover is the least of what moves. */
-            button::after {
+            :is(button, a)::after {
                 content: '';
                 position: absolute;
                 /* Under the label, so what a fill effect paints on this layer lights the button's
@@ -148,15 +179,15 @@ export class UiButton extends LitElement {
                     ${reference('--ui-easing-state')};
             }
 
-            button.primary::after {
+            :is(button, a).primary::after {
                 color: transparent;
             }
 
-            button${usable}:hover::after {
+            :is(button, a)${usable}:hover::after {
                 border-color: ${reference('--ui-color-border-button-hover')};
             }
 
-            button:disabled {
+            :is(button, a):disabled {
                 cursor: not-allowed;
                 opacity: 0.5;
             }
@@ -166,7 +197,7 @@ export class UiButton extends LitElement {
            are faded by half rather than the button, whose opacity faded the ring with them, to
            2.1:1 from the light surface and 2.7:1 from the dark, under the 3:1 its floor asks. The
            edge is the label's colour, and fades with it. */
-            button[aria-disabled='true'] {
+            :is(button, a)[aria-disabled='true'] {
                 cursor: not-allowed;
             }
 
@@ -174,11 +205,11 @@ export class UiButton extends LitElement {
                rests: the work is the page's answer to the reader, so the button does not fade. The
                fades below leave it out inside :where(), which weighs nothing, so the forced
                colours' GrayText still comes after them and wins. */
-            button[data-busy] {
+            :is(button, a)[data-busy] {
                 cursor: progress;
             }
 
-            button.primary[aria-disabled='true']:where(:not([data-busy])) {
+            :is(button, a).primary[aria-disabled='true']:where(:not([data-busy])) {
                 background: color-mix(in srgb, ${reference('--ui-color-primary')} 50%, transparent);
                 color: color-mix(
                     in srgb,
@@ -187,7 +218,7 @@ export class UiButton extends LitElement {
                 );
             }
 
-            button.secondary[aria-disabled='true']:where(:not([data-busy])) {
+            :is(button, a).secondary[aria-disabled='true']:where(:not([data-busy])) {
                 background: color-mix(
                     in srgb,
                     ${reference('--ui-color-surface-control')} 50%,
@@ -200,30 +231,30 @@ export class UiButton extends LitElement {
            mode's colour for what is unavailable, which a fade does not survive: so one marked
            aria-disabled names it, after the fades it takes the place of. */
             @media (forced-colors: active) {
-                button:is(.primary, .secondary)[aria-disabled='true'] {
+                :is(button, a):is(.primary, .secondary)[aria-disabled='true'] {
                     color: GrayText;
                 }
 
-                button[aria-disabled='true']::after {
+                :is(button, a)[aria-disabled='true']::after {
                     border-color: GrayText;
                 }
             }
 
             /* Nothing that cannot be used glows: a glow says a control is there to be reached. */
-            button:is(:disabled, [aria-disabled='true'])::before {
+            :is(button, a):is(:disabled, [aria-disabled='true'])::before {
                 box-shadow: none;
             }
 
             /* A visible focus ring is not decoration: removing it is the single most common
        way a component stops being usable by keyboard. */
-            button:focus-visible {
+            :is(button, a):focus-visible {
                 outline: 2px solid ${reference('--ui-color-focus')};
                 outline-offset: 2px;
             }
 
             /* The primary's own four names, which are the accent's until a theme fills the
            button apart from the checked controls — Glass inverts it. */
-            button.primary {
+            :is(button, a).primary {
                 background: ${reference('--ui-color-primary')};
                 color: ${reference('--ui-color-primary-contrast')};
             }
@@ -232,7 +263,7 @@ export class UiButton extends LitElement {
            danger button's four names where the primary's rules read the primary's, and the danger
            where the effects read the accent a primary is lit in. What it holds inherits them, so
            an icon in it glows in the danger too. */
-            button.danger {
+            :is(button, a).danger {
                 --ui-color-accent: ${reference('--ui-color-danger')};
                 --ui-color-primary: ${reference('--ui-color-danger-button')};
                 --ui-color-primary-contrast: ${reference('--ui-color-danger-button-contrast')};
@@ -243,7 +274,7 @@ export class UiButton extends LitElement {
             /* A toggle that is pressed is drawn as a primary, so this hands the primary's rules the
            selected names a select's chosen option is drawn in. Those names have no pressed state of
            their own, so a press on it is drawn in their hover. */
-            button[aria-pressed='true'] {
+            :is(button, a)[aria-pressed='true'] {
                 --ui-color-primary: ${reference('--ui-color-selected')};
                 --ui-color-primary-contrast: ${reference('--ui-color-selected-contrast')};
                 --ui-color-primary-hover: ${reference('--ui-color-selected-hover')};
@@ -251,19 +282,21 @@ export class UiButton extends LitElement {
             }
 
             /* Forced colours draw every button in the system's two colours for one, which would
-           take a toggle's state away with its fill, so a pressed one names the system's colours
-           for a highlight, which the mode keeps, as a checked box does. The one important
-           declaration here: every fill the effects' sheet draws in a moment comes after this sheet
-           and outweighs this rule, and the mode would force that fill back to a button's colour. */
+           take a toggle's state away with its fill, and the current one's with the primary it is
+           drawn as, so a pressed one and a current one name the system's colours for a highlight,
+           which the mode keeps, as a checked box does. The one important declaration here: every
+           fill the effects' sheet draws in a moment comes after this sheet and outweighs this rule,
+           and the mode would force that fill back to a button's colour. */
             @media (forced-colors: active) {
-                button[aria-pressed='true'] {
+                :is(button, a)[aria-pressed='true'],
+                :is(button, a)[aria-current]:not([aria-current='false']) {
                     background: Highlight !important;
                     color: HighlightText !important;
                 }
             }
 
             /* A control's fill, as a field's: a theme may let the page through it. */
-            button.secondary {
+            :is(button, a).secondary {
                 background: ${reference('--ui-color-surface-control')};
                 color: ${reference('--ui-color-text')};
             }
@@ -273,11 +306,11 @@ export class UiButton extends LitElement {
        and one marked aria-disabled matches them as any button does. Ordering does not substitute
        for the guard — both rules below outrank the resting one on specificity whatever their
        position. src/effects.ts writes the guard, for its own rules and these. */
-            button.primary${usable}:hover {
+            :is(button, a).primary${usable}:hover {
                 background: ${reference('--ui-color-primary-hover')};
             }
 
-            button.secondary${usable}:hover {
+            :is(button, a).secondary${usable}:hover {
                 background: ${reference('--ui-color-hover')};
             }
 
@@ -286,12 +319,12 @@ export class UiButton extends LitElement {
        rather than a second token: it is a fact about how long a click lasts, not a
        decision a host would want to retune. And the pressed state is never the only
        feedback a component gives — activating by Enter produces no :active at all. */
-            button.primary${usable}:active {
+            :is(button, a).primary${usable}:active {
                 background: ${reference('--ui-color-primary-pressed')};
                 transition-duration: 0s;
             }
 
-            button.secondary${usable}:active {
+            :is(button, a).secondary${usable}:active {
                 background: ${reference('--ui-color-pressed')};
                 transition-duration: 0s;
             }
@@ -309,7 +342,7 @@ export class UiButton extends LitElement {
                 animation: ui-busy-settle 0s ${unsafeCSS(String(settling))}s forwards;
             }
 
-            button[data-busy] .label {
+            :is(button, a)[data-busy] .label {
                 animation: ui-busy-label 0s ${unsafeCSS(String(settling))}s forwards;
             }
 
@@ -346,7 +379,8 @@ export class UiButton extends LitElement {
                 }
             }
         `,
-        buttonEffects('button'),
+        // The effects drawn on the link as on the button, which it renders in the button's place.
+        buttonEffects('button', unsafeCSS(':is(button, a)')),
     ];
 
     /** Takes part in the form it sits in. */
@@ -376,6 +410,8 @@ export class UiButton extends LitElement {
         pressed: { type: Boolean, reflect: true },
         busy: { type: Boolean, reflect: true },
         busyLabel: { type: String, attribute: 'busy-label' },
+        href: { type: String, reflect: true },
+        current: { type: String, reflect: true },
     };
 
     /**
@@ -429,6 +465,20 @@ export class UiButton extends LitElement {
 
     /** What a busy button adds to its name once its ring is drawn — `busy` unless the host says. */
     busyLabel = 'busy';
+
+    /**
+     * The address the button is a link to, for which it renders an `<a>` in its `<button>`'s place,
+     * drawn as the button is. None, or an empty one, leaves it a button. Reflected, so CSS can
+     * select on it.
+     */
+    href: string | null = null;
+
+    /**
+     * What the button is the current one of, in `aria-current`'s words — `page` in a pagination,
+     * `step`, `location`, `date`, `time` or `true` — written on the link or the button it renders.
+     * None, or an empty one, says nothing. Reflected, so CSS can select on it.
+     */
+    current: string | null = null;
 
     readonly #internals = this.attachInternals();
 
@@ -542,12 +592,12 @@ export class UiButton extends LitElement {
 
     /**
      * What a click does, once nothing cancelled it and the button can be used: a toggle turns, and
-     * says so, and then the form is acted on.
+     * says so, and then the form is acted on. On a link, nothing: the platform follows it.
      */
     #act(event: Event): void {
         // Read here as well as given to the inner button, which refuses a click by hand and not one
         // a script dispatches on the element.
-        if (event.defaultPrevented || this.matches(':disabled')) {
+        if (event.defaultPrevented || this.matches(':disabled') || addressed(this)) {
             return;
         }
 
@@ -574,29 +624,52 @@ export class UiButton extends LitElement {
         }
     }
 
+    /** Whether the button is a toggle: a link never is, which a click follows rather than turns. */
+    #toggles(): boolean {
+        return this.toggle && !addressed(this);
+    }
+
     /**
      * The classes the button is drawn under: a toggle a secondary's, or a primary's while it is
      * pressed, whatever its variant, and a danger button the primary's as well as its own.
      */
     #classes(): string {
-        if (this.toggle) {
+        if (this.#toggles()) {
             return this.pressed ? 'primary' : 'secondary';
         }
 
         return this.variant === 'danger' ? 'primary danger' : this.variant;
     }
 
+    /** What `aria-current` says: what `current` says, or nothing where it is none or empty. */
+    #current(): string | typeof nothing {
+        const current = this.current ?? '';
+
+        return current === '' ? nothing : current;
+    }
+
     /**
-     * A native `<button>` around the default slot, described by what a tooltip hands it, and the
-     * ring and the word a busy one draws once it has settled.
+     * A native `<button>` around the default slot, or a link where the button has an address,
+     * described by what a tooltip hands it, and the ring and the word a busy one draws once it has
+     * settled.
      */
     override render(): TemplateResult {
+        const disabled = this.matches(':disabled');
+        const refused = this.#refused();
+        // A disabled link is the button, since a link has no state for it.
+        const link = addressed(this) && !disabled;
+        const tag = link ? literal`a` : literal`button`;
+
         return html`
-            <button
+            <${tag}
                 class=${this.#classes()}
-                ?disabled=${this.matches(':disabled')}
-                aria-pressed=${this.toggle ? String(this.pressed) : nothing}
-                aria-disabled=${this.#refused() ? 'true' : nothing}
+                href=${link && !refused ? this.href : nothing}
+                role=${link && refused ? 'link' : nothing}
+                tabindex=${link && refused ? '0' : nothing}
+                ?disabled=${disabled}
+                aria-pressed=${this.#toggles() ? String(this.pressed) : nothing}
+                aria-current=${this.#current()}
+                aria-disabled=${refused ? 'true' : nothing}
                 aria-describedby=${this.#description.described()}
                 ?data-busy=${this.busy}
                 part="button"
@@ -615,7 +688,7 @@ export class UiButton extends LitElement {
                         : nothing
                 }
                 <span class="edge" aria-hidden="true"></span>
-            </button>
+            </${tag}>
             ${this.#description.carrier()}
         `;
     }
@@ -624,10 +697,20 @@ export class UiButton extends LitElement {
 /**
  * Whether an element is a `<ui-button>` that submits its form when it is clicked — internal,
  * and what `src/submit.ts` finds a form's default button by among the platform's own. A `type`
- * the platform does not know submits, as `<button>` reads its own.
+ * the platform does not know submits, as `<button>` reads its own, and a link submits nothing.
  */
 export function submitting(element: Element): boolean {
-    return element instanceof UiButton && element.type !== 'reset' && element.type !== 'button';
+    return (
+        element instanceof UiButton &&
+        !addressed(element) &&
+        element.type !== 'reset' &&
+        element.type !== 'button'
+    );
+}
+
+/** Whether a button has an address, which makes it a link. */
+function addressed(button: UiButton): boolean {
+    return (button.href ?? '') !== '';
 }
 
 // Stryker disable next-line StringLiteral: the registration runs once, at import,

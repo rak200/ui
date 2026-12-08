@@ -3,11 +3,6 @@
 Pending work, ordered. Released history lives in [CHANGELOG.md](CHANGELOG.md); a delivered entry
 is **removed** by the pull request that delivers it, not annotated as done.
 
-## An `href` and a `current` on `<ui-button>` (#533)
-
-What RFC 0009's pagination asks of the button: a link rendered in its `<button>`'s place under the
-button's sheets, and `aria-current` written on what it renders.
-
 ## `<ui-pagination>` (#534)
 
 The last of RFC 0009's steps, after #533: a named `<nav>`, and the pages with their gaps as

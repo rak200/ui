@@ -237,9 +237,14 @@ const fieldMoves = [
 /**
  * A press on a button: breaks it, and spreads its ripple, wherever its sheet chose either. One
  * listener for both, bound to the button's `pointerdown` and `keydown`, since a template binds one
- * listener to an event.
+ * listener to an event. <kbd>Space</kbd> presses no link the button renders, since the platform
+ * follows a link on <kbd>Enter</kbd> alone and scrolls the page on <kbd>Space</kbd>.
  */
 export function pressed(event: PointerEvent | KeyboardEvent): void {
+    if (event.currentTarget instanceof HTMLAnchorElement && (event as KeyboardEvent).key === ' ') {
+        return;
+    }
+
     press(event);
     spread(event);
 }
@@ -263,8 +268,15 @@ export const usable = unsafeCSS(":not(:disabled, [aria-disabled='true'])");
  * `drawn` below keeps helpers out of the sheet, and safe where that helper was not: emptied by a
  * mutant, it hands Lit no sheet rather than handing the `css` tag an undefined, so the import stands
  * and the component fails as it renders, which every test that renders one notices.
+ *
+ * `control` is the selector the component's control answers to: a `<button>`, unless the component
+ * renders a link in its place too, as `<ui-button>` does where it is given an address, and names
+ * `:is(button, a)`, which weighs what the type does, so no rule's place in the cascade moves.
  */
-export function buttonEffects(component: string): CSSResult {
+export function buttonEffects(
+    component: string,
+    control: CSSResult = unsafeCSS('button'),
+): CSSResult {
     /**
      * The condition one of the effects is drawn under, by moment and effect.
      *
@@ -348,7 +360,7 @@ export function buttonEffects(component: string): CSSResult {
            take every duration to 0s while it holds, and letting go runs each property back on
            its own length and curve: the squeeze springs past its rest on the emphasis curve. */
         @container ${moving} {
-            button {
+            ${control} {
                 transition-property: background-color, box-shadow, translate, scale;
                 transition-duration:
                     ${reference('--ui-duration-state')}, ${reference('--ui-duration-effect')},
@@ -368,29 +380,29 @@ export function buttonEffects(component: string): CSSResult {
            already, and a little more of it left the fill as it was — measured for RFC 0004 on
            Matrix's primary — so its tint is the hover colour it already goes to. */
         @container ${pointerTint} {
-            button.secondary${usable}:hover:not(:active) {
+            ${control}.secondary${usable}:hover:not(:active) {
                 background: ${tint};
             }
         }
 
         /* none under the pointer: nothing, so the fill stays as it rests. */
         @container ${pointerRest} {
-            button.primary${usable}:hover:not(:active) {
+            ${control}.primary${usable}:hover:not(:active) {
                 background: ${reference('--ui-color-primary')};
             }
 
-            button.secondary${usable}:hover:not(:active) {
+            ${control}.secondary${usable}:hover:not(:active) {
                 background: ${reference('--ui-color-surface-control')};
             }
         }
 
         /* highlight at the focus: the hover colour, for as long as the focus stays. */
         @container ${focusHighlight} {
-            button.primary${usable}:focus-visible:not(:active) {
+            ${control}.primary${usable}:focus-visible:not(:active) {
                 background: ${reference('--ui-color-primary-hover')};
             }
 
-            button.secondary${usable}:focus-visible:not(:active) {
+            ${control}.secondary${usable}:focus-visible:not(:active) {
                 background: ${reference('--ui-color-hover')};
             }
         }
@@ -400,57 +412,57 @@ export function buttonEffects(component: string): CSSResult {
            then under the pointer, then at the focus, each over the last, as the colours above
            are. */
         @container ${pressRest} {
-            button.primary${usable}:active {
+            ${control}.primary${usable}:active {
                 background: ${reference('--ui-color-primary')};
             }
 
-            button.secondary${usable}:active {
+            ${control}.secondary${usable}:active {
                 background: ${reference('--ui-color-surface-control')};
             }
 
-            button.primary${usable}:hover:active {
+            ${control}.primary${usable}:hover:active {
                 background: ${reference('--ui-color-primary-hover')};
             }
 
-            button.secondary${usable}:hover:active {
+            ${control}.secondary${usable}:hover:active {
                 background: ${reference('--ui-color-hover')};
             }
         }
 
         @container ${pressRest} and ${pointerTint} {
-            button.secondary${usable}:hover:active {
+            ${control}.secondary${usable}:hover:active {
                 background: ${tint};
             }
         }
 
         @container ${pressRest} and ${pointerRest} {
-            button.primary${usable}:hover:active {
+            ${control}.primary${usable}:hover:active {
                 background: ${reference('--ui-color-primary')};
             }
 
-            button.secondary${usable}:hover:active {
+            ${control}.secondary${usable}:hover:active {
                 background: ${reference('--ui-color-surface-control')};
             }
         }
 
         @container ${pressRest} and ${focusHighlight} {
-            button.primary${usable}:focus-visible:active {
+            ${control}.primary${usable}:focus-visible:active {
                 background: ${reference('--ui-color-primary-hover')};
             }
 
-            button.secondary${usable}:focus-visible:active {
+            ${control}.secondary${usable}:focus-visible:active {
                 background: ${reference('--ui-color-hover')};
             }
         }
 
         /* The light drawn under the label, the shimmer's sheen and the spotlight's at its own
            strength, and the edge's band, in each variant's colours for them. */
-        button.primary {
+        ${control}.primary {
             --ui-fx-sheen: ${sheenOnPrimary};
             --ui-fx-band: ${offPrimary};
         }
 
-        button.secondary {
+        ${control}.secondary {
             --ui-fx-sheen: ${sheenOverSurface};
             --ui-fx-band: ${far};
         }
@@ -461,7 +473,7 @@ export function buttonEffects(component: string): CSSResult {
            way, so the collapse takes it to nothing and nothing follows. */
         @media (hover: hover) {
             @container ${following} {
-                button${usable} {
+                ${control}${usable} {
                     --ui-fx-follow: ${reference('--ui-duration-effect')};
                 }
             }
@@ -472,7 +484,7 @@ export function buttonEffects(component: string): CSSResult {
            the sheen is drawn in, so the label keeps its 4.5:1 under it as under the sheen. The
            focus wins. */
         @container ${unsafeCSS(drawn('hover-fill', 'spotlight'))} {
-            button${usable}:where(:not(:focus-visible))::after {
+            ${control}${usable}:where(:not(:focus-visible))::after {
                 background-image: ${spotlight};
             }
         }
@@ -480,7 +492,7 @@ export function buttonEffects(component: string): CSSResult {
         /* cast: the pointer's shadow, on the button's own, at rest as under the pointer, since it
            is as strong as the pointer is near. The focus wins, and a press is drawn over it. */
         @container ${unsafeCSS(drawn('hover-shadow', 'cast'))} {
-            button${usable}:where(:not(:focus-visible)) {
+            ${control}${usable}:where(:not(:focus-visible)) {
                 box-shadow: ${cast};
             }
         }
@@ -513,7 +525,7 @@ export function buttonEffects(component: string): CSSResult {
         }
 
         @container ${unsafeCSS(drawn('hover-border', 'edge'))} {
-            button${usable}:where(:not(:focus-visible)) .edge {
+            ${control}${usable}:where(:not(:focus-visible)) .edge {
                 opacity: var(--ui-fx-pointer-near, 0);
             }
         }
@@ -521,7 +533,7 @@ export function buttonEffects(component: string): CSSResult {
         /* The edge a theme gives the pointer is that moment's answer from before effects existed,
            so the band, or none, takes its place: the edge stays as it rests. */
         @container ${pointerBorder} {
-            button${usable}:hover::after {
+            ${control}${usable}:hover::after {
                 border-color: ${reference('--ui-color-border-button')};
             }
         }
@@ -532,7 +544,7 @@ export function buttonEffects(component: string): CSSResult {
            minutes, and four rounds stay inside the five seconds a loop that settles keeps to. On
            the layer under the label, through a property of its own. */
         @container ${unsafeCSS(drawn('focus-fill', 'shimmer'))} {
-            button:where(${usable}):focus-visible::after {
+            ${control}:where(${usable}):focus-visible::after {
                 background-image: linear-gradient(
                     100deg,
                     transparent 35%,
@@ -566,18 +578,18 @@ export function buttonEffects(component: string): CSSResult {
            circle's stay inside the sheen's strength together, so the label keeps its 4.5:1 under
            both as under the sheen. After the shimmer and the spotlight, which it outranks there. */
         @container ${unsafeCSS(drawn('press-fill', 'ripple'))} {
-            button${usable} {
+            ${control}${usable} {
                 --ui-fx-ripple-time: ${reference('--ui-duration-flourish')};
                 --ui-fx-ripple-curve: ${reference('--ui-easing-enter')};
             }
 
-            button[data-ripple]::after {
+            ${control}[data-ripple]::after {
                 background: ${ripple} no-repeat;
             }
         }
 
         @container ${unsafeCSS(drawn('press-fill', 'ripple'))} and ${unsafeCSS(drawn('hover-fill', 'spotlight'))} {
-            button[data-ripple]:where(:not(:focus-visible))::after {
+            ${control}[data-ripple]:where(:not(:focus-visible))::after {
                 background:
                     ${ripple} no-repeat,
                     ${spotlight};
@@ -589,13 +601,13 @@ export function buttonEffects(component: string): CSSResult {
            glow the button rests with stays under it. At the focus a choice for the focus's
            shadow does, since the focus wins. */
         @container ${pointerShadow} {
-            button${usable}:hover::before {
+            ${control}${usable}:hover::before {
                 box-shadow: ${reference('--ui-elevation-control')};
             }
         }
 
         @container ${focusShadow} {
-            button${usable}:focus-visible::before {
+            ${control}${usable}:focus-visible::before {
                 box-shadow: ${reference('--ui-elevation-control')};
             }
         }
@@ -607,31 +619,31 @@ export function buttonEffects(component: string): CSSResult {
            rules at a press's weight, so a press, written after them, is drawn over them. */
         @media (hover: hover) {
             @container ${unsafeCSS(drawn('hover-shadow', 'raise'))} {
-                button${usable}:hover:where(:not(:focus-visible)) {
+                ${control}${usable}:hover:where(:not(:focus-visible)) {
                     box-shadow: ${raise};
                 }
             }
 
             @container ${unsafeCSS(drawn('hover-shadow', 'glow'))} {
-                button${usable}:hover:where(:not(:focus-visible)) {
+                ${control}${usable}:hover:where(:not(:focus-visible)) {
                     box-shadow: ${glow};
                 }
             }
         }
 
         @container ${unsafeCSS(drawn('focus-shadow', 'raise'))} {
-            button:where(${usable}):focus-visible {
+            ${control}:where(${usable}):focus-visible {
                 box-shadow: ${raise};
             }
         }
 
         /* inner: the light held inside the boundary, for as long as the focus stays. */
         @container ${unsafeCSS(drawn('focus-shadow', 'inner'))} {
-            button.secondary:where(${usable}):focus-visible {
+            ${control}.secondary:where(${usable}):focus-visible {
                 box-shadow: ${inner};
             }
 
-            button.primary:where(${usable}):focus-visible {
+            ${control}.primary:where(${usable}):focus-visible {
                 box-shadow: ${innerOnPrimary};
             }
         }
@@ -642,7 +654,7 @@ export function buttonEffects(component: string): CSSResult {
            reference brightens the button itself at the peak too, and on the light scheme's
            primary that took the white label from 5.17:1 to 2.32:1 — measured for RFC 0004. */
         @container ${unsafeCSS(drawn('focus-shadow', 'burst'))} {
-            button:where(${usable}):focus-visible {
+            ${control}:where(${usable}):focus-visible {
                 animation: ui-burst ${reference('--ui-duration-flourish')}
                     ${reference('--ui-easing-enter')};
             }
@@ -660,7 +672,7 @@ export function buttonEffects(component: string): CSSResult {
 
         /* Two pixels up, the ring with it, for as long as the focus stays. */
         @container ${unsafeCSS(drawn('focus-move', 'lift'))} {
-            button:where(${usable}):focus-visible {
+            ${control}:where(${usable}):focus-visible {
                 translate: 0 -2px;
             }
         }
@@ -668,7 +680,7 @@ export function buttonEffects(component: string): CSSResult {
         /* The press: transitions rather than animations, so letting go runs them back where an
            animation would be cut short the moment the press ended — RFC 0004's S7. */
         @container ${unsafeCSS(drawn('press-move', 'squish'))} {
-            button${usable}:active {
+            ${control}${usable}:active {
                 scale: 0.96;
             }
         }
@@ -677,7 +689,7 @@ export function buttonEffects(component: string): CSSResult {
            a flourish's time, which plays out on its own once the press ends. In at once, as the
            squish is: a press takes every duration to 0s while it holds. */
         @container ${unsafeCSS(drawn('press-move', 'spring'))} {
-            button {
+            ${control} {
                 transition-duration:
                     ${reference('--ui-duration-state')}, ${reference('--ui-duration-effect')},
                     ${reference('--ui-duration-effect')}, ${reference('--ui-duration-flourish')};
@@ -686,13 +698,13 @@ export function buttonEffects(component: string): CSSResult {
                     ${reference('--ui-easing-enter')}, ${spring};
             }
 
-            button${usable}:active {
+            ${control}${usable}:active {
                 scale: 0.9;
             }
         }
 
         @container ${unsafeCSS(drawn('press-shadow', 'sink'))} {
-            button${usable}:active {
+            ${control}${usable}:active {
                 box-shadow: ${sink};
             }
         }
@@ -705,7 +717,7 @@ export function buttonEffects(component: string): CSSResult {
            a pixel either way of where they came to rest, and the cracks flickered — measured for
            RFC 0004. */
         @container ${unsafeCSS(drawn('press-move', 'shatter'))} {
-            button${usable} {
+            ${control}${usable} {
                 --ui-fx-press: shatter;
                 --ui-fx-press-time: ${reference('--ui-duration-effect')};
                 --ui-fx-press-curve: ${reference('--ui-easing-move')};
@@ -720,7 +732,7 @@ export function buttonEffects(component: string): CSSResult {
            flies. */
         @media (forced-colors: none) {
             @container ${unsafeCSS(drawn('focus-ring', 'glide'))} {
-                button:where(${usable}):focus-visible {
+                ${control}:where(${usable}):focus-visible {
                     --ui-fx-ring: glide;
                     --ui-fx-ring-time: ${reference('--ui-duration-travel')};
                     --ui-fx-ring-curve: ${reference('--ui-easing-move')};
@@ -731,7 +743,7 @@ export function buttonEffects(component: string): CSSResult {
                into two lines thrown either way in the danger and the info, RFC 0004's glitch
                colours. A flourish, on a straight clock, since its steps are counted along it. */
             @container ${unsafeCSS(drawn('focus-ring', 'glitch'))} {
-                button:where(${usable}):focus-visible {
+                ${control}:where(${usable}):focus-visible {
                     --ui-fx-ring: glitch;
                     --ui-fx-ring-time: ${reference('--ui-duration-flourish')};
                     --ui-fx-ring-curve: linear;
@@ -745,7 +757,7 @@ export function buttonEffects(component: string): CSSResult {
                into focus and goes out of it, on the curves an arrival and a departure take, over a
                quarter again an effect's time. */
             @container ${unsafeCSS(drawn('focus-ring', 'refocus'))} {
-                button:where(${usable}):focus-visible {
+                ${control}:where(${usable}):focus-visible {
                     --ui-fx-ring: refocus;
                     --ui-fx-ring-time: ${reference('--ui-duration-effect')};
                     --ui-fx-ring-curve: ${reference('--ui-easing-enter')};
