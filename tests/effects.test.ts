@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
+import { unsafeCSS } from 'lit';
 import { cdp, userEvent } from 'vitest/browser';
 // The playwright provider is what puts `send` on `CDPSession` — see `tokens.test.ts`.
 import type {} from '@vitest/browser-playwright';
@@ -52,6 +53,40 @@ afterEach(() => {
 });
 
 describe("a button's effects", () => {
+    /** Every selector a list of rules holds, its nested rules' among them, in order. */
+    function selectors(rules: CSSRuleList): string[] {
+        return Array.from(rules).flatMap((rule) => [
+            ...(rule instanceof CSSStyleRule ? [rule.selectorText] : []),
+            ...(rule instanceof CSSGroupingRule ? selectors(rule.cssRules) : []),
+        ]);
+    }
+
+    /** The selectors of the sheet built for a component whose control answers to `control`. */
+    function built(...control: [] | [ReturnType<typeof unsafeCSS>]): string[] {
+        const sheet = buttonEffects('test', ...control).styleSheet;
+
+        if (sheet === undefined) {
+            throw new Error('the engine built no sheet');
+        }
+
+        return selectors(sheet.cssRules);
+    }
+
+    it('names the control a component hands it wherever it names a button, and a button where none', () => {
+        const plain = built();
+        const linked = built(unsafeCSS(':is(button, a)'));
+        // A button by name, which the band inside the control, `.edge`, is not.
+        const button = /(?<![\w-])button(?![\w-])/;
+
+        expect(
+            plain.filter((selector) => button.test(selector)),
+            'a button named',
+        ).not.toEqual([]);
+        expect(linked).toEqual(
+            plain.map((selector) => selector.replaceAll(new RegExp(button, 'g'), ':is(button, a)')),
+        );
+    });
+
     it("draws an effect under the component's own taste name", async () => {
         const { host, control } = mount('test');
         host.style.setProperty('--ui-taste-test-focus-move', 'lift');

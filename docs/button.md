@@ -18,6 +18,7 @@ import '@rak200/ui';
 - [`name` and `value`](#name-and-value)
 - [`toggle` and `pressed`](#toggle-and-pressed)
 - [`busy`](#busy)
+- [`href` and `current`](#href-and-current)
 - [`ButtonVariant`](#buttonvariant)
 - [`ButtonType`](#buttontype)
 - [In a form](#in-a-form)
@@ -202,6 +203,46 @@ hears. Under less motion the ring turns three times slower, as every indetermina
 as it was, the focus still on it. **What a reader hears as the name of a focused button changes is
 the reader's**: some announce it and some do not, which a person measures on
 `tests/manual/button-busy.html`.
+
+## `href` and `current`
+
+```html
+<ui-button href="/invoices" variant="secondary">All invoices</ui-button>
+<ui-button href="/invoices?page=2" current="page">2</ui-button>
+```
+
+**Given an address, the button is a link.** It renders an `<a>` where it renders its `<button>`,
+drawn as the button is — its variant, its states and every effect a theme gives it — and exposed as
+the same part. What it does is a link's, the platform's: a click and <kbd>Enter</kbd> follow it, and
+a middle click, a click with a modifier or the context menu open it in a new tab. An empty address
+leaves it a button.
+
+**A link does none of what a button does beside.** It acts on no form, whatever its `type`, and is
+never a form's default button; it is no toggle, so `toggle` and `pressed` say nothing on it; and
+<kbd>Space</kbd>, which follows no link but scrolls the page, presses none, its ripple and its
+shatter included. A tooltip's sentence describes it as it describes a button.
+
+**A link has no state for `disabled`**, so a disabled one, or one in a `<fieldset disabled>`, is
+the disabled button it renders instead: no stop, and heard as a button that cannot be used. **One
+that refuses a press and keeps its stop**, `busy` or marked `aria-disabled="true"`, stays a link
+and loses its address while it refuses: named a link, kept in the tab order, heard as one that
+cannot be used now, and followed by nothing, a middle click and the context menu included. It takes
+its address back with the focus where it was.
+
+**`current` says what the button is the current one of**, in `aria-current`'s words: `page` for
+the page a pagination is on, or `step`, `location`, `date`, `time` or `true`. It is written on
+the link or the button the element renders, as `pressed` is written as `aria-pressed`, and on
+nothing round it, so a reader hears it once. Forced colours draw the current one in `Highlight` and
+`HighlightText`, as a pressed toggle, and any other link in `LinkText`, the mode's colour for a
+link.
+
+| Attribute | Type   | Default | Means                                                        |
+| --------- | ------ | ------- | ------------------------------------------------------------ |
+| `href`    | string | none    | the address it is a link to; none, or an empty one, a button |
+| `current` | string | none    | what it is the current one of, in `aria-current`'s words     |
+
+Both are reflected. What a reader hears of each is measured by a person on
+`tests/manual/button-link.html`.
 
 ## `ButtonVariant`
 
@@ -474,8 +515,8 @@ and the ripple's `spread()` reach the button through one listener from the same 
 
 ## Styling
 
-The inner button is exposed as a **part**, so a host can reach it without piercing the shadow root
-blindly:
+The inner button is exposed as a **part**, the link a button given an address renders too, so a
+host can reach it without piercing the shadow root blindly:
 
 ```css
 ui-button::part(button) {

@@ -469,6 +469,18 @@ second — Spectrum's, so a quick task flashes nothing — draws the indetermina
 `<ui-progress>` in its label's place and joins a word to its name. What a reader hears of that
 change is the reader's, which a person measures.
 
+**A button given an address is a link, drawn as the button is.** `<ui-button>` takes an `href`,
+which RFC 0010's catalogue priced and left out and RFC 0009's pagination asked for: it renders an
+`<a>` in its `<button>`'s place, under sheets that name the two together, so a page of a pagination
+takes the button's look, its effects and every theme's taste, and what it does is the platform's. It
+acts on no form, turns as no toggle, and is pressed by no Space, which follows no link. A link has
+no state for `disabled`, so a disabled one is the disabled button. One that refuses a press and
+keeps its stop, busy or marked `aria-disabled`, stays a link and loses its address while it refuses,
+so nothing follows it, from a middle click or the context menu either, which no click the element
+cancels reaches. What it is the current one of is written on the control, as `aria-current`, the way
+`pressed` is written as `aria-pressed`: written on the element, it would stay on a generic round the
+control, which Chromium keeps in the tree, measured for RFC 0009, and a reader could hear it twice.
+
 **The attribute pass-through is a declared API rather than a forwarding table.** Each element
 declares the attributes it accepts, and the objection this shape used to answer — _no pass-through
 list to fall out of step with `type`, `inputmode` or whatever comes next_ — is answered differently

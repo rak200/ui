@@ -368,6 +368,12 @@ explains. This file restates none of them.
   `<body>`. The second is a CSS animation's delay, `settling`, which the collapse leaves alone, and
   the fades leave a busy button out inside `:where()`, so forced colours' GrayText still wins.
   `tests/manual/button-busy.html` is where a person measures what a reader hears.
+- **Why a `<ui-button>` given an `href` renders an `<a>` under sheets that name both, why a disabled
+  one is a button and a refused one a link without its address, and why `current` is written on
+  what it renders** — the docblock on `UiButton` in `src/button.ts`,
+  [ARCHITECTURE.md](ARCHITECTURE.md)'s paragraph on it, and `docs/button.md`'s _`href` and
+  `current`_. `buttonEffects()` in `src/effects.ts` takes the selector the control answers to, and
+  `pressed()` there presses no link by Space.
 - **Why an icon sits on the middle of its line by a baseline of its own, and how a control fits it
   to its label's line** — [ARCHITECTURE.md](ARCHITECTURE.md), _Glyphs are adopted, the delivery is
   owned_, the comments beside `:host` and `:host::before` in `src/icon.ts`, beside

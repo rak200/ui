@@ -24,7 +24,7 @@
  * wherever it sits, has cancelled the submission.
  */
 
-import { submitting, type UiButton } from './button.js';
+import { submitting, UiButton } from './button.js';
 
 /** The elements a form's submit button can be, by what draws them. */
 type Submitter = HTMLButtonElement | HTMLInputElement | UiButton;
@@ -52,9 +52,12 @@ const blocking: ReadonlySet<unknown> = new Set([
 /** The types that make a `<button>` or an `<input>` one of a form's submit buttons. */
 const submitters: ReadonlySet<unknown> = new Set(['submit', 'image']);
 
-/** Whether an element is a submit button, the platform's or a `<ui-button>` that submits. */
+/**
+ * Whether an element is a submit button, the platform's or a `<ui-button>` that submits, which
+ * the button answers for: one with an address is a link, whatever its `type`.
+ */
 function submits(element: Submitter): boolean {
-    return submitters.has(element.type) || submitting(element);
+    return element instanceof UiButton ? submitting(element) : submitters.has(element.type);
 }
 
 /** Whether a field blocks the implicit submission of a form with no submit button. */

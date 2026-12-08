@@ -1162,6 +1162,11 @@ describe('the compact density, as the browser applies it', () => {
             (region: HTMLElement) => height(within(region, 'ui-button', 'button')),
         ],
         [
+            'a link drawn as a button',
+            '<ui-button href="#next">Next</ui-button>',
+            (region: HTMLElement) => height(within(region, 'ui-button', 'a')),
+        ],
+        [
             'an input',
             '<ui-input label="Amount"></ui-input>',
             (region: HTMLElement) => height(within(region, 'ui-input', 'input')),
