@@ -5,9 +5,9 @@ is **removed** by the pull request that delivers it, not annotated as done.
 
 ## `<ui-pagination>` (#534)
 
-The last of RFC 0009's steps, after #533: a named `<nav>`, and the pages with their gaps as
-`<ui-button>`s, links where the host gives an address and buttons where it gives none. Its pull
-request marks RFC 0009 `Implemented`.
+The last of RFC 0009's steps: a named `<nav>`, and the pages with their gaps as `<ui-button>`s,
+links where the host gives an address and buttons where it gives none. Its pull request marks RFC
+0009 `Implemented`.
 
 ## Design tokens beyond the web (#24)
 
