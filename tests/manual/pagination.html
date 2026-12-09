@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>A pagination, heard</title>
+        <!--
+            What a screen reader says of <ui-pagination>, and where the keys leave the focus: pages
+            that are links, pages that are buttons a script answers, the same pages in the page's own
+            language, right to left, on a narrow line, and the lot under forced colours (#534).
+
+            A step, not a test: no engine the suite drives is a screen reader, so what a reader
+            hears there is measured by a person, with the screen readers readers use. It lives in
+            tests/manual/ for the reasons interaction-states.mjs gives beside it.
+
+            ## Running it
+
+                npm run workbench -- --host
+
+            Then open /tests/manual/pagination.html at the network address Vite prints, on each
+            device. The page imports the package from src/, as a scratch page does, and has none of
+            the workbench's shell, which a screen reader would read along with it.
+
+            ## The pairs
+
+            NVDA with Firefox and with Chrome, and JAWS with Chrome, on Windows; VoiceOver with
+            Safari, on macOS and on iOS; TalkBack with Chrome, on Android. Forced colours with a
+            contrast theme on Windows, in Chrome, Edge and Firefox.
+
+            ## Each case
+
+            Write down, word for word, what is announced at each step, moving through the page with
+            the reader's own keys, through its landmarks and through its list of links.
+
+            - Case 1, links: the navigation is announced as Invoices, and a list of nine items. The
+              pages are announced as Page 1, Page 6, Page 7 the current page, Page 8 and Page 20,
+              with Previous and Next, and no gap or bare number. Follow Page 8: the address ends in
+              #invoices-8, Page 8 is announced as the current page, and the focus is on it.
+            - Case 2, buttons: the same, as buttons, in a navigation named Results. Press Next five
+              times with the keys: the focus stays on Next and the line under the pagination says
+              the page each press asked for. On the last page Next is unavailable, and the focus is
+              on Page 12, the current page. Press Page 11: the focus is on Page 11.
+            - Case 3, in the page's language: the navigation is announced as Faturas, the pages as
+              Página 1 and so on, with Anterior and Próxima.
+            - Case 4, right to left: Previous is at the right edge, and the pages run from the
+              right.
+            - Case 5, a narrow line: the pages wrap onto a second line, and the keys reach them in
+              the order they are read.
+            - Case 6, forced colours: turn a contrast theme on. The pages are drawn in the theme's
+              colours for links and for buttons, the current page in its highlight, and the page out
+              of reach in its colour for what is unavailable.
+
+            ## Where it goes
+
+            A comment on #534, with the version of the screen reader, the browser and the system. A
+            page announced by its bare number, a gap announced, a current page not announced as one
+            or announced twice, a focus lost to the page as a page is pressed, or a current page
+            drawn as the others under forced colours is a defect.
+        -->
+        <script type="module">
+            import '@rak200/ui';
+
+            const links = document.querySelector('#links');
+            const buttons = document.querySelector('#buttons');
+            const said = document.querySelector('#said');
+
+            // A page served by its address would draw its own current page; this one reads it.
+            addEventListener('hashchange', () => {
+                const page = /^#invoices-(\d+)$/.exec(location.hash);
+
+                if (page !== null) {
+                    links.current = Number(page[1]);
+                }
+            });
+
+            buttons.addEventListener('ui-page', (event) => {
+                said.textContent = `Asked for page ${event.detail.page}.`;
+            });
+        </script>
+        <style>
+            body {
+                margin: 0;
+                padding: 1rem;
+                font-family: system-ui, sans-serif;
+            }
+
+            section {
+                display: grid;
+                gap: 1rem;
+                justify-items: start;
+                margin-block-end: 2rem;
+            }
+
+            h2 {
+                margin: 0;
+                font-size: 1.125rem;
+            }
+
+            .narrow {
+                inline-size: 14rem;
+            }
+        </style>
+    </head>
+    <body>
+        <main>
+            <h1>A pagination, heard</h1>
+
+            <section>
+                <h2>Case 1: links</h2>
+                <ui-pagination
+                    id="links"
+                    label="Invoices"
+                    pages="20"
+                    current="7"
+                    href="#invoices-{page}"
+                ></ui-pagination>
+            </section>
+
+            <section>
+                <h2>Case 2: buttons</h2>
+                <ui-pagination id="buttons" label="Results" pages="12" current="7"></ui-pagination>
+                <p id="said" aria-live="polite"></p>
+            </section>
+
+            <section lang="pt-BR">
+                <h2>Caso 3: no idioma da página</h2>
+                <ui-pagination
+                    label="Faturas"
+                    pages="20"
+                    current="7"
+                    href="#faturas-{page}"
+                    page-label="Página {page}"
+                    previous-label="Anterior"
+                    next-label="Próxima"
+                ></ui-pagination>
+            </section>
+
+            <section dir="rtl" lang="ar">
+                <h2>الحالة 4: من اليمين إلى اليسار</h2>
+                <ui-pagination
+                    label="الفواتير"
+                    pages="20"
+                    current="7"
+                    href="#page-{page}"
+                    page-label="صفحة {page}"
+                    previous-label="السابق"
+                    next-label="التالي"
+                ></ui-pagination>
+            </section>
+
+            <section>
+                <h2>Case 5: a narrow line</h2>
+                <ui-pagination
+                    class="narrow"
+                    label="Archive"
+                    pages="20"
+                    current="7"
+                    href="#archive-{page}"
+                ></ui-pagination>
+            </section>
+        </main>
+    </body>
+</html>
