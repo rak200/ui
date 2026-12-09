@@ -17,6 +17,7 @@ One page per unit, sized by what a reader would look up on its own.
 | `UiIcon`        | [icon.md](icon.md)             | the `<ui-icon>` element, importing glyphs, and the accessible name |
 | `UiInput`       | [input.md](input.md)           | `<ui-input>` and `<ui-textarea>`, their attributes and validation  |
 | `UiMenu`        | [menu.md](menu.md)             | the `<ui-menu>` element, its keyboard, and whose the items are     |
+| `UiPagination`  | [pagination.md](pagination.md) | `<ui-pagination>`, links or buttons, `ui-page`, the pages shown    |
 | `UiPopover`     | [popover.md](popover.md)       | `<ui-popover>`, a disclosure or a dialog, and where the focus goes |
 | `UiProgress`    | [progress.md](progress.md)     | `<ui-progress>` and `<ui-meter>`, the loop, and the regions        |
 | `UiRadioGroup`  | [radio.md](radio.md)           | `<ui-radio-group>` and `<ui-radio>`, and whose the behaviour is    |

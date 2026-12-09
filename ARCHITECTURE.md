@@ -308,6 +308,23 @@ the lines between steps are hidden from the tree. The current step's number is d
 ringed in the accent, where the prototype drew it in the accent: the accent is held at 3:1 beside
 the page, as a boundary, and a number is text, which the text is held at 4.5:1 for.
 
+**A pagination's pages are the library's buttons, and the reader asking for one is announced.**
+`<ui-pagination>` renders a `<nav>` named by `label`, the list of the pages and every page in its
+own shadow root, so the name, the list and the current page share one tree scope and nothing is
+slotted. Every page is a `<ui-button>`, the current one a primary marked `aria-current="page"`, so a
+page takes the button's look, its effects and every theme's taste: a link where the host gives an
+address, `href` with `{page}` where the number goes, and a button where it gives none, a page out of
+reach a disabled button. Asking for a page announces `ui-page` with the page, and unless a listener
+cancels it a link is followed and the pagination moves there, a task after the click, as the button
+acts on its form: moved in the click, the list was drawn again before the platform read the link
+pressed, and the platform followed the next page's address, measured. Cancelled, the pagination
+stays and no link is followed, for a page that moves by script. The list keeps its length, seven
+pages once there are more than six where the prototype grew from four to seven, and every number and
+every gap is as wide as the widest, laid unseen in each, so the page back and the page on stay under
+the pointer as the reader pages through, where a gap narrower than a page moved them as a second gap
+came. Each page is heard by `page-label`, `Page {page}` unless the host writes its own, so the word
+stands where the page's language puts it.
+
 ## The browser floor
 
 **Chrome and Edge 144, Firefox 148 and Safari 26.2, on iOS as well**, and the same numbers on
