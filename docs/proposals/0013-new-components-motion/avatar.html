@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>RFC 0013 — ui-avatar</title>
+        <link rel="stylesheet" href="prototype.css" />
+        <script type="module" src="./avatar.ts"></script>
+    </head>
+    <body>
+        <header>
+            <div class="top" data-frame></div>
+            <h1><code>ui-avatar</code> — <code>enter</code></h1>
+            <p>
+                The picture or the initials as the avatar joins the page: <code>fade</code> fades it
+                in, <code>pop</code> grows it from a third of its size, <code>refocus</code> brings
+                it into focus from a blur, and <code>none</code> shows it at once, as the shipped
+                component does — the entrances an icon offers.
+            </p>
+        </header>
+        <main>
+            <figure>
+                <figcaption>The people on a task</figcaption>
+                <div data-specimen>
+                    <div class="row" id="people">
+                        <ui-avatar name="Ana Souza"></ui-avatar>
+                        <ui-avatar name="Bruno Lima"></ui-avatar>
+                    </div>
+                    <div class="row">
+                        <ui-button id="add" variant="secondary">Add someone</ui-button>
+                    </div>
+                </div>
+                <p>
+                    Each avatar the row gains enters; the ones it had stay as they are. A picture
+                    that loads after the initials were drawn replaces them as the shipped component
+                    does, with no entrance of its own.
+                </p>
+            </figure>
+
+            <figure>
+                <figcaption>Left out</figcaption>
+                <ul class="left-out">
+                    <li>
+                        <strong>The picture fading over the initials as it loads</strong>: a picture
+                        that fails leaves the initials, and one that loads late would cross-fade a
+                        face over a name the reader has already read.
+                    </li>
+                    <li>
+                        <strong>A ring round the avatar under the pointer</strong>: an avatar is a
+                        picture, not a control, and a light under the pointer says it can be
+                        pressed.
+                    </li>
+                </ul>
+            </figure>
+        </main>
+    </body>
+</html>
