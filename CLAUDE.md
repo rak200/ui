@@ -46,6 +46,7 @@ src/
 ├── menu.ts          # <ui-menu> — a menu button, and both ends of one ARIA relationship
 ├── motion.ts        # which effect runs: the names that are not tokens, and the query — internal
 ├── next.ts          # the next tip — internal, a tip glided over from the one closed just before
+├── pagination.ts    # <ui-pagination> — the pages as the library's buttons, and the page asked for
 ├── passage.ts       # a surface's passage in script — internal, its pieces and its grain, one filter
 ├── pointer.ts       # the pointer engine — internal, where the pointer is for the lights that follow it
 ├── popover.ts       # <ui-popover> — the menu's arrangement round any content, a disclosure or a dialog
@@ -96,6 +97,7 @@ tests/               # mirrors src/, one test file per unit
 ├── menu.test.ts
 ├── motion.test.ts
 ├── next.test.ts
+├── pagination.test.ts
 ├── passage.test.ts
 ├── pointer.test.ts
 ├── popover.test.ts
@@ -144,6 +146,7 @@ stories/             # mirrors src/ too — what the playground shows
 ├── icon.stories.ts
 ├── input.stories.ts
 ├── menu.stories.ts
+├── pagination.stories.ts
 ├── popover.stories.ts
 ├── progress.stories.ts
 ├── radio.stories.ts
@@ -467,6 +470,12 @@ explains. This file restates none of them.
   hidden words, and draws the current number in the text** — the docblock on `UiStepper` in
   `src/stepper.ts`, [ARCHITECTURE.md](ARCHITECTURE.md)'s paragraph on it, and `docs/stepper.md`.
   The steps are slotted by hand, as the breadcrumb's links are, and the words are attributes.
+- **Why `ui-pagination` draws its pages as `<ui-button>`s in its own root, moves a task after the
+  click, and keeps its list seven pages long and its numbers one width** — the docblock on
+  `UiPagination` and on `shown()` in `src/pagination.ts`, [ARCHITECTURE.md](ARCHITECTURE.md)'s
+  paragraph on it, and `docs/pagination.md`. A move made in the click drew the next page's address
+  on the link the platform was about to follow, which `tests/pagination.test.ts` follows by a
+  fragment.
 - **Why a progress and a meter draw their fill on an element of their own, why the meter reads its
   region itself, why the track is edged, and why the indeterminate loop slows rather than stops
   under reduced motion** — the docblocks in `src/progress.ts`, [ARCHITECTURE.md](ARCHITECTURE.md)'s

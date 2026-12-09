@@ -313,8 +313,10 @@ which the proposed design is written:
    file's name, and the focus goes on to the next file's. Where the field takes several, files
    chosen or dropped again join the list rather than take its place, a file already there once.
 
-It is built in the design's order, each step an issue of its own, #522 to #532 and #534, and the
-button's change ahead of the twelfth, #533.
+It was built in the design's order, each step an issue of its own and a pull request closing it:
+the first in #536, the second in #539, the third in #541, the fourth to the seventh in #543 to #546,
+the eighth to the eleventh in #548 to #551, the button's change ahead of the twelfth, #533, in
+#556, and the twelfth, the pagination, last, in #557.
 
 ## Rollout
 
