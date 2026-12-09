@@ -482,6 +482,25 @@ describe('<ui-pagination>', () => {
         },
     );
 
+    it('keeps the focus on the page back as it moves, and takes it to the current page once the page back is the first', async () => {
+        const element = await mount('<ui-pagination pages="3" current="3"></ui-pagination>');
+        const back = page(element, 'Previous');
+
+        control(back).focus();
+        await userEvent.keyboard('{Enter}');
+        await drawn(element);
+
+        expect(element.current).toBe(2);
+        expect(element.shadowRoot?.activeElement, 'still on the page back').toBe(back);
+
+        await userEvent.keyboard('{Enter}');
+        await drawn(element);
+
+        expect(element.current).toBe(1);
+        expect(back.matches(':disabled'), 'the first page reached').toBe(true);
+        expect(element.shadowRoot?.activeElement, 'on the current page').toBe(here(element));
+    });
+
     it('leaves the focus where it is where the page asked for was not where it was', async () => {
         const element = await mount('<ui-pagination pages="20" current="7"></ui-pagination>');
         const outside = document.createElement('input');
