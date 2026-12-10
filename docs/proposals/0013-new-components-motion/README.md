@@ -19,13 +19,14 @@ Then open the address Vite prints. The dev server compiles `src/` directly, so n
 | `alert.html`     | `enter` and `exit`                  | the card's: fade, Matrix's and Glass's  |
 | `tabs.html`      | `select`                            | `glide` in every theme                  |
 | `popover.html`   | `enter` and `exit`, and its trigger | the menu's, but no default entrance     |
-| `file.html`      | a file's `enter`, and `drop`        | `glow`; `drop` none                     |
+| `slider.html`    | the page's moments, on the thumb    | the page's                              |
+| `file.html`      | `enter`, `drop`, and its button     | `glow`; `drop` none; the page's         |
 | `skeleton.html`  | `busy`                              | `shimmer`, Matrix's `scan`              |
 | `avatar.html`    | `enter`                             | `fade`, Matrix's `pop`, Glass's refocus |
 | `stepper.html`   | a step's `check`                    | `draw` in every theme                   |
 
-The moments of the page the slider and the file input take on their pseudo-elements are the next
-round's, with where the slider's ring lands.
+**The slider's page has a switch of its own**, for a question that is no consumer's choice: where
+the slider's ring lands, round its thumb as shipped or round the whole control.
 
 **The components are the shipped ones, and the proposal is drawn on them.** RFC 0009's components
 have landed, so a page draws each from the package, and `frame.ts` adopts the sheet the page
@@ -86,6 +87,14 @@ Each in Chromium 153, Firefox 155 and WebKit 26.5.
 - **The accordion's panel shuts over its row while `until-found` waits**: held back, the panel
   shut from 31px to 27px in the first 80ms in Chromium and Firefox and to 22px in WebKit, and the
   attribute was written once it had shut.
+- **What reaches the platform's pseudo-elements is what is drawn on their own properties**: the
+  raise, the glow, the inner light, the burst, the highlight, the tint, the lift, the squish, the
+  spring and the sink drew on the slider's thumb and on the file input's button, the slider's
+  through the thumb's properties it writes once for both engines' thumbs, and each label took the
+  accent at the focus.
+- **The slider's ring lands round the whole control or not at all.** The page's ring reads the box
+  of the element the focus reached, the range: ringed round the thumb, the slider flew no ring;
+  ringed round the whole control, the page's ring landed there and flew.
 - **A loop that waits stops under the reader's setting as under the frame's.** With reduced motion
   emulated before the page loads, the skeleton's sheen ran one round of 0.01ms and nothing was left
   running, in the three engines.

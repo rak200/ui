@@ -34,6 +34,7 @@ export const pages = [
     ['alert.html', 'ui-alert'],
     ['tabs.html', 'ui-tabs'],
     ['popover.html', 'ui-popover'],
+    ['slider.html', 'ui-slider'],
     ['file.html', 'ui-file'],
     ['skeleton.html', 'ui-skeleton'],
     ['avatar.html', 'ui-avatar'],

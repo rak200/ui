@@ -151,7 +151,11 @@ page.
 
   > **Measured, above: they cannot.** Neither holds a layer of its own, and what is drawn on their
   > own properties runs, so the effects drawn on the button itself reach them and those drawn on a
-  > layer do not.
+  > layer do not. **The prototypes drew what reaches them**, in the three engines: the raise, the
+  > glow, the inner light, the burst, the highlight, the tint, the lift, the squish, the spring and
+  > the sink on the slider's thumb and the file input's button, each slider's through the thumb's
+  > properties the shipped slider writes once for both engines' thumbs, and the label's accent at
+  > the focus.
 
 - **S2 — can a panel's height reach its content in every engine?**
 
@@ -243,8 +247,16 @@ page.
   > first 80ms in Chromium and Firefox and to 22px in WebKit, as the panel opening beside it grew,
   > and the attribute was written once it had shut, at 0px.
 
-**Still to run, in the prototypes' next round**: the moments of the page the slider and the file
-input take on their pseudo-elements, S1's, and where the slider's ring lands.
+- **S14 — where does the slider's ring land?** _Claim_: the page's ring reads the box of the element
+  the focus reached, which on a slider is the range, so it can land round the thumb the shipped
+  slider rings only if it is handed the thumb's box.
+
+  > **Measured in the three engines: it lands round the whole control or not at all.** Ringed round
+  > the thumb, as shipped, the slider flew no ring; ringed round the whole control, the page's ring
+  > landed there and flew. The prototype draws both readings, which the review chooses between.
+
+**Every hypothesis the proposed design rests on is run.** What is left is the review of the pages,
+and then what the catalogue the review settles costs the gate, as RFC 0004 counted its own.
 
 ### What the review of the prototypes has settled
 
