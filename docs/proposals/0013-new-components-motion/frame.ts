@@ -31,7 +31,10 @@ import { tokenStyleSheet } from '../../../src/tokens.js';
 export const pages = [
     ['progress.html', 'ui-progress and ui-meter'],
     ['accordion.html', 'ui-accordion'],
+    ['alert.html', 'ui-alert'],
     ['tabs.html', 'ui-tabs'],
+    ['popover.html', 'ui-popover'],
+    ['slider.html', 'ui-slider'],
     ['file.html', 'ui-file'],
     ['skeleton.html', 'ui-skeleton'],
     ['avatar.html', 'ui-avatar'],

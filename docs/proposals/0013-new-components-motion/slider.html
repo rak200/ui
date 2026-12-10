@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>RFC 0013 — ui-slider</title>
+        <link rel="stylesheet" href="prototype.css" />
+        <script type="module" src="./slider.ts"></script>
+    </head>
+    <body>
+        <header>
+            <div class="top" data-frame></div>
+            <h1><code>ui-slider</code> — the moments of the page, on its thumb</h1>
+            <p>
+                The pointer, the focus, a press and the label at the focus, drawn on the thumb as
+                far as a pseudo-element draws them: a raise or a glow, a highlight or a tint, an
+                inner light or a burst, a lift, a squish or a spring, and a sink. Every theme's
+                taste is its taste for the page, as for any component.
+            </p>
+        </header>
+        <main>
+            <figure>
+                <figcaption>Where the ring lands</figcaption>
+                <div data-specimen>
+                    <fieldset class="row" style="border: 0; margin: 0; padding: 0">
+                        <legend>The slider's ring</legend>
+                        <label
+                            ><input type="radio" name="ring" value="thumb" checked /> round the
+                            thumb, as shipped</label
+                        >
+                        <label
+                            ><input type="radio" name="ring" value="whole" /> round the whole
+                            control</label
+                        >
+                    </fieldset>
+                    <ui-button variant="secondary">Before</ui-button>
+                    <ui-slider label="Volume" name="volume" value="40"></ui-slider>
+                    <ui-slider
+                        label="Instalments, in months"
+                        name="instalments"
+                        min="1"
+                        max="12"
+                        value="3"
+                    ></ui-slider>
+                </div>
+                <p>
+                    Tab from the button into each slider. The page's ring reads the box of the
+                    element the focus reached, which is the range: round the thumb, the slider keeps
+                    its own ring and nothing flies; round the whole control, the page's ring lands
+                    where the slider draws it, and its glide, glitch and refocus play.
+                </p>
+            </figure>
+
+            <figure>
+                <figcaption>Left out</figcaption>
+                <ul class="left-out">
+                    <li>
+                        <strong>The spotlight, the shimmer, the ripple and the edge</strong>: each
+                        is drawn on a layer of its own, which a pseudo-element cannot hold — S1.
+                    </li>
+                    <li>
+                        <strong>The cast</strong>: it reads where the pointer is off the box the
+                        engine follows, which is the range's, so it would cast away from the track.
+                    </li>
+                    <li>
+                        <strong>The shatter</strong>: its filter would break the whole range, track
+                        and all, where the press is on the thumb.
+                    </li>
+                </ul>
+            </figure>
+        </main>
+    </body>
+</html>

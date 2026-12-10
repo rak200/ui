@@ -10,13 +10,17 @@
     <body>
         <header>
             <div class="top" data-frame></div>
-            <h1><code>ui-file</code> — <code>enter</code> and <code>drop</code></h1>
+            <h1>
+                <code>ui-file</code> — <code>enter</code>, <code>drop</code>, and the moments of the
+                page on its button
+            </h1>
             <p>
                 A file's line as it joins the list: <code>glow</code> lights it in the card's tint,
                 which fades, as a table's row glows as it is added; <code>fade</code> fades it in;
                 and <code>none</code> shows it at once. <code>drop</code> is offered nothing: the
                 box answers a drag over it with its colours already, and a file dropped enters as
-                one chosen does.
+                one chosen does. The platform's button answers the pointer, the focus and a press as
+                far as a pseudo-element draws them, and the label takes the accent at the focus.
             </p>
         </header>
         <main>
@@ -41,6 +45,18 @@
                         <strong>A line that leaves as it is taken out</strong>: the reader pressed
                         its button to take it away, and a line that lingers there says the press did
                         not take.
+                    </li>
+                    <li>
+                        <strong
+                            >The spotlight, the shimmer, the ripple and the edge on the
+                            button</strong
+                        >: each is drawn on a layer of its own, which a pseudo-element cannot hold —
+                        S1.
+                    </li>
+                    <li>
+                        <strong>The page's ring flown to the button</strong>: it reads the box of
+                        the element the focus reached, the input, which holds the line beside the
+                        button as well, so it would land round both.
                     </li>
                     <li>
                         <strong>The box pulsing while a drag is over it</strong>: its colours
