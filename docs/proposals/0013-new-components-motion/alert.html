@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>RFC 0013 — ui-alert</title>
+        <link rel="stylesheet" href="prototype.css" />
+        <script type="module" src="./alert.ts"></script>
+    </head>
+    <body>
+        <header>
+            <div class="top" data-frame></div>
+            <h1><code>ui-alert</code> — <code>enter</code> and <code>exit</code></h1>
+            <p>
+                The alert put on the page and taken off it as a card is: <code>fade</code>,
+                <code>materialize</code> and <code>erode</code>, which put it together from its
+                pieces and break it into them, <code>dissolve</code>, a grain it comes out of and
+                goes back into, and <code>wind</code>, the pieces blown in and away. It answers
+                neither the pointer nor a focus within.
+            </p>
+        </header>
+        <main>
+            <figure>
+                <figcaption>Messages in the page's flow</figcaption>
+                <div data-specimen>
+                    <div id="alerts" style="display: grid; gap: 0.75rem">
+                        <ui-alert variant="info">
+                            <strong slot="heading">The report is ready</strong>
+                            It covers every invoice sent this quarter.
+                        </ui-alert>
+                    </div>
+                    <div class="row">
+                        <ui-button id="raise" variant="secondary">Raise an alert</ui-button>
+                        <ui-button id="dismiss" variant="secondary">Take the last away</ui-button>
+                    </div>
+                </div>
+                <p>
+                    The alert has no way out of its own, so the page's button marks it leaving,
+                    plays its exit and takes it away once that has played: the part a component's
+                    own
+                    <code>leave()</code> would play, as the card's does.
+                </p>
+            </figure>
+
+            <figure>
+                <figcaption>Left out</figcaption>
+                <ul class="left-out">
+                    <li>
+                        <strong>The toast's slide</strong>: a toast arrives from the page's edge,
+                        where its toaster stands; an alert stands where the page put it, and a slide
+                        from the edge says it came from somewhere it did not.
+                    </li>
+                    <li>
+                        <strong>A light round it under the pointer, or at a focus inside it</strong
+                        >: a message in the flow is read, not pressed.
+                    </li>
+                </ul>
+            </figure>
+        </main>
+    </body>
+</html>
