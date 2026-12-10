@@ -21,7 +21,7 @@ Then open the address Vite prints. The dev server compiles `src/` directly, so n
 | `breadcrumb.html` | the page's, on its links            | the page's                             |
 | `popover.html`    | `enter` and `exit`, and its trigger | the menu's, but no default entrance    |
 | `slider.html`     | the page's moments, on the thumb    | the page's                             |
-| `file.html`       | `enter`, `drop`, and its button     | `glow`; `drop` none; the page's        |
+| `file.html`       | `enter`, `drop`, and its buttons    | `glow`; `drop` none; the page's        |
 | `skeleton.html`   | `busy`                              | `shimmer`, Matrix's `scan`             |
 | `avatar.html`     | `enter`                             | the icon's: `fade`, `pop`, `refocus`   |
 | `stepper.html`    | a step's `check`                    | `draw` in every theme                  |
@@ -96,10 +96,14 @@ Each in Chromium 153, Firefox 155 and WebKit 26.5.
 - **The slider's ring lands round the whole control or not at all.** The page's ring reads the box
   of the element the focus reached, the range: ringed round the thumb, the slider flew no ring;
   ringed round the whole control, the page's ring landed there and flew.
-- **The items keep their labels' contrast under the page's fills**: a tab's label, a header's
-  and a link's stood at 8.90:1 to 19.86:1 over the hover colour and the tint, across the three
-  themes and both schemes. The page's ring flew to each, and glided from one to the next once the
-  page watched where the focus left from.
+- **A label in the muted text cannot stand over the hover colour.** The link to the current page
+  stood at 3.27:1 to 4.35:1 there, in every palette but Glass's light one, so an item's label takes
+  the text's colour over a fill, as a menu item's shortcut does. Every label then stood at 8.90:1 to
+  19.86:1 over the hover colour and the tint, across the three themes and both schemes.
+- **The page's ring hears no focus that moves inside one shadow root.** It glided from one tab,
+  header and link to the next, and into a file's button from outside the field, once the page was
+  watched for where the focus leaves from; between two of one field's buttons it was there at once,
+  as it is today between a pagination's pages and between a radio group's radios.
 - **A loop that waits stops under the reader's setting as under the frame's.** With reduced motion
   emulated before the page loads, the skeleton's sheen ran one round of 0.01ms and nothing was left
   running, in the three engines.

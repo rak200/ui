@@ -259,23 +259,37 @@ page.
   _Claim_: a tab's label, an accordion header's and a breadcrumb link's stay at 4.5:1 over the hover
   colour and the tint, under every theme and scheme.
 
-  > **Measured in the three engines: they do**, at 8.90:1 to 19.86:1. The page's ring flew to each
-  > item as the focus arrived, and glided from one to the next, once the page watched where the
-  > focus left from, which each button and each field has it watch and an item would have to as
-  > well.
+  > **Measured in the three engines: all but one of them do.** The link to the current page is in
+  > the muted text, which stood at 3.27:1 to 4.35:1 over the hover colour in every palette but
+  > Glass's light one. So an item's label takes the text's colour over a fill, as a menu item's
+  > shortcut does, and every label then stood at 8.90:1 to 19.86:1.
+
+- **S16 — does the page's ring reach the items?** _Claim_: it flies to a tab, a header, a link and
+  the button that takes a file out, as it flies to a button.
+
+  > **Measured in the three engines: it does, but not between two items of one shadow root.** It
+  > glided from one tab, header and link to the next, once the page was watched for where the focus
+  > leaves from, which each button and each field has it watch and an item would have to as well. It
+  > glided into a file's button from outside the field, and from one of the field's buttons to the
+  > next it was there at once: a focus that moves inside one root is not heard outside it. The
+  > pagination's pages and a radio group's radios, as shipped, glide no ring between them for that
+  > reason.
 
 **Every hypothesis the proposed design rests on is run.** What is left is the review of the pages,
 and then what the catalogue the review settles costs the gate, as RFC 0004 counted its own.
 
 ### What the review of the prototypes has settled
 
-- **The items answer the moments of the page**: a tab, an accordion's header and a breadcrumb's
-  link take the pointer, the focus and a press, each theme's taste there being its taste for the
-  page, and the page's ring flies to them. The review found them answering nothing as the pointer
-  and the focus reached them, beside components that do. The fill their state has is left alone —
-  the tab chosen's mark, the open header's accent — and the lights that follow the pointer, the band
-  on the edge, the sheen and the ripple are not drawn on them yet, each wanting the pointer engine
-  or a layer of its own, which is the review's to ask for.
+- **The items answer the moments of the page**: a tab, an accordion's header, a breadcrumb's link
+  and the button that takes a file out take the pointer, the focus and a press, each theme's taste
+  there being its taste for the page, and the page's ring flies to them. The review found them
+  answering nothing as the pointer and the focus reached them, beside components that do. The fill
+  their state has is left alone: the tab chosen's mark, and the open header's accent.
+
+  **Not every taste is drawn on them yet.** The lights that follow the pointer, the band on the
+  edge, the sheen, the ripple and the shatter want the pointer engine, a layer of their own or a
+  filter. So under Glass the pointer draws on an item what it draws today, which on a link is
+  nothing, and under Matrix a press draws nothing. Drawing them is the review's to ask for.
 
 ## Proposed design
 
@@ -290,9 +304,9 @@ and then what the catalogue the review settles costs the gate, as RFC 0004 count
   reason on its page. The slider draws its focus round the whole control, where the ring lands, or
   hands the ring its thumb's box; the prototype draws both.
 - **An item answers the moments of the page**, as the review asked: the tabs, the accordion's
-  headers and the breadcrumb's links take each theme's taste for the page, as far as it draws
-  without the pointer engine and without a layer of the button's, and the page's ring flies to
-  them; the fill their state has is left alone.
+  headers, the breadcrumb's links and the button that takes a file out take each theme's taste for
+  the page, as far as it draws without the pointer engine, a layer of the button's or a filter, and
+  the page's ring flies to them; the fill their state has is left alone.
 - **The alert arrives and leaves as a card does, and answers neither the pointer nor a focus
   within**: it is a message in the page's flow, which nothing asks the reader to point at.
 

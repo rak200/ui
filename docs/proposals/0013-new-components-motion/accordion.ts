@@ -111,7 +111,12 @@ propose(
 // which a fill would cover.
 propose(
     ['ui-accordion-item'],
-    sheet({ component: 'accordion', control: '#header', fills: ':host(:not([open])) #header' }),
+    sheet({
+        component: 'accordion',
+        control: '#header',
+        fills: ':host(:not([open])) #header',
+        full: ':host([open]) #header',
+    }),
 );
 
 offer([

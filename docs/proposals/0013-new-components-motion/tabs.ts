@@ -139,9 +139,12 @@ proposeOnPage(
         component: 'tabs',
         control: "ui-tabs > [slot='tab']",
         fills: "ui-tabs > [slot='tab']:not([aria-selected='true'])",
+        full: "ui-tabs > [slot='tab'][aria-selected='true']",
     }),
 );
-offer(moments('tabs'));
+// The keys choose the tab they reach, so the focus is only ever on the tab chosen, which takes no
+// fill.
+offer(moments('tabs', ['focus-fill']));
 ringed(document.querySelectorAll("ui-tabs > [slot='tab']"));
 
 /** A box in the strip's own pixels: where it starts, and how wide it is. */
