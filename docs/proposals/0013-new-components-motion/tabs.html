@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>RFC 0013 — ui-tabs</title>
+        <link rel="stylesheet" href="prototype.css" />
+        <script type="module" src="./tabs.ts"></script>
+    </head>
+    <body>
+        <header>
+            <div class="top" data-frame></div>
+            <h1><code>ui-tabs</code> — <code>select</code></h1>
+            <p>
+                Choosing a tab moves the mark under it: <code>glide</code> moves it there from the
+                tab it was under, as the ring flies from the control seen last, and
+                <code>none</code> sets it there at once, as the shipped component does. Choose with
+                the pointer, or with the arrow keys once a tab has the focus.
+            </p>
+        </header>
+        <main>
+            <figure>
+                <figcaption>Tabs of different widths</figcaption>
+                <div data-specimen>
+                    <ui-tabs label="Account">
+                        <button type="button" slot="tab">Profile</button>
+                        <button type="button" slot="tab">Billing and invoices</button>
+                        <button type="button" slot="tab">Team</button>
+                        <div slot="panel"><p>Your name, your photo and the language.</p></div>
+                        <div slot="panel"><p>The card you pay with, and every invoice.</p></div>
+                        <div slot="panel"><p>Who works in the workspace.</p></div>
+                    </ui-tabs>
+                </div>
+                <p>
+                    <strong>The labels are drawn through the mark</strong> as it travels: a copy of
+                    the mark lies over the tabs, its labels in the accent's label and clipped to its
+                    box, so a label is the accent's label where the mark is and the tab's own colour
+                    where it is not, at every frame, and the tab chosen keeps its ring on the copy.
+                    <code>glide-bare</code> moves the mark alone, the labels changing colour at
+                    once: it is here to be measured, and the measurement keeps it out.
+                </p>
+            </figure>
+
+            <figure>
+                <figcaption>Left out</figcaption>
+                <ul class="left-out">
+                    <li>
+                        <strong
+                            ><code>glide-bare</code>, the mark moved under labels that change colour
+                            at once</strong
+                        >: for the whole crossing a label is half on the mark, the tab chosen in the
+                        accent's label over the page and the one left in the muted text over the
+                        accent.
+                    </li>
+                    <li>
+                        <strong>The panel sliding in from the side the tab is on</strong>: the panel
+                        is the host's content, which may be as tall as the page, and a page that
+                        slides under the reader's eyes moves more than the choice did.
+                    </li>
+                </ul>
+            </figure>
+        </main>
+    </body>
+</html>
