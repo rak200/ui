@@ -11,6 +11,7 @@ export { UiFile } from './file.js';
 export { UiIcon, register } from './icon.js';
 export { UiInput, UiTextarea } from './input.js';
 export { UiMenu, type MenuAlign } from './menu.js';
+export { UiPagination } from './pagination.js';
 export { UiPopover, type PopoverKind } from './popover.js';
 export { UiMeter, UiProgress, type ProgressShape } from './progress.js';
 export { UiRadio, UiRadioGroup, type RadioOrientation, type RadioVariant } from './radio.js';

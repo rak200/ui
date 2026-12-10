@@ -134,13 +134,95 @@ whole track, came within 1.10:1 of the bare track at its faintest.
 
 ### Simulation plan
 
-RFC 0009's [prototypes](0009-new-components/README.md) take each component's motion, page by page,
-as RFC 0004's did: a panel of the choices for each moment, the three tastes as the review settles
-them, and a control that writes the collapse rather than asking the media query. Each page is
-judged in Chromium, Firefox and WebKit, in both schemes and compact, and measures what its effects
-could break: the text's 4.5:1 under them, the focus seen from the first frame, an overlay's place,
-and what still runs once the collapse is written. The page's find opening a panel as it grows is a
-person's to check, on a page in `tests/manual/`, since no driver here searches a page.
+Hypotheses, each unrun until it is run. **The prototypes are [a folder of their
+own](0013-new-components-motion/README.md)**, one page for each new component with a moment of its
+own, as RFC 0004's were: a control for each moment, the three tastes as the review settles them, and
+a control that writes the collapse rather than asking the media query. RFC 0009's components have
+landed, so each page draws the shipped one with the sheet the proposal would have it carry, and its
+own prototype pages, which draw it too now, are left as the record of what that review settled.
+Each page is judged in Chromium, Firefox and WebKit, in both schemes and compact, and measures what
+its effects could break: the text's 4.5:1 under them, the focus seen from the first frame, an
+overlay's place, and what still runs once the collapse is written. The page's find opening a panel
+as it grows is a person's to check, on a page in `tests/manual/`, since no driver here searches a
+page.
+
+- **S1 — do the platform's pseudo-elements take the button's layers?** _Claim_: the file input's
+  button and a range's thumb can be drawn on as a `<button>` is.
+
+  > **Measured, above: they cannot.** Neither holds a layer of its own, and what is drawn on their
+  > own properties runs, so the effects drawn on the button itself reach them and those drawn on a
+  > layer do not.
+
+- **S2 — can a panel's height reach its content in every engine?**
+
+  > **Measured, above: through a grid row**, in the three, where `interpolate-size` ran in Chromium
+  > alone; and `hidden="until-found"` takes the panel's size at once as it shuts, so the component
+  > writes it once the row has shut.
+
+- **S3 — does a value's fill move in every engine?**
+
+  > **Measured, above: through the engines' pseudo-elements, in two of three**, and on an element of
+  > the component's own in the three, which the Decision's second question settles.
+
+- **S4 — can the tabs' mark move in CSS alone?**
+
+  > **Measured, above: anchored and transitioned, it glides in two engines of three**, and S7 found
+  > what the glide does to the labels it crosses.
+
+- **S5 — what does less motion do to a loop whose motion is the message?**
+
+  > **Measured, above, and settled by the Decision's first question**: the indeterminate progress
+  > crosses three times slower.
+
+- **S6 — can a proposed sheet reach a shipped component from outside?** _Claim_: adopted into its
+  shadow root after its own sheets, a sheet written under `query()` draws as the component would
+  ship it, so the prototypes can stand in for the components shipping their motion.
+
+  > **Measured in Chromium 153, Firefox 155 and WebKit 26.5: it can.** Every page's moment drew
+  > under the theme's taste, a theme the table gives another drew its own, `none` drew nothing,
+  > and under the frame's less motion every effect was over before it was read.
+
+- **S7 — does a mark that travels under the labels keep their contrast?** _Claim_: a label that
+  changes colour as the tab is chosen keeps 4.5:1 while the mark crosses it.
+
+  > **Measured in the three engines: it does not.** Halfway across, the label left is in the muted
+  > text on the accent and the label chosen in the accent's label on the page: 1.00:1 to 2.64:1
+  > across the three themes and both schemes, where the two pairs the labels are drawn in hold
+  > 4.74:1 to 15.30:1. **Drawn through the mark they keep them**: a copy of the mark over the tabs,
+  > its labels in the accent's label and each over its own tab, leaves every label in one pair or
+  > the other at every frame, and the tab chosen's ring is drawn on the copy. A label clipped to a
+  > box that travels cannot be anchored to its tab, since an anchor is found only inside the
+  > containing block of what it places and the clip makes the box that block: the copy's labels all
+  > piled where it was. So the copy is moved in script, by Web Animations, as the ring's flight is,
+  > and its row of labels the other way, both by their `left`, since a `translate` alone ran on the
+  > compositor in Chromium and left the row a frame behind; the script glides in Firefox too.
+
+- **S8 — can a step's tick play as the reader moves on and never as the stepper renders?** _Claim_:
+  heard on the host's write of `current`, which no event announces, the tick plays as a checkbox's
+  does, from what the sheet hands the step's mark.
+
+  > **Measured in the three engines: it can.** Each step left behind played its tick once the
+  > stepper had drawn it, and a page that loads with steps done ran no animation.
+
+- **S9 — does a line a list gains enter by its starting style alone?**
+
+  > **Measured in the three engines: it does.** A file added started its entrance, and the lines a
+  > list is drawn with have no style before their first frame, so nothing else plays.
+
+- **S10 — does a loop that waits stop for the reader who asked for less?** _Claim_: with a count of
+  its own that the collapse takes to one, as RFC 0004 has each name arrive with the first effect
+  that reads it, the skeleton's loop plays one round under the reader's setting.
+
+  > **Measured in the three engines: it does.** With reduced motion emulated before the page loads,
+  > the sheen ran one round of 0.01ms and nothing was left running.
+
+**Still to run, in the prototypes' next round**: the popover's and the alert's entrances and exits
+and the accordion's panel, each an exit its component holds until it has played; and the moments of
+the page the slider and the file input take on their pseudo-elements, S1's.
+
+### What the review of the prototypes has settled
+
+Nothing yet: the first round is up for review.
 
 ## Proposed design
 
@@ -195,9 +277,10 @@ file's `enter` is its line in the list, and a badge has no moment.
   write, rather than through each engine's pseudo-element, so it moves in Firefox too, and the
   meter reads its region from the HTML standard's rule itself. That changes how RFC 0009's first
   step draws its fill, so it is settled ahead of the rest, as the fourth point is.
-- **The tabs' mark is anchored to the tab chosen**, in the component's root, and glides on a
-  transition, which Firefox skips, as it closes a popover at once: CSS where it has the primitive,
-  by RFC 0004's fifth answer, over a script that would measure both tabs.
+- **The tabs' mark glides in script, as the ring flies**, and draws the labels through it: a copy
+  of the mark over the tabs while it travels, its labels in the accent's label, each over its own
+  tab. Moved under the labels alone, the mark took them to 1.00:1, and CSS cannot keep a clipped
+  label over its tab, S7; RFC 0004's fifth answer, script where CSS has no primitive.
 - **A loop that waits — the skeleton's — collapses to one round**, since its shape already says
   that something is loading; it brings a count the collapse takes to one, as RFC 0004 has each name
   arrive with the first effect that reads it.
@@ -225,6 +308,8 @@ review's; such a loop collapses as any effect does, back to the component's own.
 - **Every new component answering the page's moments**: each would draw every theme's choice for
   the pointer and the focus — a tab raised under the default theme, lit under Glass's spotlight,
   cast and edge — where the menu's items answer with their colour, and pay each one's mutants.
+- **The tabs' mark moved alone, under labels that change colour as the tab is chosen**: halfway
+  across, a label is half on the mark, 1.00:1 to 2.64:1, S7.
 - **A view transition for the tabs' mark and panel**: a document's captures the whole page until it
   ends, one at a time, which a component cannot take from its host, and an element's own is in
   Chromium 147 alone, by web-features 3.44.0.
@@ -254,8 +339,9 @@ RFC 0009's first step needs them, and the proposed design above is written to th
 
 ## Rollout
 
-1. **The prototypes' motion**, a pull request of its own on RFC 0009's pages, where the review
-   settles each taste.
+1. **The prototypes, in rounds**, in [a folder of their own](0013-new-components-motion/README.md),
+   where the review settles each taste: the components' own moments first, then the exits the
+   components hold and the moments of the page on the platform's pseudo-elements.
 2. **Each component's effects in a pull request of its own once it has landed**, RFC 0009's rule,
    building what this proposal settles, with the tokens and the tastes they read.
 3. **Each enters ROADMAP.md with an issue of its own** once this proposal is accepted.

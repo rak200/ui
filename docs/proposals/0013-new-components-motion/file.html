@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>RFC 0013 — ui-file</title>
+        <link rel="stylesheet" href="prototype.css" />
+        <script type="module" src="./file.ts"></script>
+    </head>
+    <body>
+        <header>
+            <div class="top" data-frame></div>
+            <h1><code>ui-file</code> — <code>enter</code> and <code>drop</code></h1>
+            <p>
+                A file's line as it joins the list: <code>glow</code> lights it in the card's tint,
+                which fades, as a table's row glows as it is added; <code>fade</code> fades it in;
+                and <code>none</code> shows it at once. <code>drop</code> is offered nothing: the
+                box answers a drag over it with its colours already, and a file dropped enters as
+                one chosen does.
+            </p>
+        </header>
+        <main>
+            <figure>
+                <figcaption>Receipts, added one at a time</figcaption>
+                <div data-specimen>
+                    <ui-file label="Receipts" name="receipts" multiple></ui-file>
+                    <div class="row">
+                        <ui-button id="add" variant="secondary">Add a file</ui-button>
+                    </div>
+                </div>
+                <p>
+                    The button adds a file as the picker would. Choose or drop files as well: each
+                    line the list gains enters, and the lines it already had stay as they are.
+                </p>
+            </figure>
+
+            <figure>
+                <figcaption>Left out</figcaption>
+                <ul class="left-out">
+                    <li>
+                        <strong>A line that leaves as it is taken out</strong>: the reader pressed
+                        its button to take it away, and a line that lingers there says the press did
+                        not take.
+                    </li>
+                    <li>
+                        <strong>The box pulsing while a drag is over it</strong>: its colours
+                        already say where a file will land, and a loop there plays for as long as
+                        the reader hesitates.
+                    </li>
+                </ul>
+            </figure>
+        </main>
+    </body>
+</html>

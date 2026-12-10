@@ -39,6 +39,7 @@ import { UiFile } from '../src/file.js';
 import { UiIcon } from '../src/icon.js';
 import { UiInput, UiTextarea } from '../src/input.js';
 import { UiMenu, rules as menuRules } from '../src/menu.js';
+import { UiPagination } from '../src/pagination.js';
 import { UiPopover } from '../src/popover.js';
 import { UiMeter, UiProgress } from '../src/progress.js';
 import { UiRadio, UiRadioGroup } from '../src/radio.js';
@@ -1268,6 +1269,11 @@ describe('the compact density, as the browser applies it', () => {
             (region: HTMLElement) => height(one(region, 'ui-skeleton')),
         ],
         [
+            "a pagination's page",
+            '<ui-pagination pages="20" current="7"></ui-pagination>',
+            (region: HTMLElement) => height(within(region, 'ui-pagination', 'ui-button')),
+        ],
+        [
             "a stepper's mark",
             '<ui-stepper><span>Cart</span><span>Address</span></ui-stepper>',
             (region: HTMLElement) => height(within(region, 'ui-stepper', '.mark')),
@@ -1486,6 +1492,7 @@ describe('the references components write', () => {
         // The rules the menu adopts into the tree its sections are in, as the table's are.
         menuRules,
         UiMeter.styles,
+        UiPagination.styles,
         UiPopover.styles,
         UiProgress.styles,
         UiRadio.styles,
