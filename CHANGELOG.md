@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.9.9](https://github.com/rak200/ui/compare/0.9.8...0.9.9) (2026-12-10)
+
+
+### Features
+
+* **avatar:** &lt;ui-avatar&gt;, the host's picture, and the initials of a name where it fails ([#550](https://github.com/rak200/ui/issues/550)) ([2963606](https://github.com/rak200/ui/commit/29636064cccfffa108e99831f459c40221ad9011))
+* **button:** an href and a current on &lt;ui-button&gt;, a link drawn as the button ([#556](https://github.com/rak200/ui/issues/556)) ([ce88786](https://github.com/rak200/ui/commit/ce88786c4c167986274728031ded31dbfc0afbda))
+* **file:** &lt;ui-file&gt;, the platform's file input, and the files it holds, each taken out ([#548](https://github.com/rak200/ui/issues/548)) ([5b7d708](https://github.com/rak200/ui/commit/5b7d708104b3eb6c45116f00f4c39b0bd9e659b2))
+* **pagination:** &lt;ui-pagination&gt;, the pages as the library's buttons, and the page asked for ([#557](https://github.com/rak200/ui/issues/557)) ([a192b40](https://github.com/rak200/ui/commit/a192b40bed0144f6c25bc403515e2cd01d1474cd))
+* **skeleton:** &lt;ui-skeleton&gt;, the shape of what is loading, hidden from the tree ([#549](https://github.com/rak200/ui/issues/549)) ([e88df06](https://github.com/rak200/ui/commit/e88df068cdc3e928fd625c71ba21d00fb4d03bc0))
+* **slider:** &lt;ui-slider&gt;, the platform's range, its value settled before it is drawn ([#546](https://github.com/rak200/ui/issues/546)) ([13589c7](https://github.com/rak200/ui/commit/13589c70d4ac6d39babc011c6e2436ae67dd1aec))
+* **stepper:** &lt;ui-stepper&gt;, the host's steps in a list, each step's state said in words ([#551](https://github.com/rak200/ui/issues/551)) ([445e7d9](https://github.com/rak200/ui/commit/445e7d9300e42c811d53de7731d90943857e06c5))
+
 ## [0.9.8](https://github.com/rak200/ui/compare/0.9.7...0.9.8) (2026-12-01)
 
 
