@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>RFC 0013 — ui-progress and ui-meter</title>
+        <link rel="stylesheet" href="prototype.css" />
+        <script type="module" src="./progress.ts"></script>
+    </head>
+    <body>
+        <header>
+            <div class="top" data-frame></div>
+            <h1><code>ui-progress</code> and <code>ui-meter</code> — <code>value</code></h1>
+            <p>
+                A value that changes moves the fill each draws on an element of its own, from the
+                share it writes: <code>glide</code> moves it there, as the ring flies from the
+                control seen last, and <code>none</code> sets it there at once, as the shipped
+                component does. The indeterminate loop is the component's drawing, not an effect,
+                and RFC 0013 has already settled it: under less motion it crosses three times
+                slower.
+            </p>
+        </header>
+        <main>
+            <figure>
+                <figcaption>Progress, as a task moves on</figcaption>
+                <div data-specimen>
+                    <ui-progress
+                        id="upload"
+                        label="Uploading report.pdf"
+                        value="0.35"
+                    ></ui-progress>
+                    <ui-progress id="check" label="Checking the archive"></ui-progress>
+                    <div class="row">
+                        <ui-button id="advance" variant="secondary">Advance the upload</ui-button>
+                        <ui-button id="learn" variant="secondary"
+                            >Learn the check's share</ui-button
+                        >
+                    </div>
+                </div>
+                <p>
+                    The upload moves on by a fifth at a time and starts again. Once the check learns
+                    how far it has got, its fill is set at the share at once, from the band it was
+                    drawing: the glide moves a fill from where it stood, and an indeterminate band
+                    stood nowhere.
+                </p>
+            </figure>
+
+            <figure>
+                <figcaption>Meter, as what it measures changes</figcaption>
+                <div data-specimen>
+                    <ui-meter
+                        id="storage"
+                        label="Storage, 30% used"
+                        value="0.3"
+                        low="0.6"
+                        high="0.9"
+                        optimum="0.2"
+                    ></ui-meter>
+                    <div class="row">
+                        <ui-button id="use" variant="secondary">Use more storage</ui-button>
+                    </div>
+                </div>
+                <p>
+                    The meter moves from range to range, and its colour, the HTML standard's reading
+                    of its region, moves with its fill over the same time.
+                </p>
+            </figure>
+
+            <figure>
+                <figcaption>Left out</figcaption>
+                <ul class="left-out">
+                    <li>
+                        <strong>A fill that grows from nothing as the page loads</strong>: the value
+                        is what the reader is shown, and one they have to wait for says less than
+                        the one the page already had.
+                    </li>
+                    <li>
+                        <strong>A spring past the share</strong>, the emphasis curve: a fill that
+                        overshoots the value says, for a moment, a value it does not stand at.
+                    </li>
+                </ul>
+            </figure>
+        </main>
+    </body>
+</html>

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>RFC 0013 — ui-stepper</title>
+        <link rel="stylesheet" href="prototype.css" />
+        <script type="module" src="./stepper.ts"></script>
+    </head>
+    <body>
+        <header>
+            <div class="top" data-frame></div>
+            <h1><code>ui-stepper</code> — <code>check</code></h1>
+            <p>
+                The tick of a step that becomes done, as the reader moves on:
+                <code>draw</code> draws it from the line's start, as a checkbox's is drawn,
+                <code>pop</code> grows the mark from a fifth of its size, as a radio's dot is, and
+                <code>none</code> shows it at once. A step the stepper renders done plays nothing,
+                as a box rendered checked does.
+            </p>
+        </header>
+        <main>
+            <figure>
+                <figcaption>A checkout, moved on and back</figcaption>
+                <div data-specimen>
+                    <ui-stepper id="checkout" label="Checkout" current="2">
+                        <span>Cart</span>
+                        <span>Address</span>
+                        <span>Payment</span>
+                        <span>Review</span>
+                    </ui-stepper>
+                    <div class="row">
+                        <ui-button data-step="back" variant="secondary">Back</ui-button>
+                        <ui-button data-step="on" variant="secondary">Next step</ui-button>
+                    </div>
+                </div>
+                <p>
+                    Moving on plays the tick of the step left behind; moving back plays nothing, as
+                    clearing a box plays nothing. The mark takes the accent at once while its tick
+                    plays, as a checked box takes its fill.
+                </p>
+            </figure>
+
+            <figure>
+                <figcaption>Left out</figcaption>
+                <ul class="left-out">
+                    <li>
+                        <strong>The line to the next step drawn on</strong>: it joins two steps the
+                        reader has already passed, and drawn after the tick it says the move twice.
+                    </li>
+                </ul>
+            </figure>
+        </main>
+    </body>
+</html>

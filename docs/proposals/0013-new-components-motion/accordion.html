@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>RFC 0013 — ui-accordion</title>
+        <link rel="stylesheet" href="prototype.css" />
+        <script type="module" src="./accordion.ts"></script>
+    </head>
+    <body>
+        <header>
+            <div class="top" data-frame></div>
+            <h1><code>ui-accordion</code> — <code>caret</code></h1>
+            <p>
+                How an item's caret turns as it opens and shuts: the shipped item turns it over the
+                state's step; <code>flip</code> turns it over its middle line, edge-on halfway, as
+                the menu's caret turns; and <code>none</code> turns it at once. The panel's own
+                opening and shutting comes in the prototypes' next round.
+            </p>
+        </header>
+        <main>
+            <figure>
+                <figcaption>Questions, one open at a time</figcaption>
+                <div data-specimen>
+                    <ui-accordion exclusive>
+                        <ui-accordion-item open>
+                            <span slot="heading">How is a transfer sent?</span>
+                            <p>
+                                From the account chosen, the same day where it is sent before noon.
+                            </p>
+                        </ui-accordion-item>
+                        <ui-accordion-item>
+                            <span slot="heading">Can one be cancelled?</span>
+                            <p>Until the bank takes it, from the transfers waiting.</p>
+                        </ui-accordion-item>
+                        <ui-accordion-item>
+                            <span slot="heading">What does it cost?</span>
+                            <p>Nothing within the country, and a fee abroad.</p>
+                        </ui-accordion-item>
+                    </ui-accordion>
+                </div>
+                <p>
+                    The accordion closes the item open as another opens, so two carets turn at once,
+                    the other way each.
+                </p>
+            </figure>
+        </main>
+    </body>
+</html>

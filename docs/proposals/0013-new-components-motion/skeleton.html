@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>RFC 0013 — ui-skeleton</title>
+        <link rel="stylesheet" href="prototype.css" />
+        <script type="module" src="./skeleton.ts"></script>
+    </head>
+    <body>
+        <header>
+            <div class="top" data-frame></div>
+            <h1><code>ui-skeleton</code> — <code>busy</code></h1>
+            <p>
+                The shape of something loading, while it waits: <code>shimmer</code> sweeps a sheen
+                across it, as the button's sheen crosses it at the focus; <code>scan</code> runs a
+                line of the accent across it; <code>pulse</code> breathes its fill; and
+                <code>none</code> holds it still, as the shipped component does. Under less motion
+                each plays one round, at once, and stops.
+            </p>
+        </header>
+        <main>
+            <figure>
+                <figcaption>A card's text, and a picture beside it</figcaption>
+                <div data-specimen>
+                    <div class="row" role="region" aria-busy="true" aria-label="A post, loading">
+                        <ui-skeleton shape="circle" style="inline-size: 3rem"></ui-skeleton>
+                        <ui-skeleton lines="3" style="flex: 1"></ui-skeleton>
+                    </div>
+                    <ui-skeleton shape="block"></ui-skeleton>
+                </div>
+                <p>
+                    Every shape on the page loops together, so a page of them moves as one surface
+                    rather than as many: the loop starts with the page and keeps one period.
+                </p>
+            </figure>
+
+            <figure>
+                <figcaption>Left out</figcaption>
+                <ul class="left-out">
+                    <li>
+                        <strong>A wave that reaches each shape a moment after the one before</strong
+                        >: it is drawn by the order the shapes are in, which the host decides, and a
+                        page of them would ripple in a direction nothing on it means.
+                    </li>
+                    <li>
+                        <strong>The content fading in as it replaces the shape</strong>: the content
+                        is the host's, and so is when it arrives.
+                    </li>
+                </ul>
+            </figure>
+        </main>
+    </body>
+</html>
