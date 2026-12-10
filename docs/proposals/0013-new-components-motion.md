@@ -216,9 +216,35 @@ page.
   > **Measured in the three engines: it does.** With reduced motion emulated before the page loads,
   > the sheen ran one round of 0.01ms and nothing was left running.
 
-**Still to run, in the prototypes' next round**: the popover's and the alert's entrances and exits
-and the accordion's panel, each an exit its component holds until it has played; and the moments of
-the page the slider and the file input take on their pseudo-elements, S1's.
+- **S11 — do the menu's panel sheet and the button's reach the popover?** _Claim_: built for the
+  popover's own parts and adopted after its sheet, they draw its panel as the menu's and its trigger
+  as a secondary button, once the trigger is given what the menu gives its own.
+
+  > **Measured in the three engines: they do, and the exit plays in Chromium alone.** The panel
+  > glitched in under Matrix and came into focus under Glass, and the trigger rose under the
+  > pointer, in the three. Closing, Chromium held the panel on the page while it folded, glitched or
+  > blurred away; Firefox took it away at once; and WebKit kept its display through the fold and the
+  > glitch but drew nothing, photographed 80ms in, the panel gone from the top layer.
+
+- **S12 — does a card's passage reach a surface in the page's flow?** _Claim_: handed on the
+  alert's host, which is its surface, the fade and `src/passage.ts`'s pieces and grain draw it as a
+  card.
+
+  > **Measured in the three engines: it does.** The alert faded, came together from its pieces and
+  > out of its grain, and went the same ways; the page's button marked it leaving, waited for what
+  > played on it and took it away, which the component has no way of its own to do, as the card's
+  > `leave()` is.
+
+- **S13 — can the accordion's panel shut over its row while `until-found` waits?** _Claim_: held
+  back as the item shuts and written once the row has shut, the attribute leaves the panel a size
+  to shut over.
+
+  > **Measured in the three engines: it can.** Held back, the panel shut from 31px to 27px in the
+  > first 80ms in Chromium and Firefox and to 22px in WebKit, as the panel opening beside it grew,
+  > and the attribute was written once it had shut, at 0px.
+
+**Still to run, in the prototypes' next round**: the moments of the page the slider and the file
+input take on their pseudo-elements, S1's, and where the slider's ring lands.
 
 ### What the review of the prototypes has settled
 

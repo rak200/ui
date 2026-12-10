@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>RFC 0013 — ui-popover</title>
+        <link rel="stylesheet" href="prototype.css" />
+        <script type="module" src="./popover.ts"></script>
+    </head>
+    <body>
+        <header>
+            <div class="top" data-frame></div>
+            <h1>
+                <code>ui-popover</code> — <code>enter</code> and <code>exit</code>, and its trigger
+            </h1>
+            <p>
+                The panel opens and closes as the menu's does: <code>glitch</code> jumps and splits
+                it in, <code>refocus</code> brings it into focus from a blur,
+                <code>fold</code> folds it up toward its trigger, and <code>defocus</code> blurs it
+                away. The trigger answers the pointer, the focus and a press as a secondary button
+                does, under the page's tastes. Every theme's taste for the panel is RFC 0013's
+                table.
+            </p>
+        </header>
+        <main>
+            <figure>
+                <figcaption>A disclosure and a dialog</figcaption>
+                <div data-specimen>
+                    <div class="row">
+                        <ui-popover>
+                            <span slot="trigger">Filters</span>
+                            <p>Only the invoices due this month, from every client.</p>
+                        </ui-popover>
+                        <ui-popover kind="dialog" label="Share the report">
+                            <span slot="trigger">Share</span>
+                            <ui-input label="Email" name="email" type="email"></ui-input>
+                            <ui-button>Send the link</ui-button>
+                        </ui-popover>
+                    </div>
+                </div>
+                <p>
+                    <code>cascade</code> staggers what the panel holds, as the menu staggers its
+                    items: it is here so the review can see what it does to content that is not a
+                    list, which is why the table names it for no theme. An exit plays in Chromium
+                    alone, as the menu's does: Firefox and WebKit take the panel away at once.
+                </p>
+            </figure>
+
+            <figure>
+                <figcaption>Left out</figcaption>
+                <ul class="left-out">
+                    <li>
+                        <strong>The panel scaled up from its trigger</strong>: an overlay placed by
+                        its size never scales, RFC 0004's rule, since the place it is given is read
+                        off a box that would be moving.
+                    </li>
+                </ul>
+            </figure>
+        </main>
+    </body>
+</html>

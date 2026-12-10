@@ -10,12 +10,17 @@
     <body>
         <header>
             <div class="top" data-frame></div>
-            <h1><code>ui-accordion</code> — <code>caret</code></h1>
+            <h1>
+                <code>ui-accordion</code> — <code>caret</code>, <code>enter</code> and
+                <code>exit</code>
+            </h1>
             <p>
                 How an item's caret turns as it opens and shuts: the shipped item turns it over the
                 state's step; <code>flip</code> turns it over its middle line, edge-on halfway, as
-                the menu's caret turns; and <code>none</code> turns it at once. The panel's own
-                opening and shutting comes in the prototypes' next round.
+                the menu's caret turns; and <code>none</code> turns it at once. The panel opens and
+                shuts by <code>expand</code>, from nothing to what it holds and back, by
+                <code>fade</code>, or at once, as the shipped item does; the table leaves the panel
+                to the review.
             </p>
         </header>
         <main>
@@ -32,6 +37,7 @@
                         <ui-accordion-item>
                             <span slot="heading">Can one be cancelled?</span>
                             <p>Until the bank takes it, from the transfers waiting.</p>
+                            <p>A transfer the bank has taken is returned by asking the receiver.</p>
                         </ui-accordion-item>
                         <ui-accordion-item>
                             <span slot="heading">What does it cost?</span>
@@ -41,8 +47,23 @@
                 </div>
                 <p>
                     The accordion closes the item open as another opens, so two carets turn at once,
-                    the other way each.
+                    the other way each, and one panel shuts as the other opens. A shut panel is
+                    hidden
+                    <code>until-found</code>, which takes its size at once, so the page holds the
+                    attribute back while the exit plays — the component's part — and the page's find
+                    still opens a panel it finds.
                 </p>
+            </figure>
+
+            <figure>
+                <figcaption>Left out</figcaption>
+                <ul class="left-out">
+                    <li>
+                        <strong>The panel's content sliding down as it opens</strong>: the content
+                        is the host's, and moving it moves what the reader is about to read, where
+                        the row only moves what follows the item.
+                    </li>
+                </ul>
             </figure>
         </main>
     </body>
