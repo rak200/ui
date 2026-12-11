@@ -23,7 +23,8 @@
 import { milliseconds, query } from '../../../src/motion.js';
 import { reference } from '../../../src/reference.js';
 
-import { offer, propose } from './frame.js';
+import { offer, propose, proposeOnPage } from './frame.js';
+import { moments, ringed, sheet } from './items.js';
 
 const is = query('tabs');
 const radius = String(reference('--ui-radius'));
@@ -130,6 +131,21 @@ propose(
 );
 
 offer([{ component: 'tabs', moment: 'select', effects: ['glide', 'glide-bare', 'none'] }]);
+
+// The moments of the page on each tab, the host's own element, from rules in the page's tree; the
+// tab chosen keeps its mark, which a fill would cover.
+proposeOnPage(
+    sheet({
+        component: 'tabs',
+        control: "ui-tabs > [slot='tab']",
+        fills: "ui-tabs > [slot='tab']:not([aria-selected='true'])",
+        full: "ui-tabs > [slot='tab'][aria-selected='true']",
+    }),
+);
+// The keys choose the tab they reach, so the focus is only ever on the tab chosen, which takes no
+// fill.
+offer(moments('tabs', ['focus-fill']));
+ringed(document.querySelectorAll("ui-tabs > [slot='tab']"));
 
 /** A box in the strip's own pixels: where it starts, and how wide it is. */
 interface Span {

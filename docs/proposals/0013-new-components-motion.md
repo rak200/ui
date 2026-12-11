@@ -255,12 +255,41 @@ page.
   > the thumb, as shipped, the slider flew no ring; ringed round the whole control, the page's ring
   > landed there and flew. The prototype draws both readings, which the review chooses between.
 
+- **S15 — do the items keep their labels' contrast under the fills the page's moments draw?**
+  _Claim_: a tab's label, an accordion header's and a breadcrumb link's stay at 4.5:1 over the hover
+  colour and the tint, under every theme and scheme.
+
+  > **Measured in the three engines: all but one of them do.** The link to the current page is in
+  > the muted text, which stood at 3.27:1 to 4.35:1 over the hover colour in every palette but
+  > Glass's light one. So an item's label takes the text's colour over a fill, as a menu item's
+  > shortcut does, and every label then stood at 8.90:1 to 19.86:1.
+
+- **S16 — does the page's ring reach the items?** _Claim_: it flies to a tab, a header, a link and
+  the button that takes a file out, as it flies to a button.
+
+  > **Measured in the three engines: it does, but not between two items of one shadow root.** It
+  > glided from one tab, header and link to the next, once the page was watched for where the focus
+  > leaves from, which each button and each field has it watch and an item would have to as well. It
+  > glided into a file's button from outside the field, and from one of the field's buttons to the
+  > next it was there at once: a focus that moves inside one root is not heard outside it. The
+  > pagination's pages and a radio group's radios, as shipped, glide no ring between them for that
+  > reason.
+
 **Every hypothesis the proposed design rests on is run.** What is left is the review of the pages,
 and then what the catalogue the review settles costs the gate, as RFC 0004 counted its own.
 
 ### What the review of the prototypes has settled
 
-Nothing yet: the first round is up for review.
+- **The items answer the moments of the page**: a tab, an accordion's header, a breadcrumb's link
+  and the button that takes a file out take the pointer, the focus and a press, each theme's taste
+  there being its taste for the page, and the page's ring flies to them. The review found them
+  answering nothing as the pointer and the focus reached them, beside components that do. The fill
+  their state has is left alone: the tab chosen's mark, and the open header's accent.
+
+  **Not every taste is drawn on them yet.** The lights that follow the pointer, the band on the
+  edge, the sheen, the ripple and the shatter want the pointer engine, a layer of their own or a
+  filter. So under Glass the pointer draws on an item what it draws today, which on a link is
+  nothing, and under Matrix a press draws nothing. Drawing them is the review's to ask for.
 
 ## Proposed design
 
@@ -274,8 +303,10 @@ Nothing yet: the first round is up for review.
   the effects on the control's own properties, and none of those on a layer, each left out with that
   reason on its page. The slider draws its focus round the whole control, where the ring lands, or
   hands the ring its thumb's box; the prototype draws both.
-- **An item answers with its colour, as the menu's do.** The tabs, the accordion's headers and the
-  breadcrumb's links take no sheet and fly no ring; their moment is their own.
+- **An item answers the moments of the page**, as the review asked: the tabs, the accordion's
+  headers, the breadcrumb's links and the button that takes a file out take each theme's taste for
+  the page, as far as it draws without the pointer engine, a layer of the button's or a filter, and
+  the page's ring flies to them; the fill their state has is left alone.
 - **The alert arrives and leaves as a card does, and answers neither the pointer nor a focus
   within**: it is a message in the page's flow, which nothing asks the reader to point at.
 
@@ -343,9 +374,9 @@ review's; such a loop collapses as any effect does, back to the component's own.
 
 - **Each component's motion decided in its own pull request**, as RFC 0009 leaves it: the first to
   have a moment names it for the rest, unseen.
-- **Every new component answering the page's moments**: each would draw every theme's choice for
-  the pointer and the focus — a tab raised under the default theme, lit under Glass's spotlight,
-  cast and edge — where the menu's items answer with their colour, and pay each one's mutants.
+- **The items answering with their colour alone**, as the menu's items do, which this proposal
+  first chose for what each theme's choice would cost on every item: the review found the tabs, the
+  headers and the links answering nothing as the pointer and the focus reached them.
 - **The tabs' mark moved alone, under labels that change colour as the tab is chosen**: halfway
   across, a label is half on the mark, 1.00:1 to 2.64:1, S7.
 - **A view transition for the tabs' mark and panel**: a document's captures the whole page until it

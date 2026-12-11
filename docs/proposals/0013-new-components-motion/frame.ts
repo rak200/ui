@@ -33,6 +33,7 @@ export const pages = [
     ['accordion.html', 'ui-accordion'],
     ['alert.html', 'ui-alert'],
     ['tabs.html', 'ui-tabs'],
+    ['breadcrumb.html', 'ui-breadcrumb'],
     ['popover.html', 'ui-popover'],
     ['slider.html', 'ui-slider'],
     ['file.html', 'ui-file'],
@@ -325,6 +326,18 @@ export function propose(tags: readonly string[], css: string): void {
 
     void Promise.all(tags.map((tag) => customElements.whenDefined(tag))).then(adopt);
     new MutationObserver(adopt).observe(document.body, { childList: true, subtree: true });
+}
+
+/**
+ * Adopts `css` into the page itself, after every sheet already there: the rules RFC 0013 would have
+ * a component adopt into the tree its host's elements are in, as the table and the card adopt
+ * theirs, for an item that is the host's own element — a tab, a breadcrumb's link.
+ */
+export function proposeOnPage(css: string): void {
+    const sheet = new CSSStyleSheet();
+
+    sheet.replaceSync(css);
+    document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
 }
 
 const sheet = document.createElement('style');

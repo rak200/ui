@@ -2,7 +2,7 @@
 
 [← RFC 0013](../0013-new-components-motion.md)
 
-One page for each new component with a moment of its own, each drawing the shipped component from
+One page for each new component with a moment to draw, each drawing the shipped component from
 `src/` with the sheet the proposal would have it carry. They are a sketch to judge the proposal
 against, not a product: nothing here is published, tested or imported by the package.
 
@@ -12,18 +12,19 @@ npx vite docs/proposals/0013-new-components-motion
 
 Then open the address Vite prints. The dev server compiles `src/` directly, so no build runs first.
 
-| Page             | Moments                             | The table's tastes                      |
-| ---------------- | ----------------------------------- | --------------------------------------- |
-| `progress.html`  | the progress's and meter's `value`  | `glide` in every theme                  |
-| `accordion.html` | `caret`, the panel's enter and exit | `flip`; the panel the review's          |
-| `alert.html`     | `enter` and `exit`                  | the card's: fade, Matrix's and Glass's  |
-| `tabs.html`      | `select`                            | `glide` in every theme                  |
-| `popover.html`   | `enter` and `exit`, and its trigger | the menu's, but no default entrance     |
-| `slider.html`    | the page's moments, on the thumb    | the page's                              |
-| `file.html`      | `enter`, `drop`, and its button     | `glow`; `drop` none; the page's         |
-| `skeleton.html`  | `busy`                              | `shimmer`, Matrix's `scan`              |
-| `avatar.html`    | `enter`                             | `fade`, Matrix's `pop`, Glass's refocus |
-| `stepper.html`   | a step's `check`                    | `draw` in every theme                   |
+| Page              | Moments                             | The table's tastes                     |
+| ----------------- | ----------------------------------- | -------------------------------------- |
+| `progress.html`   | the progress's and meter's `value`  | `glide` in every theme                 |
+| `accordion.html`  | `caret`, the panel's, its headers   | `flip`; the panel the review's         |
+| `alert.html`      | `enter` and `exit`                  | the card's: fade, Matrix's and Glass's |
+| `tabs.html`       | `select`, and the page's, on a tab  | `glide` in every theme; the page's     |
+| `breadcrumb.html` | the page's, on its links            | the page's                             |
+| `popover.html`    | `enter` and `exit`, and its trigger | the menu's, but no default entrance    |
+| `slider.html`     | the page's moments, on the thumb    | the page's                             |
+| `file.html`       | `enter`, `drop`, and its buttons    | `glow`; `drop` none; the page's        |
+| `skeleton.html`   | `busy`                              | `shimmer`, Matrix's `scan`             |
+| `avatar.html`     | `enter`                             | the icon's: `fade`, `pop`, `refocus`   |
+| `stepper.html`    | a step's `check`                    | `draw` in every theme                  |
 
 **The slider's page has a switch of its own**, for a question that is no consumer's choice: where
 the slider's ring lands, round its thumb as shipped or round the whole control.
@@ -95,6 +96,14 @@ Each in Chromium 153, Firefox 155 and WebKit 26.5.
 - **The slider's ring lands round the whole control or not at all.** The page's ring reads the box
   of the element the focus reached, the range: ringed round the thumb, the slider flew no ring;
   ringed round the whole control, the page's ring landed there and flew.
+- **A label in the muted text cannot stand over the hover colour.** The link to the current page
+  stood at 3.27:1 to 4.35:1 there, in every palette but Glass's light one, so an item's label takes
+  the text's colour over a fill, as a menu item's shortcut does. Every label then stood at 8.90:1 to
+  19.86:1 over the hover colour and the tint, across the three themes and both schemes.
+- **The page's ring hears no focus that moves inside one shadow root.** It glided from one tab,
+  header and link to the next, and into a file's button from outside the field, once the page was
+  watched for where the focus leaves from; between two of one field's buttons it was there at once,
+  as it is today between a pagination's pages and between a radio group's radios.
 - **A loop that waits stops under the reader's setting as under the frame's.** With reduced motion
   emulated before the page loads, the skeleton's sheen ran one round of 0.01ms and nothing was left
   running, in the three engines.

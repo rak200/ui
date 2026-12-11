@@ -18,6 +18,7 @@ import { milliseconds, query } from '../../../src/motion.js';
 import { reference } from '../../../src/reference.js';
 
 import { offer, propose } from './frame.js';
+import { moments, ringed, sheet } from './items.js';
 
 const is = query('accordion');
 const entering = `${String(reference('--ui-duration-enter'))} ${String(reference('--ui-easing-enter'))}`;
@@ -106,10 +107,23 @@ propose(
     `,
 );
 
+// The moments of the page on each header, a button in the item's root; the open one is the accent,
+// which a fill would cover.
+propose(
+    ['ui-accordion-item'],
+    sheet({
+        component: 'accordion',
+        control: '#header',
+        fills: ':host(:not([open])) #header',
+        full: ':host([open]) #header',
+    }),
+);
+
 offer([
     { component: 'accordion', moment: 'caret', effects: ['flip', 'none'] },
     { component: 'accordion', moment: 'enter', effects: ['expand', 'fade', 'none'] },
     { component: 'accordion', moment: 'exit', effects: ['expand', 'fade', 'none'] },
+    ...moments('accordion'),
 ]);
 
 /** The panels whose `hidden` the stand-in is writing back itself, which it must not hold again. */
@@ -168,5 +182,6 @@ void customElements.whenDefined('ui-accordion-item').then(async () => {
     >('ui-accordion-item')) {
         await item.updateComplete;
         hold(item);
+        ringed(item.shadowRoot?.querySelectorAll('#header') ?? []);
     }
 });
