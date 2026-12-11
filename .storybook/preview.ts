@@ -1,7 +1,7 @@
 /**
  * What every story renders under.
  *
- * Five entries, and none of them is ordinary configuration.
+ * Six entries, and none of them is ordinary configuration.
  *
  * **The token sheet is here because without it the site shows the fallbacks rather than
  * the tokens.** Every component writes `var(--ui-token, fallback)`, and a fallback is a
@@ -15,6 +15,11 @@
  * dark`, so switching is `color-scheme` and nothing else: no class to swap, no attribute,
  * no second sheet, and no `@storybook/addon-themes` — which exists to do exactly the
  * swapping that decision removed. `globalTypes`, `initialGlobals` and the toolbar are core.
+ *
+ * **The page is painted, because Storybook lays white behind it.** The manager gives the
+ * preview's frame a white background in both of its own themes, and a page with no colour of
+ * its own is see-through wherever its scheme is the frame's: for a reader in dark mode, light
+ * text on white. #564
  *
  * **The theme control is the scheme control's second axis**, which RFC 0003 asked for beside
  * it: a theme is the attribute `data-ui-theme`, written on the same root the scheme is, with
@@ -57,6 +62,20 @@ import { ruleset } from '../tests/a11y-ruleset.js';
 function sheet(): HTMLStyleElement {
     const element = document.createElement('style');
     element.textContent = tokenStyleSheet();
+
+    return element;
+}
+
+/**
+ * The page under a story, in the colour the browser gives a page in the scheme it is in, built
+ * the way {@link sheet} builds the token sheet.
+ *
+ * On `<body>` rather than on the root, which Storybook's own background control needs: it paints
+ * `<body>`, and only while the root has no colour does that reach past the body's box.
+ */
+function page(): HTMLStyleElement {
+    const element = document.createElement('style');
+    element.textContent = 'body { background-color: Canvas; }';
 
     return element;
 }
@@ -178,10 +197,10 @@ const preview: Preview = {
 
     decorators: [
         (story, context): TemplateResult => {
-            // On the root element rather than on a wrapper, because the preview's own
-            // background is painted by the canvas and not by the story: a dark card on a
-            // white page is not the dark scheme, it is half of it. `color-scheme` inherits,
-            // so one write reaches every component below.
+            // On the root element rather than on a wrapper, because the page takes its scheme
+            // from there and not from the story: a dark card on a white page is not the dark
+            // scheme, it is half of it. `color-scheme` inherits, so one write reaches the page
+            // and every component below.
             document.documentElement.style.colorScheme = String(context.globals['scheme']);
 
             // On the root too, and removed rather than left behind: `tests/stories.ts`
@@ -203,12 +222,12 @@ const preview: Preview = {
             }
 
             // In the story rather than on the root, which the collapse needs no more than the
-            // token sheet does, so it goes with the story that carried it. Last of the three,
+            // token sheet does, so it goes with the story that carried it. Last of the four,
             // since at equal specificity the later rule wins.
             const palette = theme === undefined ? nothing : themed(theme);
             const motion = String(context.globals['motion']) === 'reduce' ? reduced() : nothing;
 
-            return html`${sheet()}${palette}${motion}${story()}`;
+            return html`${sheet()}${page()}${palette}${motion}${story()}`;
         },
     ],
 

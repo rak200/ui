@@ -2843,10 +2843,42 @@ describe('what the playground renders under', () => {
     it('writes the scheme the toolbar asked for, on the root rather than on a wrapper', async () => {
         await mountStory(Defaults, meta, 'Defaults');
 
-        // The preview's own background is painted by the canvas and not by the story, so a
-        // scheme written on a wrapper would leave a dark component on a light page. The
-        // default is the reader's own setting, which is what the sheet already declares.
+        // The page takes its scheme from the root and not from the story, so a scheme written
+        // on a wrapper would leave a dark component on a light page. The default is the
+        // reader's own setting, which is what the sheet already declares.
         expect(document.documentElement.style.colorScheme).toBe('light dark');
+    });
+
+    describe('the page it draws a story on', () => {
+        afterEach(() => {
+            // The scheme a test chose, which every test after it would be under.
+            document.documentElement.style.removeProperty('color-scheme');
+        });
+
+        it.each(['light', 'dark'])(
+            'is painted in the %s scheme when asked for it',
+            async (scheme) => {
+                await mountStory(Defaults, meta, 'Defaults', { scheme });
+
+                const probe = document.createElement('div');
+                probe.style.colorScheme = scheme;
+                probe.style.backgroundColor = 'Canvas';
+                document.body.append(probe);
+
+                // With no colour of its own the page would show the white Storybook lays behind
+                // it, whichever the scheme.
+                expect(getComputedStyle(document.body).backgroundColor).toBe(
+                    getComputedStyle(probe).backgroundColor,
+                );
+            },
+        );
+
+        it('is left unpainted once the story goes', async () => {
+            await mountStory(Defaults, meta, 'Defaults');
+            document.body.replaceChildren();
+
+            expect(getComputedStyle(document.body).backgroundColor).toBe('rgba(0, 0, 0, 0)');
+        });
     });
 });
 
