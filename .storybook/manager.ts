@@ -12,7 +12,7 @@
  */
 
 import { addons } from 'storybook/manager-api';
-import { getPreferredColorScheme } from 'storybook/theming';
+import { getPreferredColorScheme } from 'storybook/theming/emotion';
 import { create } from 'storybook/theming/create';
 
 const commit = process.env['STORYBOOK_COMMIT'] ?? '';
