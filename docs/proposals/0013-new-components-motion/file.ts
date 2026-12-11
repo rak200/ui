@@ -11,6 +11,9 @@
  * layer does not reach it, nor the page's ring, which would land on the input's box, the line beside
  * the button with it.
  *
+ * **The button that takes a file out answers them as an item does**, the page's ring included, under
+ * the same choices: it is a button of the component's own, which the list draws as it gains a line.
+ *
  * Each line enters from its starting style, so only a line the list gains plays: the lines a list is
  * drawn with on its first frame have no style before it. The tint is the card's — 15% of the accent
  * in the light scheme and 10% in the dark — under which RFC 0004 measured the muted text at 4.54:1
@@ -20,6 +23,7 @@ import { query } from '../../../src/motion.js';
 import { reference } from '../../../src/reference.js';
 
 import { offer, propose } from './frame.js';
+import { ringed, sheet } from './items.js';
 
 const is = query('file');
 const accent = String(reference('--ui-color-accent'));
@@ -157,8 +161,13 @@ propose(
 
     @container ${is('press-move', 'spring')} {
         input::file-selector-button {
-            transition: scale ${String(reference('--ui-duration-flourish'))}
-                linear(0, 0.38 8%, 0.83 17%, 1.06 24%, 1.13 30%, 1.08 39%, 0.99 51%, 0.97 62%, 1 82%, 1);
+            transition:
+                background-color ${state},
+                border-color ${state},
+                box-shadow ${moving} ${entered},
+                translate ${moving} ${entered},
+                scale ${String(reference('--ui-duration-flourish'))}
+                    linear(0, 0.38 8%, 0.83 17%, 1.06 24%, 1.13 30%, 1.08 39%, 0.99 51%, 0.97 62%, 1 82%, 1);
         }
 
         ${button}:active::file-selector-button { scale: 0.9; transition-duration: 0s; }
@@ -182,6 +191,12 @@ propose(
     `,
 );
 
+propose(['ui-file'], sheet({ component: 'file', control: '.remove', fills: '.remove' }));
+
+void customElements.whenDefined('ui-file').then(() => {
+    ringed([...document.querySelectorAll('ui-file')].flatMap(({ shadowRoot }) => shadowRoot ?? []));
+});
+
 offer([
     { component: 'file', moment: 'enter', effects: ['glow', 'fade', 'none'] },
     { component: 'file', moment: 'drop', effects: ['none'] },
@@ -194,6 +209,7 @@ offer([
     },
     { component: 'file', moment: 'focus-fill', effects: ['highlight', 'tint', 'none'] },
     { component: 'file', moment: 'focus-move', effects: ['lift', 'none'] },
+    { component: 'file', moment: 'focus-ring', effects: ['glide', 'glitch', 'refocus', 'none'] },
     { component: 'file', moment: 'focus-label', effects: ['accent', 'none'] },
     { component: 'file', moment: 'press-move', effects: ['squish', 'spring', 'none'] },
     { component: 'file', moment: 'press-shadow', effects: ['sink', 'none'] },

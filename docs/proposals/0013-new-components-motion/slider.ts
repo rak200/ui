@@ -124,7 +124,7 @@ propose(
     }
 
     @container ${is('press-move', 'spring')} {
-        ${thumb('', `transition: scale ${String(reference('--ui-duration-flourish'))} linear(0, 0.38 8%, 0.83 17%, 1.06 24%, 1.13 30%, 1.08 39%, 0.99 51%, 0.97 62%, 1 82%, 1);`)}
+        ${thumb('', `transition: box-shadow ${effect}, background-color ${effect}, translate ${effect}, scale ${String(reference('--ui-duration-flourish'))} linear(0, 0.38 8%, 0.83 17%, 1.06 24%, 1.13 30%, 1.08 39%, 0.99 51%, 0.97 62%, 1 82%, 1);`)}
         ${thumb(`${usable}:active`, 'scale: 0.82; transition-duration: 0s;')}
     }
 

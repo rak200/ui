@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>RFC 0013 — ui-breadcrumb</title>
+        <link rel="stylesheet" href="prototype.css" />
+        <script type="module" src="./breadcrumb.ts"></script>
+    </head>
+    <body>
+        <header>
+            <div class="top" data-frame></div>
+            <h1><code>ui-breadcrumb</code> — the moments of the page, on its links</h1>
+            <p>
+                Each link answers the pointer, the focus and a press as an item does: a fill, the
+                hover colour or the tint, and a shadow, painted on a layer a little past its text;
+                the lift; the ring flown to it; and a press's squish, spring or sink. Every theme's
+                taste is its taste for the page.
+            </p>
+        </header>
+        <main>
+            <figure>
+                <figcaption>Where an invoice sits</figcaption>
+                <div data-specimen>
+                    <ui-breadcrumb label="Breadcrumb">
+                        <a href="#home">Home</a>
+                        <a href="#invoices">Invoices</a>
+                        <a href="#acme">Acme</a>
+                        <a href="#invoice-4207" aria-current="page">Invoice 4207</a>
+                    </ui-breadcrumb>
+                </div>
+                <p>
+                    Point at each link, and tab through them: the ring flies from one to the next.
+                    The page the reader is on is a link too, and answers as the others do.
+                </p>
+            </figure>
+
+            <figure>
+                <figcaption>Not drawn yet</figcaption>
+                <ul class="left-out">
+                    <li>
+                        <strong>The spotlight, the cast and the edge</strong>: each follows the
+                        pointer, which the engine would have to be handed every link to follow. They
+                        are Glass's taste under the pointer, where a link does nothing.
+                    </li>
+                    <li>
+                        <strong>The sheen and the ripple</strong>: each wants a layer of its own.
+                        They are Glass's taste at the focus and at a press, beside the inner light
+                        and the spring, which are drawn.
+                    </li>
+                    <li>
+                        <strong>The shatter</strong>: a filter over what it breaks. It is Matrix's
+                        taste at a press, where a link does nothing.
+                    </li>
+                </ul>
+            </figure>
+        </main>
+    </body>
+</html>
