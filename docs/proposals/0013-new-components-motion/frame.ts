@@ -104,7 +104,12 @@ const standIns = {
 interface Control {
     readonly name: string;
     /** What the control is called on the page, where its name is not. */
-    readonly legend?: string;
+    readonly label?: string;
+    /**
+     * The row a moment's control is drawn in: its component, for a moment of the component's own,
+     * or the moment of the page it is a part of.
+     */
+    readonly row?: string;
     readonly choices: readonly string[];
     readonly write: (choice: string) => void;
 }
@@ -186,6 +191,22 @@ const controls: readonly Control[] = [
 /** The moments the page offers, each a control of its own once the page hands it over. */
 const moments: Control[] = [];
 
+/** The moments of the page, which a moment's name starts with where it is one of their parts. */
+const ofThePage = ['hover', 'focus', 'press'];
+
+/** The moments' controls by the row each is drawn in, the rows in the order the page offered them. */
+function rows(): Map<string, Control[]> {
+    const grouped = new Map<string, Control[]>();
+
+    for (const control of moments) {
+        const row = control.row ?? '';
+
+        grouped.set(row, [...(grouped.get(row) ?? []), control]);
+    }
+
+    return grouped;
+}
+
 /** Where a choice is kept between pages. */
 function key(control: Control): string {
     return `rfc-0013-prototypes-${control.name.toLowerCase()}`;
@@ -215,11 +236,17 @@ function choose(control: Control, choice: string): void {
     }
 }
 
-/** One control's choices, as radios under its legend. */
+/**
+ * One control's choices, as radios in a box of their own, after its name. A group named by a span
+ * rather than a fieldset by its legend: WebKit lays a legend out in the box's border, floated or
+ * not, where the other two lay it out beside the choices.
+ */
 function drawn(control: Control): TemplateResult {
+    const id = `control-${control.name}`;
+
     return html`
-        <fieldset>
-            <legend>${control.legend ?? control.name}</legend>
+        <div class="control" role="radiogroup" aria-labelledby=${id}>
+            <span class="name" id=${id}>${control.label ?? control.name}</span>
             ${control.choices.map(
                 (choice) => html`
                     <label>
@@ -235,7 +262,7 @@ function drawn(control: Control): TemplateResult {
                     </label>
                 `,
             )}
-        </fieldset>
+        </div>
     `;
 }
 
@@ -264,8 +291,15 @@ function draw(): void {
                 ${
                     moments.length === 0
                         ? nothing
-                        : html`<div class="controls" aria-label="Moments" role="group">
-                              ${moments.map(drawn)}
+                        : html`<div class="moments" aria-label="Moments" role="group">
+                              ${[...rows()].map(
+                                  ([row, controls]) => html`
+                                      <div role="group" aria-labelledby=${`moments-${row}`}>
+                                          <span class="heading" id=${`moments-${row}`}>${row}</span>
+                                          <div class="choices">${controls.map(drawn)}</div>
+                                      </div>
+                                  `,
+                              )}
                           </div>`
                 }
             `,
@@ -279,13 +313,20 @@ function draw(): void {
  * choice, `taste`, writes nothing, so the theme's taste runs, and whose others write the effect on
  * the root, where a consumer choosing for the whole page writes it, under the property a
  * component's own query reads first.
+ *
+ * A control is drawn in a row with the others of its kind, each row named once: a component's own
+ * moments in the component's row, and a part of a moment of the page — `hover-fill` — in that
+ * moment's row, by the part's name.
  */
 export function offer(offered: readonly Moment[]): void {
     for (const { component, moment, effects } of offered) {
         const property = `${kinds.choice}${component}-${moment}`;
+        const [kind = '', ...part] = moment.split('-');
+        const ofPage = ofThePage.includes(kind);
         const control: Control = {
             name: `motion-${component}-${moment}`,
-            legend: `${component} · ${moment}`,
+            label: ofPage ? part.join('-') : moment,
+            row: ofPage ? kind : component,
             choices: ['taste', ...effects],
             write: (choice) => {
                 if (choice === 'taste') {

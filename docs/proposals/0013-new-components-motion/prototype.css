@@ -62,33 +62,67 @@ header p {
 .controls {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem 1.5rem;
+    gap: 0.5rem;
     padding: 0.75rem 0;
     border-block: 1px solid var(--frame-rule);
     font-size: 0.875rem;
 }
 
-/* The moments a page offers, in a row under the controls every page has. */
-.controls + .controls {
-    border-block-start: 0;
+/*
+ * The moments a page offers, under the controls every page has: a row for a component's own and one
+ * for each moment of the page, each named in a column of its own.
+ */
+.moments {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 0.5rem 1rem;
+    padding-block-end: 0.75rem;
+    border-block-end: 1px solid var(--frame-rule);
+    font-size: 0.875rem;
 }
 
-.controls fieldset {
+.moments > div {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: start;
+}
+
+/* Down by a box's padding and border, so the name sits on the line of the first box's choices. */
+.moments .heading {
+    padding-block-start: calc(0.25rem + 1px);
+    color: var(--frame-quiet);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: calc(0.875rem * 1.5);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.moments .choices {
     display: flex;
     flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+/* Each control a box of its own: its name, a rule, and its choices. */
+.control {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
     gap: 0.25rem 0.75rem;
-    margin: 0;
-    padding: 0;
-    border: 0;
+    padding: 0.25rem 0.75rem;
+    border: 1px solid var(--frame-rule);
+    border-radius: 0.5rem;
 }
 
-.controls legend {
-    float: inline-start;
-    margin-inline-end: 0.25rem;
-    color: var(--frame-quiet);
+.control .name {
+    padding-inline-end: 0.75rem;
+    border-inline-end: 1px solid var(--frame-rule);
+    font-weight: 600;
 }
 
-.controls label {
+.control label {
     display: inline-flex;
     align-items: center;
     gap: 0.25rem;
