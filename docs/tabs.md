@@ -129,7 +129,9 @@ colours the mark, its foot and the frame are drawn in `Highlight`, and the selec
 ring in `HighlightText`.
 
 **The component's rules on your tabs and panels are `::slotted()` rules**, which a rule of your own
-outweighs. A background you give the selected tab covers the mark under it.
+outweighs. A background you give the selected tab covers the mark under it. The foot is drawn over
+the tabs instead, so a background on the tab beside the selected one, yours or the light under the
+pointer, leaves it whole.
 
 ## Motion
 

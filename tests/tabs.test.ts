@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { cdp, userEvent } from 'vitest/browser';
+import { cdp, page, userEvent } from 'vitest/browser';
 // The playwright provider is what puts `send` on `CDPSession` — see `button.test.ts`, which needs
 // the same line for the same reason.
 import type {} from '@vitest/browser-playwright';
@@ -162,6 +162,38 @@ function changes(element: UiTabs): { count: number } {
     });
 
     return heard;
+}
+
+/**
+ * What the page paints at each point inside `element`, read off a screenshot of it: the colour drawn
+ * there, whichever element of the stack draws it.
+ */
+async function painted(element: Element): Promise<(x: number, y: number) => string> {
+    const image = new Image();
+    image.src = `data:image/png;base64,${await page.screenshot({ element, save: false })}`;
+    await image.decode();
+
+    const canvas = document.createElement('canvas');
+    [canvas.width, canvas.height] = [image.width, image.height];
+    const context = canvas.getContext('2d');
+
+    if (context === null) {
+        throw new Error('no canvas to read the screenshot on');
+    }
+
+    context.drawImage(image, 0, 0);
+    const box = element.getBoundingClientRect();
+    const scale = image.width / box.width;
+
+    return (x, y) =>
+        context
+            .getImageData(
+                Math.floor((x - box.left) * scale),
+                Math.floor((y - box.top) * scale),
+                1,
+                1,
+            )
+            .data.join(', ');
 }
 
 /** Whether two boxes lie within a pixel of each other on every side. */
@@ -528,15 +560,57 @@ describe('<ui-tabs>', () => {
 
     it('flares the foot of its mark into the frame, a quarter circle of the accent at each side', async () => {
         const container = await mount(three);
-        const mark = within(tabs(container), '.mark');
+        const element = tabs(container);
+        const foot = within(element, '.foot');
         const radius = computed('inline-size', String(reference('--ui-radius')));
 
+        expect(
+            over(foot.getBoundingClientRect(), within(element, '.mark').getBoundingClientRect()),
+        ).toBe(true);
+
         for (const side of ['::before', '::after']) {
-            const flare = getComputedStyle(mark, side);
+            const flare = getComputedStyle(foot, side);
 
             expect([flare.inlineSize, flare.blockSize], side).toEqual([radius, radius]);
             expect(flare.backgroundImage, side).toContain('radial-gradient');
             expect(flare.backgroundImage, side).toContain(colour('--ui-color-accent'));
+        }
+    });
+
+    it('keeps the foot whole over the tab beside the selected one, lit under the pointer', async () => {
+        const container = await mount(three.replace('label="Account"', 'selected="1"'));
+        const element = tabs(container);
+        // A radius large enough that a point in the corner and one inside the curve are each
+        // pixels clear of the curve, wherever the screenshot's scale puts them, and a space that
+        // keeps both in the tab's padding, clear of its label.
+        const radius = 16;
+        element.style.setProperty('--ui-radius', `${String(radius)}px`);
+        element.style.setProperty('--ui-space', '24px');
+
+        for (const at of [0, 1, 2]) {
+            tab(container, at).style.setProperty('--ui-duration-state', '0s');
+        }
+
+        for (const [beside, away] of [
+            [0, -1],
+            [2, 1],
+        ] as const) {
+            await userEvent.hover(tab(container, beside));
+
+            const chosen = tab(container, 1).getBoundingClientRect();
+            const edge = away < 0 ? chosen.left : chosen.right;
+            const read = await painted(element);
+            const mark = read(chosen.left + chosen.width / 2, chosen.bottom - 2);
+            const fill = read(edge + away * (radius + 4), chosen.bottom - 2);
+
+            expect(fill, `the tab beside, ${String(beside)}`).not.toBe(mark);
+            expect(read(edge + away * 2, chosen.bottom - 2), `its corner, ${String(beside)}`).toBe(
+                mark,
+            );
+            expect(
+                read(edge + away * (radius - 2), chosen.bottom - radius + 2),
+                `inside the curve, ${String(beside)}`,
+            ).toBe(fill);
         }
     });
 
@@ -663,8 +737,13 @@ describe('<ui-tabs>', () => {
         const highlight = computed('background-color', 'Highlight', 'forced-color-adjust: none');
 
         expect(getComputedStyle(mark).backgroundColor).toBe(highlight);
-        expect(getComputedStyle(mark, '::before').backgroundImage).toContain(highlight);
-        expect(getComputedStyle(mark, '::after').backgroundImage).toContain(highlight);
+
+        for (const side of ['::before', '::after']) {
+            expect(
+                getComputedStyle(within(element, '.foot'), side).backgroundImage,
+                `its foot, ${side}`,
+            ).toContain(highlight);
+        }
         expect(getComputedStyle(within(element, '.frame')).borderTopColor).toBe(
             computed('border-top-color', 'Highlight', 'border-top-style: solid'),
         );
