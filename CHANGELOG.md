@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.10](https://github.com/rak200/ui/compare/0.9.9...0.9.10) (2026-12-16)
+
+
+### Bug Fixes
+
+* **tabs:** the selected tab's foot stays whole over a lit tab beside it ([#569](https://github.com/rak200/ui/issues/569)) ([c4e2e73](https://github.com/rak200/ui/commit/c4e2e731ff67caa6a9fe8832eea82963373f846c))
+
 ## [0.9.9](https://github.com/rak200/ui/compare/0.9.8...0.9.9) (2026-12-10)
 
 
