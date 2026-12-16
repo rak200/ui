@@ -36,12 +36,14 @@ adopts its effects: a stand-in for the component shipping it there, as RFC 0004'
 in. Each effect is written under `query()`, the condition a shipped component draws under, so a
 choice and a taste reach it as they reach one.
 
-**Every page makes the choice the same way.** The frame's second row has a control for each moment
-the page offers. Its first choice, `taste`, writes nothing, so the theme's taste runs — RFC 0013's
-table, written as a shipped theme writes its own, the default theme's under the other two — and each
-other writes the effect on the root, as a consumer choosing for the whole page writes it, under
-`--ui-motion-<component>-<moment>`, which a component's own query reads first. The choices are kept
-in the browser, so they follow the reader from page to page.
+**Every page makes the choice the same way.** Under the frame's controls, each moment the page
+offers has a control of its own, in a row with the others of its kind: a row for a component's own
+moments, then one for each moment of the page, hover, focus and press. A control's first choice,
+`taste`, writes nothing, so the theme's taste runs — RFC 0013's table, written as a shipped theme
+writes its own, the default theme's under the other two — and each other writes the effect on the
+root, as a consumer choosing for the whole page writes it, under `--ui-motion-<component>-<moment>`,
+which a component's own query reads first. The choices are kept in the browser, so they follow the
+reader from page to page.
 
 **Less motion is the token sheet's collapse, written out**, since a page cannot set the media
 feature: the frame's control writes the rules the sheet keeps for a reader who asked for less,
