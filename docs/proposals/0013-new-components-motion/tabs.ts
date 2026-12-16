@@ -40,7 +40,8 @@ propose(
     }
 
     @container ${is('select', 'glide-bare')} {
-        .mark {
+        .mark,
+        .foot {
             transition-property: left, right;
             transition-duration: ${String(reference('--ui-duration-travel'))};
             transition-timing-function: ${String(reference('--ui-easing-move'))};
@@ -117,10 +118,11 @@ propose(
         border-radius: ${radius} ${radius} 0 0;
     }
 
-    /* While the copy draws the mark and the accent's label, the shipped mark stands aside, and the
-       tab chosen keeps the colour every tab has off the mark: its own label would be the accent's
-       where the mark has not come yet. */
-    :host([data-gliding]) .mark {
+    /* While the copy draws the mark and the accent's label, the shipped mark and its foot stand
+       aside, and the tab chosen keeps the colour every tab has off the mark: its own label would be
+       the accent's where the mark has not come yet. */
+    :host([data-gliding]) .mark,
+    :host([data-gliding]) .foot {
         visibility: hidden;
     }
 

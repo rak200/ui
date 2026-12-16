@@ -31,9 +31,11 @@ let sequence = 0;
  * **The selected tab takes the accent, and runs into the panel's edge**, RFC 0009's: a mark of the
  * component's own lies under it in the accent, anchored to it by a `::slotted()` rule, which reaches
  * the host's tab in the three engines, and its foot flares into a frame round the panels whose edge
- * is the accent too. The tab's label is the accent's, a pair every palette holds at 4.5:1, and its
- * focus ring is drawn inside it in that label, where the focus's own colour would vanish into the
- * mark and a ring outside would cross the frame's edge.
+ * is the accent too. The foot is an element of its own, over the tabs where the mark is under them,
+ * so the fill of the tab beside it under the pointer leaves it whole. The tab's label is the
+ * accent's, a pair every palette holds at 4.5:1, and its focus ring is drawn inside it in that
+ * label, where the focus's own colour would vanish into the mark and a ring outside would cross the
+ * frame's edge.
  *
  * @example
  * ```html
@@ -60,13 +62,14 @@ export class UiTabs extends LitElement {
             font-family: ${reference('--ui-font')};
         }
 
-        /* The strip the tabs stand on: a stacking context, so the mark lies under their text. */
+        /* The strip the tabs stand on: a stacking context, so the mark lies under their text and
+           its foot over them. */
         .strip {
             position: relative;
             isolation: isolate;
         }
 
-        /* Room at each end for the mark's flare, clear of the frame's round corners. */
+        /* Room at each end for the foot's flare, clear of the frame's round corners. */
         [role='tablist'] {
             display: flex;
             flex-wrap: wrap;
@@ -100,8 +103,7 @@ export class UiTabs extends LitElement {
             color: ${reference('--ui-color-accent-contrast')};
         }
 
-        /* The mark: the accent under the selected tab, its top corners round, and its foot flaring
-           into the frame's edge at each side, a quarter circle cut from a square of the accent. */
+        /* The mark: the accent under the selected tab, its top corners round. */
         .mark {
             position: absolute;
             z-index: -1;
@@ -113,8 +115,23 @@ export class UiTabs extends LitElement {
             background: ${reference('--ui-color-accent')};
         }
 
-        .mark::before,
-        .mark::after {
+        /* The mark's foot, flaring into the frame's edge at each side: a quarter circle cut from a
+           square of the accent, in the corner of the tab beside the selected one. It hangs from a
+           box of its own laid where the mark is, over the tabs where the mark is under them, since
+           the fill of the tab beside it under the pointer covered it there; the corner is in that
+           tab's padding, clear of its label, and the pointer passes through it to the tab. */
+        .foot {
+            position: absolute;
+            z-index: 1;
+            position-anchor: --tabs-selected;
+            inset-block: anchor(top) anchor(bottom);
+            left: anchor(left);
+            right: anchor(right);
+            pointer-events: none;
+        }
+
+        .foot::before,
+        .foot::after {
             content: '';
             position: absolute;
             bottom: 0;
@@ -122,7 +139,7 @@ export class UiTabs extends LitElement {
             block-size: ${reference('--ui-radius')};
         }
 
-        .mark::before {
+        .foot::before {
             right: 100%;
             background: radial-gradient(
                 circle at 0 0,
@@ -131,7 +148,7 @@ export class UiTabs extends LitElement {
             );
         }
 
-        .mark::after {
+        .foot::after {
             left: 100%;
             background: radial-gradient(
                 circle at 100% 0,
@@ -175,8 +192,8 @@ export class UiTabs extends LitElement {
             }
 
             .mark,
-            .mark::before,
-            .mark::after {
+            .foot::before,
+            .foot::after {
                 forced-color-adjust: none;
             }
 
@@ -184,7 +201,7 @@ export class UiTabs extends LitElement {
                 background: Highlight;
             }
 
-            .mark::before {
+            .foot::before {
                 background: radial-gradient(
                     circle at 0 0,
                     transparent calc(${reference('--ui-radius')} - 0.5px),
@@ -192,7 +209,7 @@ export class UiTabs extends LitElement {
                 );
             }
 
-            .mark::after {
+            .foot::after {
                 background: radial-gradient(
                     circle at 100% 0,
                     transparent calc(${reference('--ui-radius')} - 0.5px),
@@ -259,6 +276,7 @@ export class UiTabs extends LitElement {
                     <slot></slot>
                 </div>
                 <span class="mark" aria-hidden="true"></span>
+                <span class="foot" aria-hidden="true"></span>
             </div>
             <div class="frame" @beforematch=${this.#onFind}>
                 ${tabs.map(
