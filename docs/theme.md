@@ -209,7 +209,7 @@ has the most room of anything on the glass, so a page that looks fine under it c
 the limit.
 
 **Its taste holds the light inside the glass.** Under the pointer a button takes a light where the
-pointer is, a shadow cast away from it and a band lit along its edge nearest it. At the focus it
+pointer is and a band lit along its edge nearest it, its shadow as it rests. At the focus it
 keeps a light along its inside, a sheen sweeps across it four times, its ring comes into focus from a
 blur and blurs away as the focus leaves, and it does not lift. A press springs it back, further in
 than the default theme's squeeze, and spreads a circle from where it landed in the place of the
@@ -217,13 +217,13 @@ pressed colour. A field keeps a light along its inside at the focus, a sheen swe
 ring comes into focus from a blur, its label as it is; in error it holds a light of the danger round
 it and flashes its fill. Each `none` takes back an effect the default theme's taste names, which
 would otherwise run under Glass too. Under the pointer a field takes its tint where the pointer
-is, a shadow cast away from it and a band along its boundary nearest it, as a button takes its
+is and a band along its boundary nearest it, as a button takes its
 own. A drawn control keeps a light along its inside at the focus, a sheen sweeps under its mark — a
 switch's excepted, whose thumb a sheen could only pass over — and its ring comes into focus from a
 blur; in error it holds a light of the danger round it and flashes its fill. Under the pointer it
-takes its sheen where the pointer is, a switch's excepted again, a shadow cast away from it and a
-band along its boundary nearest it. A card takes a shadow cast away from the pointer and a band
-along its boundary nearest it, its fill as it is; at a focus it holds, its tint
+takes its sheen where the pointer is, a switch's excepted again, and a
+band along its boundary nearest it. A card takes a band along its boundary nearest the pointer, its
+shadow as it rests and its fill as it is; at a focus it holds, its tint
 sweeps across it — the card's own light, which keeps its muted text at 4.5:1 where a button's sheen
 did not — and a light holds along its inside; and it comes out of a fine grain as it arrives, and
 dissolves into one as it leaves. A toast takes its tint where the pointer is and rises, its edge as
@@ -233,7 +233,7 @@ and a light holds along its inside.
 | Moment           | Effect      |
 | ---------------- | ----------- |
 | `hover-fill`     | `spotlight` |
-| `hover-shadow`   | `cast`      |
+| `hover-shadow`   | `none`      |
 | `hover-border`   | `edge`      |
 | `focus-move`     | `none`      |
 | `focus-fill`     | `shimmer`   |
@@ -243,6 +243,12 @@ and a light holds along its inside.
 | `press-move`     | `spring`    |
 | `press-fill`     | `ripple`    |
 | `invalid-border` | `glow`      |
+
+**Nothing takes a shadow under the pointer**, though RFC 0004 chose the cast for every component:
+thrown away from the pointer, the shadow swung with every move it made, on each control within 96px
+of it, and drew the eye from what the pointer was on. The `none` takes the default theme's raise
+back too, so a shadow stays as it rests, but for a toast's, which rises as RFC 0004 chose for it
+apart from the page. `--ui-motion-hover-shadow: cast` brings the cast back, on a toast too.
 
 It names the edge again for each drawn control, `checkbox`, `switch` and `radio`, where the default
 theme's taste names their `none`: a component's own entry outweighs a page's, so without its own

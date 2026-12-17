@@ -399,7 +399,7 @@ it. The message comes as it did. **Under [Matrix](theme.md#matrix)** a field tin
 the pointer, and its boundary no longer darkens there; at the focus it takes the tint and a burst of
 light, its ring glitches and its label glows; and in error its boundary splits into the danger and
 the info, and its fill stays as it is. **Under [Glass](theme.md#glass)** a field takes its tint
-where the pointer is, a shadow cast away from it and a band lit along its boundary nearest it, in
+where the pointer is and a band lit along its boundary nearest it, in
 the place of its darkening; it keeps a light along its inside at the focus, a sheen sweeps across
 it four times and its ring comes into focus from a blur, its label staying as it is; and in error
 it holds a light of the danger round it and flashes its fill.

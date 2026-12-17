@@ -1865,7 +1865,7 @@ describe("a field's effects, which the pair adopts", () => {
         },
     );
 
-    it("follows the pointer under Glass's taste: the tint where it is, a shadow cast and a band", async () => {
+    it("follows the pointer under Glass's taste: the tint where it is and a band, and no shadow", async () => {
         const style = document.createElement('style');
         style.textContent = tokenStyleSheet() + themeStyleSheet(glass);
         document.body.append(style);
@@ -1881,7 +1881,7 @@ describe("a field's effects, which the pair adopts", () => {
             expect(getComputedStyle(box(element)).backgroundImage, 'the tint').toMatch(
                 /^radial-gradient\(256px at /,
             );
-            expect(getComputedStyle(box(element)).boxShadow, 'a shadow cast').toMatch(/px/);
+            expect(getComputedStyle(box(element)).boxShadow, 'no shadow').toBe('none');
             expect(getComputedStyle(glow(element), '::after').opacity, 'a band').toBe('1');
         } finally {
             await away();

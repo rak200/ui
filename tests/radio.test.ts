@@ -1535,7 +1535,7 @@ describe("the pointer, the focus and a form's moments, under the default theme's
         ]);
     });
 
-    it("follows the pointer over a radio under Glass, Glass's edge reaching it over the default theme's none: its sheen, a band, a cast and its boundary at rest", async () => {
+    it("follows the pointer over a radio under Glass, Glass's edge reaching it over the default theme's none: its sheen, a band, no shadow and its boundary at rest", async () => {
         const form = await under(fixture, glass);
         form.style.setProperty('--ui-duration-state', '0s');
         form.style.setProperty('--ui-color-border', 'rgb(1, 2, 3)');
@@ -1562,8 +1562,8 @@ describe("the pointer, the focus and a form's moments, under the default theme's
         expect(frame === null ? '' : getComputedStyle(frame, '::after').opacity, 'a band').toBe(
             '1',
         );
-        expect(getComputedStyle(control, '::after').boxShadow, 'a shadow cast').toMatch(
-            /^rgba\(0, 0, 0, 0\.3\) /,
+        expect(getComputedStyle(control, '::after').boxShadow, 'no shadow').toMatch(
+            /^rgba\(0, 0, 0, 0\) 0px 0px 0px 0px, /,
         );
     });
 

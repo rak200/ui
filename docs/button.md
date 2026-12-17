@@ -385,9 +385,9 @@ the effect's name:
 focus, lifts it at the focus, glides the ring over and squeezes and sinks it under a press. Under
 [Matrix](theme.md#matrix) the button tints and glows under the pointer, takes its hover colour and a
 burst at the focus without lifting, its ring glitching there, and shatters under a press, with
-neither a colour nor a sinking shadow. Under [Glass](theme.md#glass) it takes a light, a shadow
-and a band that follow the pointer, keeps a light along its inside at the focus without lifting, a
-sheen sweeping across it and its ring coming into focus there, and a press springs it back and
+neither a colour nor a sinking shadow. Under [Glass](theme.md#glass) it takes a light and a band
+that follow the pointer and no shadow, keeps a light along its inside at the focus without lifting,
+a sheen sweeping across it and its ring coming into focus there, and a press springs it back and
 spreads a circle from where it landed, with no colour of its own.
 
 A choice is inherited, so it reaches as far as the selector it is written under: the page, a region,

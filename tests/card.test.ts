@@ -479,7 +479,7 @@ describe("the pointer and a focus it holds, under the default theme's taste", ()
         expect(running(layer(element, 'focus-shadow'), 'ui-burst'), 'the same burst').toBe(burst);
     });
 
-    it("casts a card's shadow and edges it under Glass, its fill as it is and flat, and lights or leans it where a consumer chooses", async () => {
+    it('edges a card under Glass, its shadow and its fill as they rest and flat, and casts, lights or leans it where a consumer chooses', async () => {
         const host = await under(fixture, glass);
         const element = card(host);
         const box = element.getBoundingClientRect();
@@ -490,22 +490,23 @@ describe("the pointer and a focus it holds, under the default theme's taste", ()
         await pointTo(element, box.width - 1, box.height / 2);
 
         expect(element.style.getPropertyValue('--ui-fx-pointer-near'), 'followed').toBe('1');
+        expect(getComputedStyle(layer(element, 'border')).opacity, 'edged').toBe('1');
 
-        for (const name of ['shadow', 'border']) {
-            expect(getComputedStyle(layer(element, name)).opacity, name).toBe('1');
-        }
-
-        // The spotlight is no longer Glass's for the card: it lit the card round a control the card
-        // holds as the control lit.
+        // The cast is no longer Glass's: it swung with the pointer on everything near it.
+        expect(getComputedStyle(layer(element, 'shadow')).opacity, 'no shadow').toBe('0');
+        // Nor the spotlight, for the card: it lit the card round a control the card holds as the
+        // control lit.
         expect(getComputedStyle(layer(element, 'fill')).opacity, 'unlit').toBe('0');
         // Nor the tilt: it turned the card under its blur on every frame.
         expect(getComputedStyle(element).transform, 'flat').toBe('none');
         expect(getComputedStyle(element).isolation, 'isolated').toBe('isolate');
 
         // Each is still a choice of the consumer's.
+        host.style.setProperty('--ui-motion-hover-shadow', 'cast');
         host.style.setProperty('--ui-motion-card-hover-fill', 'spotlight');
         host.style.setProperty('--ui-motion-hover-move', 'tilt');
 
+        expect(getComputedStyle(layer(element, 'shadow')).opacity, 'cast where chosen').toBe('1');
         expect(getComputedStyle(layer(element, 'fill')).opacity, 'lit where chosen').toBe('1');
         expect(getComputedStyle(element).transform, 'leaning where chosen').not.toBe('none');
     });
