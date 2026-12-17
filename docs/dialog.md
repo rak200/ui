@@ -285,8 +285,11 @@ icon it holds as well; the dialog's own names, `--ui-motion-dialog-enter` and
 `--ui-motion-dialog-exit`, reach dialogs alone — [Theme](theme.md#taste). Under [Matrix](theme.md#matrix) the panel is
 put together from pieces appearing where they belong, at random, `materialize`, and broken into
 pieces vanishing where they are, `erode`; under [Glass](theme.md#glass) it comes into focus from
-half a rem out of it, in sight by half the way, `refocus`, and goes out of focus as it closes, gone
-over the second half, `defocus`, as a toast and a tip do there. `dissolve` brings it out of a fine
+half a rem out of it, in sight by half the way, `refocus`, and goes out of focus as it closes,
+wholly by half the way and gone over the second half, `defocus`, as a toast and a tip come and go
+there.
+**The defocus blurs before it fades**, so the panel is wholly out of focus while it can still be
+seen, even where a page draws the close in a few frames. `dissolve` brings it out of a fine
 grain and dissolves it into one. `none` takes the fade away: the panel is there at once and
 gone at once. The scrim keeps its own fade whichever you choose.
 

@@ -1406,7 +1406,7 @@ describe("the panel's passage, RFC 0004's", () => {
         ).toEqual(['blur(8px)', '0']);
     });
 
-    it("takes the panel out of focus under defocus, gone over the second half of the dialog's step, and closes once it has", async () => {
+    it("takes the panel out of focus under defocus over the first half of the dialog's step, gone over the second, and closes once it has", async () => {
         const element = await mount(fixture);
         element.style.setProperty('--ui-motion-exit', 'defocus');
         element.style.setProperty('--ui-duration-modal', '0.6s');
@@ -1424,13 +1424,21 @@ describe("the panel's passage, RFC 0004's", () => {
             panel.transitionDuration,
             panel.transitionDelay,
             panel.transitionTimingFunction,
-        ]).toEqual(['filter, opacity', '0.6s, 0.3s', '0s, 0.3s', 'steps(5), steps(5)']);
-        // The scrim goes over the whole step, as the panel's blur does, so the close, which waits
-        // on the panel alone, waits for it too.
+        ]).toEqual(['filter, opacity', '0.3s, 0.3s', '0s, 0.3s', 'steps(5), steps(5)']);
+        // The scrim goes over the whole step, as the panel does, so the close, which waits on the
+        // panel alone, waits for it too.
         expect(getComputedStyle(inner(element), '::backdrop').transitionDuration, 'the scrim').toBe(
             '0.6s',
         );
         expect(inner(element).open, 'still up while it goes').toBe(true);
+
+        // Half the way, wholly out of focus and still whole: each clock set there, and read before
+        // any time passes.
+        for (const fade of fades(element)) {
+            fade.currentTime = 300;
+        }
+
+        expect([panel.filter, panel.opacity], 'half the way').toEqual(['blur(8px)', '1']);
 
         for (const fade of fades(element)) {
             fade.finish();
