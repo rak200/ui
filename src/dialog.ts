@@ -450,6 +450,41 @@ export class UiDialog extends LitElement {
             }
         }
 
+        /* refocus: the panel coming into focus as the dialog opens, from half a rem out of it and
+           faint, whole by half the way; and defocus, going out of it as the dialog closes, gone
+           over the second half. Drawn by this sheet, as the fade is, over the dialog's step whole,
+           with the scrim leaving over that step too, so neither is left on the page without the
+           other and the close, which waits on the panel, waits for both. */
+        @container ${unsafeCSS(drawn('enter', 'refocus'))} {
+            dialog[open]:not(.closing) {
+                transition:
+                    filter ${reference('--ui-duration-modal')} ${reference('--ui-easing-enter')},
+                    opacity calc(${reference('--ui-duration-modal')} * 0.5)
+                        ${reference('--ui-easing-enter')};
+            }
+
+            @starting-style {
+                dialog[open] {
+                    filter: blur(0.5rem);
+                }
+            }
+        }
+
+        @container ${unsafeCSS(drawn('exit', 'defocus'))} {
+            dialog.closing {
+                filter: blur(0.5rem);
+                transition:
+                    filter ${reference('--ui-duration-modal')} ${reference('--ui-easing-exit')},
+                    opacity calc(${reference('--ui-duration-modal')} * 0.5)
+                        ${reference('--ui-easing-exit')}
+                        calc(${reference('--ui-duration-modal')} * 0.5);
+            }
+
+            dialog.closing::backdrop {
+                transition-duration: ${reference('--ui-duration-modal')};
+            }
+        }
+
         /* Under a moment drawn in script the panel's own fade stands down, since it would fade
            what the pieces or the grain draw; under an exit the panel stands whole, as the exit
            takes it away itself. The scrim leaves with it, over the time the pieces or the grain

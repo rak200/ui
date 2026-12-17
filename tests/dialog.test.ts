@@ -1274,6 +1274,7 @@ describe("the panel's passage, RFC 0004's", () => {
     it.each([
         ['erode', 'steps(4)'],
         ['dissolve', 'linear'],
+        ['defocus', 'steps(4)'],
     ] as const)(
         "takes the scrim away over the dialog's step under %s, on the panel's clock",
         async (effect, curve) => {
@@ -1325,8 +1326,10 @@ describe("the panel's passage, RFC 0004's", () => {
         ]);
     });
 
-    it("brings the panel out of a grain and dissolves it under Glass, over the dialog's step", async () => {
-        const element = await themed(glass, 'glass');
+    it("brings the panel out of a grain and dissolves it under dissolve, over the dialog's step", async () => {
+        const element = await mount(fixture);
+        element.style.setProperty('--ui-motion-enter', 'dissolve');
+        element.style.setProperty('--ui-motion-exit', 'dissolve');
 
         await opening(element);
 
@@ -1371,6 +1374,122 @@ describe("the panel's passage, RFC 0004's", () => {
             /^url\("#ui-pieces-\d+"\)$/,
         );
         expect(inner(element).style.filter).not.toBe(broken);
+    });
+
+    /** Where the transition of `property` on the panel set off from, as the browser computed it. */
+    function from(element: UiDialog, property: string): unknown {
+        const moving = fades(element).find(
+            (fade) => fade instanceof CSSTransition && fade.transitionProperty === property,
+        );
+
+        return (moving?.effect as KeyframeEffect | null | undefined)?.getKeyframes()[0]?.[property];
+    }
+
+    it("brings the panel into focus under refocus, over the dialog's step on the entrance's curve, in sight by half the way", async () => {
+        const element = await mount(fixture);
+        element.style.setProperty('--ui-motion-enter', 'refocus');
+        element.style.setProperty('--ui-duration-modal', '0.8s');
+        element.style.setProperty('--ui-easing-enter', 'steps(3)');
+
+        await opening(element);
+
+        const panel = getComputedStyle(inner(element));
+
+        expect([
+            panel.transitionProperty,
+            panel.transitionDuration,
+            panel.transitionTimingFunction,
+        ]).toEqual(['filter, opacity', '0.8s, 0.4s', 'steps(3), steps(3)']);
+        expect(
+            [from(element, 'filter'), from(element, 'opacity')],
+            'out of focus and faint',
+        ).toEqual(['blur(8px)', '0']);
+    });
+
+    it("takes the panel out of focus under defocus, gone over the second half of the dialog's step, and closes once it has", async () => {
+        const element = await mount(fixture);
+        element.style.setProperty('--ui-motion-exit', 'defocus');
+        element.style.setProperty('--ui-duration-modal', '0.6s');
+        element.style.setProperty('--ui-easing-exit', 'steps(5)');
+        await open(element);
+
+        const done = closed(element);
+        element.open = false;
+        await element.updateComplete;
+
+        const panel = getComputedStyle(inner(element));
+
+        expect([
+            panel.transitionProperty,
+            panel.transitionDuration,
+            panel.transitionDelay,
+            panel.transitionTimingFunction,
+        ]).toEqual(['filter, opacity', '0.6s, 0.3s', '0s, 0.3s', 'steps(5), steps(5)']);
+        // The scrim goes over the whole step, as the panel's blur does, so the close, which waits
+        // on the panel alone, waits for it too.
+        expect(getComputedStyle(inner(element), '::backdrop').transitionDuration, 'the scrim').toBe(
+            '0.6s',
+        );
+        expect(inner(element).open, 'still up while it goes').toBe(true);
+
+        for (const fade of fades(element)) {
+            fade.finish();
+        }
+
+        expect([panel.filter, panel.opacity], 'out of focus, and gone').toEqual(['blur(8px)', '0']);
+
+        await done;
+
+        expect([inner(element).open, getComputedStyle(inner(element)).filter]).toEqual([
+            false,
+            'none',
+        ]);
+    });
+
+    it('brings the panel back into focus when it is reopened while it goes out of it', async () => {
+        const element = await mount(fixture);
+        element.style.setProperty('--ui-motion-enter', 'refocus');
+        element.style.setProperty('--ui-motion-exit', 'defocus');
+        await open(element);
+
+        element.open = false;
+        await element.updateComplete;
+        element.open = true;
+        await element.updateComplete;
+
+        // The exit runs out and takes its class off again, and the panel comes back into focus.
+        await still(element);
+        await new Promise((resolve) => {
+            setTimeout(resolve, 0);
+        });
+        await still(element);
+
+        const panel = getComputedStyle(inner(element));
+
+        expect(inner(element).open, 'and it never closed').toBe(true);
+        expect([panel.filter, panel.opacity]).toEqual(['none', '1']);
+    });
+
+    it('brings the panel into focus and takes it out of focus under Glass, with no grain', async () => {
+        const element = await themed(glass, 'glass');
+
+        await opening(element);
+
+        expect(from(element, 'filter'), 'coming into focus').toBe('blur(8px)');
+
+        await still(element);
+        const done = closed(element);
+        element.open = false;
+        await element.updateComplete;
+
+        expect(getComputedStyle(inner(element)).transitionDelay, 'going out of it').toBe(
+            '0s, 0.1s',
+        );
+        expect(inner(element).style.filter, 'no grain').toBe('');
+
+        await done;
+
+        expect(inner(element).open).toBe(false);
     });
 });
 
