@@ -267,27 +267,27 @@ export const matrix: Theme = {
  * translucent stands down, and the edges and the toasts go to the text's pole.
  *
  * **Its taste holds the light inside the glass.** Under the pointer a button takes a light where
- * the pointer is, a shadow cast away from it and a band lit along its edge nearest it. At the
+ * the pointer is and a band lit along its edge nearest it, its shadow as it rests. At the
  * focus it keeps a light along its inside, a sheen sweeps across it four times, its ring comes into
  * focus from a blur and blurs away as the focus leaves, and it does not lift. A press springs it
  * back, further in than the default theme's squeeze, and spreads a circle from where it landed in
  * the place of the pressed colour. A field keeps a light along its inside at the focus, a sheen
  * sweeps across it and its ring comes into focus from a blur, its label as it is; in error it holds
  * a light of the danger round it and flashes its fill. Under the pointer a field takes its tint
- * where the pointer is, a shadow cast away from it and a band along its boundary nearest it. A
+ * where the pointer is and a band along its boundary nearest it. A
  * drawn control keeps a light along its inside at the focus, a sheen sweeps under its mark, a
  * switch's excepted, and its ring comes into focus from a blur; in error it holds a light of the
  * danger round it and flashes its fill. Under the pointer it takes its sheen where the pointer is, a
- * switch's excepted again, a shadow cast away from it and a band along its boundary nearest it. A
- * card takes a shadow cast away from the pointer and a band along its boundary nearest it, its fill
+ * switch's excepted again, and a band along its boundary nearest it. A
+ * card takes a band along its boundary nearest the pointer, its shadow as it rests and its fill
  * as it is, so what it holds keeps the light it takes there; at a focus it holds, its tint sweeps
  * across it and a light holds inside its boundary; and it comes out of a fine grain as it arrives,
  * and dissolves into one as it leaves. A toast takes its tint where the pointer is and rises, its
  * edge as it rests; at a focus in
  * it, its tint sweeps across it and a light holds inside its boundary; and it comes into focus as it
- * arrives, and goes out of it as it leaves. A dialog's panel comes out of a grain and dissolves into
- * one, and the page behind it blurs, no scrim laid over the glass. A tooltip's tip comes into focus
- * and goes out of it, as a toast does.
+ * arrives, and goes out of it as it leaves. A dialog's panel comes into focus and goes out of it,
+ * as a toast's does, and the page behind it blurs, no scrim laid over the glass. A tooltip's tip
+ * comes into focus and goes out of it too.
  */
 export const glass: Theme = {
     name: 'glass',
@@ -395,14 +395,17 @@ export const glass: Theme = {
         '--ui-color-pressed': ['#c1c1c1', '#3d3d3d'],
         '--ui-color-surface-muted': ['#f2f2f2', '#141414'],
     },
-    // The review's, read off each page under this theme — RFC 0004, but for the card's lean and
-    // its fill under the pointer, below. Each `none` takes back an effect that would otherwise run
-    // here too: the card's, the page's spotlight here, and every other one an effect the default
-    // theme's taste names.
+    // The review's, read off each page under this theme — RFC 0004, but for the shadow under the
+    // pointer, here, and the card's lean and its fill under the pointer, below. Each `none` takes
+    // back an effect that would otherwise run here too: the card's, the page's spotlight here, and
+    // every other one an effect the default theme's taste names.
     taste: {
         page: {
             'hover-fill': 'spotlight',
-            'hover-shadow': 'cast',
+            // No shadow, though RFC 0004 chose the cast: thrown away from the pointer, it swung
+            // with every move the pointer made, on each control within 96px of it, and drew the eye
+            // from what the pointer was on — judged by eye once it shipped.
+            'hover-shadow': 'none',
             'hover-border': 'edge',
             'focus-move': 'none',
             'focus-fill': 'shimmer',
@@ -428,14 +431,17 @@ export const glass: Theme = {
             switch: { 'hover-border': 'edge' },
             radio: { 'hover-border': 'edge' },
             card: { 'hover-fill': 'none', enter: 'dissolve', exit: 'dissolve' },
-            dialog: { enter: 'dissolve', exit: 'dissolve', backdrop: 'blur' },
+            // The dialog's panel comes into focus and goes out of it, as the tip, the toast, the
+            // open menu and a select's list do here, though RFC 0004 chose the card's grain for it
+            // — chosen by eye once it shipped.
+            dialog: { enter: 'refocus', exit: 'defocus', backdrop: 'blur' },
             tooltip: { enter: 'refocus', exit: 'defocus' },
             menu: { enter: 'refocus', exit: 'defocus' },
             select: { enter: 'refocus', exit: 'defocus' },
             icon: { enter: 'refocus', hover: 'pop' },
             table: { hover: 'frost' },
-            // The toast raised with its boundary as it is at rest, apart from the page's cast and
-            // edge, as RFC 0004 chose.
+            // The toast raised with its boundary as it is at rest, as RFC 0004 chose apart from the
+            // page.
             toast: {
                 'hover-shadow': 'raise',
                 'hover-border': 'none',

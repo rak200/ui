@@ -385,9 +385,9 @@ the effect's name:
 focus, lifts it at the focus, glides the ring over and squeezes and sinks it under a press. Under
 [Matrix](theme.md#matrix) the button tints and glows under the pointer, takes its hover colour and a
 burst at the focus without lifting, its ring glitching there, and shatters under a press, with
-neither a colour nor a sinking shadow. Under [Glass](theme.md#glass) it takes a light, a shadow
-and a band that follow the pointer, keeps a light along its inside at the focus without lifting, a
-sheen sweeping across it and its ring coming into focus there, and a press springs it back and
+neither a colour nor a sinking shadow. Under [Glass](theme.md#glass) it takes a light and a band
+that follow the pointer and no shadow, keeps a light along its inside at the focus without lifting,
+a sheen sweeping across it and its ring coming into focus there, and a press springs it back and
 spreads a circle from where it landed, with no colour of its own.
 
 A choice is inherited, so it reaches as far as the selector it is written under: the page, a region,
@@ -444,7 +444,8 @@ The cast is a shadow on the button that falls away from the pointer, and on a da
 spills round the side the pointer is on. The edge is a band 2px wide on the edge, lit where the
 pointer is nearest, on a layer of its own so the band can be cut to the edge; it takes the place of
 the edge a theme gives the pointer. All three follow only where the pointer can hover and the button
-can be used, never under reduced motion, and the focus wins over all three. The button hands its
+can be used, never under reduced motion, never behind a modal dialog, which leaves only what it
+holds within the pointer's reach, and the focus wins over all three. The button hands its
 control to one internal helper, `follow()` in `src/pointer.ts`, as it draws it.
 
 **The shimmer is a sheen swept across the button**, ten degrees off upright and three quarters as

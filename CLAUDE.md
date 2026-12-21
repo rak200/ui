@@ -288,8 +288,8 @@ explains. This file restates none of them.
   _Measured: which triggers the keys reach_. An element is read by its kind, and asked one
   selector, `:disabled`, which a `<ui-button disabled>` matches; one with `tabindex="-1"` is reached
   inside a widget the arrows move through, by its `role` on what it is drawn in, which is how a
-  `<ui-menu>`'s slotted item is reached. Both walks that climb a tree, here and in
-  `src/console.ts`, step in the loop's header, so a body a slip empties still ends.
+  `<ui-menu>`'s slotted item is reached. Each walk that climbs a tree, here, in `src/console.ts`
+  and in `src/pointer.ts`, steps in the loop's header, so a body a slip empties still ends.
 - **Why `diagnose()` is an entry of its own that reads each element by its tag, and why every story
   and docs example is diagnosed as it mounts** — the docblock on `src/diagnose.ts`,
   `docs/diagnose.md` and RFC 0011. Nothing in the package imports it, so a page that never asks

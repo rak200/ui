@@ -1460,7 +1460,7 @@ describe("the pointer, the focus and a form's moments, under the default theme's
     });
 
     it.each([['ui-checkbox'], ['ui-switch']])(
-        "follows the pointer over a %s under Glass, Glass's edge reaching it over the default theme's none: a band, a cast and its boundary at rest",
+        "follows the pointer over a %s under Glass, Glass's edge reaching it over the default theme's none: a band, no shadow and its boundary at rest",
         async (tag) => {
             const form = await under(`<${tag} label="Notify me"></${tag}>`, glass);
             form.style.setProperty('--ui-duration-state', '0s');
@@ -1485,8 +1485,8 @@ describe("the pointer, the focus and a form's moments, under the default theme's
             expect(frame === null ? '' : getComputedStyle(frame, '::after').opacity, 'a band').toBe(
                 '1',
             );
-            expect(getComputedStyle(control, '::after').boxShadow, 'a shadow cast').toMatch(
-                /^rgba\(0, 0, 0, 0\.3\) /,
+            expect(getComputedStyle(control, '::after').boxShadow, 'no shadow').toMatch(
+                /^rgba\(0, 0, 0, 0\) 0px 0px 0px 0px, /,
             );
         },
     );

@@ -37,9 +37,10 @@ const widgets = new Set([
 /**
  * The element a node is drawn in: the slot it is assigned to, else its parent, else the host of
  * the shadow root it is in. Anything else a node can sit in, a page or a fragment, has no host,
- * which ends the walk below.
+ * which ends a walk up through it. The pointer engine walks it too, to the modal dialog a light
+ * has to be drawn in.
  */
-function drawnIn(node: Element): unknown {
+export function drawnIn(node: Element): unknown {
     return node.assignedSlot ?? node.parentElement ?? (node.getRootNode() as ShadowRoot).host;
 }
 

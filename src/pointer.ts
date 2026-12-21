@@ -26,6 +26,14 @@
  * Kept for good, an answer read under one theme outlived the switch to another: the lights a theme
  * chose followed the pointer under one that chose none.
  *
+ * **Nothing behind a modal dialog takes a light.** While one is open the platform makes the rest of
+ * the page inert, so a pointer event reaches the dialog or what it holds: one over the backdrop is
+ * the dialog's, and an inert element is passed over. The dialog is on the path of every move, and
+ * of the `pointerover` each engine sends as it opens under a pointer that has not moved — measured
+ * in Chromium, Firefox and WebKit. So the engine lights only what is drawn in that dialog, across
+ * the slots and shadow roots between, and lets go of what it lit behind. Measured by distance
+ * alone, a control behind the dialog lit as the pointer passed over the backdrop near it.
+ *
  * **The sheet decides, and this only reads.** A component declares `--ui-fx-follow` on the element,
  * a duration, under the queries of the lights it draws, where the pointer can hover and the control
  * can be used. So nothing follows a pointer that cannot hover, or a control that cannot be used, and
@@ -38,6 +46,7 @@
 import { noChange } from 'lit';
 import { Directive, directive, type ElementPart } from 'lit/directive.js';
 import { kinds, milliseconds } from './motion.js';
+import { drawnIn } from './reach.js';
 
 /** How far from an element the pointer is near it, in pixels: its light comes in and goes over this. */
 const reach = 96;
@@ -71,6 +80,39 @@ let y = Number.NEGATIVE_INFINITY;
 
 /** Whether a frame is already asked for, so a frame writes once however many moves it follows. */
 let pending = false;
+
+/**
+ * Where the pointer can reach a light: the modal dialog on the path of the last pointer event,
+ * which leaves the rest of the page inert behind its backdrop, or the whole page.
+ */
+let scope: Element = document.documentElement;
+
+/**
+ * Reads where the pointer can reach off `event`'s path: into the modal dialog on it, or anywhere.
+ */
+function reached(event: PointerEvent): void {
+    scope =
+        event
+            .composedPath()
+            .find(
+                (target): target is Element =>
+                    target instanceof Element && target.matches(':modal'),
+            ) ?? document.documentElement;
+}
+
+/**
+ * Whether `element` is drawn in {@link scope}, or is it, across every slot and shadow root between.
+ * The step is the loop's own, as the walk in `src/reach.ts` keeps its own.
+ */
+function reachable(element: Element): boolean {
+    for (let node: unknown = element; node instanceof Element; node = drawnIn(node)) {
+        if (node === scope) {
+            return true;
+        }
+    }
+
+    return false;
+}
 
 /** A number held between -1 and 1. */
 function within(value: number): number {
@@ -139,7 +181,7 @@ function frame(): void {
             const box = element.getBoundingClientRect();
 
             boxes.set(element, box);
-            nears.set(element, chosen ? nearness(box) : 0);
+            nears.set(element, chosen && reachable(element) ? nearness(box) : 0);
         }
     }
 
@@ -163,8 +205,9 @@ function schedule(): void {
     }
 }
 
-/** Where the pointer moved to. */
+/** Where the pointer moved to, and where it can reach from there. */
 function moved(event: PointerEvent): void {
+    reached(event);
     x = event.clientX;
     y = event.clientY;
     schedule();
@@ -172,12 +215,18 @@ function moved(event: PointerEvent): void {
 
 /**
  * Has what the sheet chose read again, at the next frame, for each element the pointer has come
- * over: the move that brought it there asks for that frame.
+ * over, and reads where the pointer can reach from there. It asks for that frame itself: a modal
+ * dialog opened under a pointer that has not moved sends this with no move, and the frame lets go
+ * of what was lit behind it.
  */
 function entered(event: PointerEvent): void {
+    reached(event);
+
     for (const target of event.composedPath()) {
         read.delete(target as HTMLElement);
     }
+
+    schedule();
 }
 
 /**
