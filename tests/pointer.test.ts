@@ -504,7 +504,13 @@ describe('a modal dialog over the page', () => {
         move(control, 30, 10);
         await frame();
 
-        const { dialog } = await modal();
+        // A dialog with nothing in it the engine follows, so no element it observes coming onto the
+        // window asks for a frame: only what the platform sends can.
+        const dialog = document.createElement('dialog');
+        document.body.append(dialog);
+        dialog.showModal();
+        await frame();
+        await frame();
 
         // What each engine sends once the dialog is drawn under a still pointer, now over its
         // backdrop: no move.
