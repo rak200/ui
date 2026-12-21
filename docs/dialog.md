@@ -213,6 +213,14 @@ a shortcut — a component that stopped calling `showModal()` would look identic
 What this element adds is the rest: the scroll lock, the accessible name across the shadow
 boundary, an exit that can be seen, and the tokens.
 
+**Nothing behind it follows the pointer.** The lights a theme draws where the pointer is, Glass's
+spotlight and band among them, light only what the dialog holds while it is open, since the page
+behind is inert; what was lit as it opened lets go at once, though the pointer has not moved. This
+holds for a `<dialog>` of your own opened with `showModal()` as well. The internal engine finds the
+dialog on the path of each pointer event, which the platform sends to the dialog or to what it
+holds, and climbs from each light to it with `drawnIn()` in `src/reach.ts`, through the slots and
+shadow roots between.
+
 **No state machine is involved**, here or anywhere in this package.
 [ARCHITECTURE.md](../ARCHITECTURE.md), _Behaviour is delegated_, carries that decision.
 
