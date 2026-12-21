@@ -285,9 +285,9 @@ export const matrix: Theme = {
  * and dissolves into one as it leaves. A toast takes its tint where the pointer is and rises, its
  * edge as it rests; at a focus in
  * it, its tint sweeps across it and a light holds inside its boundary; and it comes into focus as it
- * arrives, and goes out of it as it leaves. A dialog's panel comes out of a grain and dissolves into
- * one, and the page behind it blurs, no scrim laid over the glass. A tooltip's tip comes into focus
- * and goes out of it, as a toast does.
+ * arrives, and goes out of it as it leaves. A dialog's panel comes into focus and goes out of it,
+ * as a toast's does, and the page behind it blurs, no scrim laid over the glass. A tooltip's tip
+ * comes into focus and goes out of it too.
  */
 export const glass: Theme = {
     name: 'glass',
@@ -431,7 +431,10 @@ export const glass: Theme = {
             switch: { 'hover-border': 'edge' },
             radio: { 'hover-border': 'edge' },
             card: { 'hover-fill': 'none', enter: 'dissolve', exit: 'dissolve' },
-            dialog: { enter: 'dissolve', exit: 'dissolve', backdrop: 'blur' },
+            // The dialog's panel comes into focus and goes out of it, as the tip, the toast, the
+            // open menu and a select's list do here, though RFC 0004 chose the card's grain for it
+            // — chosen by eye once it shipped.
+            dialog: { enter: 'refocus', exit: 'defocus', backdrop: 'blur' },
             tooltip: { enter: 'refocus', exit: 'defocus' },
             menu: { enter: 'refocus', exit: 'defocus' },
             select: { enter: 'refocus', exit: 'defocus' },

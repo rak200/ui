@@ -259,6 +259,9 @@ frames in every engine, so a card leans only where you choose `tilt`, as
 0004 chose for it too: the pointer over a control the card holds is over the card too, and the card
 round the control lit as the control did — 1.17:1 to 1.19:1 from its rest in the light scheme, where
 the control moved 1.11:1 to 1.21:1 from its own — so the control's light was no longer its own.
+A dialog's panel comes into focus as it opens and goes out of it as it closes, as the tip, the
+toast, the open menu and a select's list do, though RFC 0004 chose the grain for it:
+`--ui-motion-dialog-enter: dissolve` and `--ui-motion-dialog-exit: dissolve` bring the grain back.
 
 | Component                     | Moment         | Effect     |
 | ----------------------------- | -------------- | ---------- |
@@ -270,8 +273,8 @@ the control moved 1.11:1 to 1.21:1 from its own — so the control's light was n
 | `toast`                       | `hover-border` | `none`     |
 | `toast`                       | `enter`        | `refocus`  |
 | `toast`                       | `exit`         | `defocus`  |
-| `dialog`                      | `enter`        | `dissolve` |
-| `dialog`                      | `exit`         | `dissolve` |
+| `dialog`                      | `enter`        | `refocus`  |
+| `dialog`                      | `exit`         | `defocus`  |
 | `dialog`                      | `backdrop`     | `blur`     |
 | `tooltip`                     | `enter`        | `refocus`  |
 | `tooltip`                     | `exit`         | `defocus`  |
