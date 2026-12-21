@@ -226,9 +226,9 @@ loaded and a video played once a copy, a field in your form submitted with each 
 a passage like this runs, the card carries an inline `filter` of its own — and in pieces a `rotate`
 of nothing — in place of any you wrote there, and gives yours back after.
 
-**Under [Glass](theme.md#glass)** a card casts its shadow away from the pointer and lights a band
-along its boundary nearest it, each as strong as the pointer is near, so they fade as it moves off
-the card; its fill stays as it is. **The card takes no light where the pointer is**: the pointer
+**Under [Glass](theme.md#glass)** a card lights a band along its boundary nearest the pointer, as
+strong as the pointer is near, so it fades as the pointer moves off the card; its shadow and its
+fill stay as they are. **The card takes no light where the pointer is**: the pointer
 over a control the card holds is over the card too, and a spotlight on the card lit the card round
 the control as the control lit, 1.17:1 to 1.19:1 from its rest in the light scheme where the
 control moved 1.11:1 to 1.21:1, so the control's light was no longer its own.
@@ -256,12 +256,12 @@ context and the box what it holds that is fixed is placed in, as Glass's glass d
 **Under Glass, whatever follows the pointer paints the card's glass again on every frame it moves**,
 and the glass of every card it is near: a light comes in from 96px off, so the cards beside the one
 it crosses light too. Measured on a page of nine Glass cards 1.5rem apart, each holding a button,
-with the pointer crossing one: the card's two lights and the button's three took the page from 60
-frames a second to 46 in Chromium on a GPU, and to 13 in Chromium and 8 in Firefox drawing in
-software; a lean on top took them to 42, 11 and 6. Where
+with the pointer crossing one: the card's band and the button's light and band took the page from 60
+frames a second to 55 in Chromium on a GPU, and to 12 in Chromium and 8 in Firefox drawing in
+software; a lean on top took them to 33, 11 and 6. Where
 frames matter more than the lights, in a browser drawing in software above all, choose `none` for
-`hover-fill`, `hover-border` and `hover-shadow`, or `raise` for the last, which rises once as the
-pointer arrives: 60 frames a second on a GPU, and 42 to 45 in software.
+`hover-fill` and `hover-border`, which leaves nothing to follow the pointer: 60 frames a second in
+all three.
 
 The lights that follow the pointer, and the lean, read where it is from an internal engine, which
 follows the card from 96px away as the pointer nears, and nothing under reduced motion, for a
