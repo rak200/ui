@@ -264,9 +264,10 @@ frames matter more than the lights, in a browser drawing in software above all, 
 all three.
 
 The lights that follow the pointer, and the lean, read where it is from an internal engine, which
-follows the card from 96px away as the pointer nears, and nothing under reduced motion or for a
-pointer that cannot hover. The engine is handed its time on the card itself too, so S8 reaches the
-lights: chosen on the one card alone, and not round it, none of them is followed, and none shows.
+follows the card from 96px away as the pointer nears, and nothing under reduced motion, for a
+pointer that cannot hover, or behind a modal dialog. The engine is handed its time on the card
+itself too, so S8 reaches the lights: chosen on the one card alone, and not round it, none of them
+is followed, and none shows.
 
 The effects are drawn by one internal sheet, `surfaceEffects()` in `src/effects.ts`. The card is
 marked by two internal helpers in `src/held.ts`, `held()` bound to its `focusin` and `released()` to
