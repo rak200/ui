@@ -848,6 +848,9 @@ pointer can hover, so it finds the collapse there and follows nothing a touch sc
 asked for less motion would see. It follows a control from 96px out as the pointer nears, as its
 lights fade over 96px as the pointer leaves, and measures only the controls whose sheet chose a
 light, reading each sheet again a second on, since nothing reports that a sheet chose otherwise.
+It lights nothing behind a modal dialog: the platform makes the page behind inert, so every pointer
+event reaches the dialog, which the engine finds on the event's path and lights only what is drawn
+in.
 **So is the ripple**, a circle the sheet draws and the script starts
 as a press lands, on the time and curve the sheet hands it: a click is over before an effect drawn
 under `:active` could play out, and RFC 0004's S7 measured it cut short.

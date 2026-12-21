@@ -68,6 +68,62 @@ function move(control: HTMLElement, x: number, y: number): void {
     );
 }
 
+/**
+ * The pointer moving to `x`, `y` in `control`'s own pixels, sent to `target`, as the platform sends
+ * a move to what is under the pointer: to a modal dialog over its backdrop.
+ */
+function moveOver(target: Element, control: HTMLElement, x: number, y: number): void {
+    const box = control.getBoundingClientRect();
+
+    target.dispatchEvent(
+        new PointerEvent('pointermove', {
+            bubbles: true,
+            composed: true,
+            clientX: box.left + x,
+            clientY: box.top + y,
+        }),
+    );
+}
+
+/**
+ * A modal dialog drawn as a component draws one: a `<dialog>` in a shadow root, opened with
+ * `showModal()`, that slots what its host holds — a paragraph, and a control a sheet chose a light
+ * for, drawn in a shadow root of its own as a button draws its control — handed to the engine.
+ */
+async function modal(): Promise<{
+    readonly dialog: HTMLDialogElement;
+    readonly text: HTMLElement;
+    readonly held: HTMLButtonElement;
+}> {
+    const host = document.createElement('div');
+    const tree = host.attachShadow({ mode: 'open' });
+    const text = document.createElement('p');
+    const drawn = document.createElement('div');
+    const own = drawn.attachShadow({ mode: 'open' });
+
+    tree.innerHTML = '<dialog><slot></slot></dialog>';
+    own.innerHTML = '<button>Held</button>';
+    text.textContent = 'Inside';
+    host.append(text, drawn);
+    document.body.append(host);
+
+    const dialog = tree.querySelector('dialog');
+    const held = own.querySelector('button');
+
+    if (dialog === null || held === null) {
+        throw new Error('the fixture drew no dialog');
+    }
+
+    held.style.cssText =
+        'display: block; box-sizing: border-box; width: 100px; height: 40px; margin: 0';
+    held.style.setProperty('--ui-fx-follow', '240ms');
+    dialog.showModal();
+    follow(held);
+    await seen(held);
+
+    return { dialog, text, held };
+}
+
 /** What the engine has handed the control: how near, the offset across and down, and the point. */
 function handed(control: HTMLElement): readonly string[] {
     return ['near', 'nx', 'ny', 'x', 'y'].map((name) =>
@@ -411,5 +467,63 @@ describe('the pointer engine', () => {
         await frame();
 
         expect(handed(span)).toEqual(['1', '-0.4', '-0.5', '30px', '10px']);
+    });
+});
+
+describe('a modal dialog over the page', () => {
+    it('lights nothing behind it, and lets go of what was lit there, however near the pointer is', async () => {
+        const control = await mount();
+
+        move(control, 30, 10);
+        await frame();
+
+        expect(handed(control)[0], 'lit before it opens').toBe('1');
+
+        const { dialog } = await modal();
+
+        // A move over the backdrop, which the platform sends to the dialog, at the control's point.
+        moveOver(dialog, control, 30, 10);
+        await frame();
+
+        expect(handed(control)[0], 'behind it').toBe('0');
+    });
+
+    it('lights what it holds, across the slots and the shadow roots it is drawn through', async () => {
+        const { text, held } = await modal();
+
+        // Sent to the paragraph it holds, which lies deeper than the dialog on the event's path.
+        moveOver(text, held, 30, 10);
+        await frame();
+
+        expect(handed(held)).toEqual(['1', '-0.4', '-0.5', '30px', '10px']);
+    });
+
+    it('lets go of what was lit behind it as it opens under a pointer that has not moved', async () => {
+        const control = await mount();
+
+        move(control, 30, 10);
+        await frame();
+
+        const { dialog } = await modal();
+
+        // What each engine sends once the dialog is drawn under a still pointer, now over its
+        // backdrop: no move.
+        dialog.dispatchEvent(new PointerEvent('pointerover', { bubbles: true, composed: true }));
+        await frame();
+
+        expect(handed(control)[0]).toBe('0');
+    });
+
+    it('lights the page again once it has closed', async () => {
+        const control = await mount();
+        const { dialog } = await modal();
+
+        moveOver(dialog, control, 30, 10);
+        await frame();
+        dialog.close();
+        move(control, 30, 10);
+        await frame();
+
+        expect(handed(control)).toEqual(['1', '-0.4', '-0.5', '30px', '10px']);
     });
 });
