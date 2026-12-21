@@ -1291,7 +1291,7 @@ describe("the pointer and a focus in it, under each theme's taste", () => {
 
         await userEvent.hover(element);
 
-        expect(getComputedStyle(layer(element, 'shadow')).boxShadow, 'raised, not cast').toContain(
+        expect(getComputedStyle(layer(element, 'shadow')).boxShadow, 'raised').toContain(
             'rgba(0, 0, 0, 0.35) 0px 12px 28px -8px',
         );
         expect(getComputedStyle(layer(element, 'border')).backgroundImage, 'no edge').toBe('none');

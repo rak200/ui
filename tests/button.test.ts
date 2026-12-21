@@ -3490,7 +3490,7 @@ describe("the effects Glass's taste names", () => {
         },
     );
 
-    it("follows the pointer where Glass's taste runs: a light, a shadow and a band", async () => {
+    it("follows the pointer where Glass's taste runs: a light and a band, and no shadow", async () => {
         const style = document.createElement('style');
         style.textContent = tokenStyleSheet() + themeStyleSheet(glass);
         document.body.append(style);
@@ -3510,7 +3510,7 @@ describe("the effects Glass's taste names", () => {
         expect(getComputedStyle(inner(element), '::after').backgroundImage, 'spotlight').toMatch(
             /^radial-gradient/,
         );
-        expect(moved(element)[0], 'cast').toMatch(/px/);
+        expect(moved(element)[0], 'no shadow').toBe('none');
     });
 
     /** The pointer's primary button going down over the button at `x`, `y` in its own pixels. */
@@ -3692,6 +3692,21 @@ describe("the effects Glass's taste names", () => {
         // The spotlight leaves the fill under the pointer, and the ripple takes the pressed
         // colour's place: the fill stays as it rests.
         expect(background(element), 'no pressed colour').toBe(resting);
+    });
+
+    it("takes the default theme's raise back under the pointer where Glass's taste runs, and casts no shadow", async () => {
+        const style = document.createElement('style');
+        style.textContent = tokenStyleSheet() + themeStyleSheet(glass);
+        document.body.append(style);
+        const element = await still('<ui-button variant="secondary">Cancel</ui-button>');
+
+        await userEvent.hover(inner(element));
+
+        expect(moved(element)[0], "the default theme's raise").not.toBe('none');
+
+        element.parentElement?.setAttribute('data-ui-theme', glass.name);
+
+        expect(moved(element)[0], "Glass's").toBe('none');
     });
 });
 

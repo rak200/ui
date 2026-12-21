@@ -396,7 +396,7 @@ child: unstyled, passed over by the keys, and a button no menu claims.
 **The trigger answers as the secondary button it is.** It takes every effect a
 [`<ui-button>`](button.md#motion) answers the pointer, the focus and a press with — the raise, the
 lift, the ring's glide, the squeeze and the sink under the default theme; the tint, the glow, the
-burst, the glitch and the shatter under Matrix; the spotlight, the cast, the edge, the inner light,
+burst, the glitch and the shatter under Matrix; the spotlight, the edge, the inner light,
 the shimmer, the refocus, the spring and the ripple under Glass. They are drawn by the same sheet,
 in the same colours and on the same layers, and the suite measures the trigger against a secondary
 button in every state rather than trusting the two to agree.
