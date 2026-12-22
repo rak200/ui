@@ -232,13 +232,10 @@ describe('ui-dialog', () => {
 });
 
 /**
- * The half of a modal that is invisible until it is missing.
- *
- * Every one of these is the platform's, and that is the point: they are asserted here
- * because *delegating* them is the design decision, and a component that stopped calling
- * `showModal()` would look identical and trap nobody.
+ * Where the focus starts, which the element places: the walk that finds it is `src/start.ts`'s, and
+ * its rules are held in that suite. #492
  */
-describe('focus', () => {
+describe('where the focus starts', () => {
     it('moves focus into the dialog on open', async () => {
         const element = await mount(fixture);
 
@@ -247,6 +244,79 @@ describe('focus', () => {
         expect(document.activeElement?.id).toBe('confirm');
     });
 
+    it('hands it to what is marked autofocus, and to no control on the way', async () => {
+        const element = await mount(`
+            <ui-dialog id="dialog">
+                <h2 slot="title">Rename the project</h2>
+                <ui-input id="name" label="Name"></ui-input>
+                <ui-button slot="actions" id="cancel" autofocus>Cancel</ui-button>
+            </ui-dialog>
+        `);
+        const heard: string[] = [];
+        const hear = (event: FocusEvent): void => {
+            heard.push((event.target as Element).id);
+        };
+
+        document.addEventListener('focusin', hear);
+        onTestFinished(() => {
+            document.removeEventListener('focusin', hear);
+        });
+        await open(element);
+
+        // A field the reader never went to would be blurred as the focus went on, which a form's
+        // page may read as one left empty.
+        expect(heard).toEqual(['dialog', 'cancel']);
+    });
+
+    it('keeps it on the dialog where nothing in it takes it', async () => {
+        const element = await mount(
+            '<ui-dialog><h2 slot="title">Saved</h2><p>Nothing to press.</p></ui-dialog>',
+        );
+
+        await open(element);
+
+        expect(element.shadowRoot?.activeElement).toBe(inner(element));
+    });
+
+    it('leaves a dialog shown again scrolled where the reader left it', async () => {
+        // As a <dialog> does, where no control takes the focus and with it the scroll.
+        const element = await mount(
+            '<ui-dialog><p style="min-block-size: 3000px">A long read.</p></ui-dialog>',
+        );
+
+        await open(element);
+        inner(element).scrollTop = 120;
+        expect(inner(element).scrollTop, 'the panel scrolls').toBe(120);
+        await close(element);
+        await open(element);
+
+        expect(inner(element).scrollTop).toBe(120);
+    });
+
+    it('moves it in where the dialog joins the page open, with what it holds', async () => {
+        // The field draws after the dialog has opened, and the native button is there at once.
+        const element = await mount(`
+            <ui-dialog open>
+                <h2 slot="title">Rename the project</h2>
+                <ui-input id="name" label="Name"></ui-input>
+                <button slot="actions" id="save">Save</button>
+            </ui-dialog>
+        `);
+
+        await still(element);
+
+        expect(document.activeElement?.id).toBe('name');
+    });
+});
+
+/**
+ * The half of a modal that is invisible until it is missing.
+ *
+ * Every one of these is the platform's, and that is the point: they are asserted here
+ * because *delegating* them is the design decision, and a component that stopped calling
+ * `showModal()` would look identical and trap nobody.
+ */
+describe('focus', () => {
     it('returns focus to whatever opened it — the half everyone forgets', async () => {
         const element = await mount(fixture);
         const trigger = document.querySelector('#trigger');

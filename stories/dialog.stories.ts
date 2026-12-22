@@ -83,13 +83,16 @@ export const Confirm: StoryObj<DialogArgs> = {};
  * sideways as it stops. `<dialog>` gives a modal the top layer, an inert background and a
  * focus trap; holding the page still is the one piece of modality it leaves to the
  * component, and this is the story that shows it doing so.
+ *
+ * Its title is marked `autofocus`, so the text opens at its start. The focus would otherwise start
+ * on `Close`, the one control it holds, and scroll the panel to its foot.
  */
 export const Long: StoryObj<DialogArgs> = {
     render: ({ title }): TemplateResult => html`
         <div>
             <ui-button @click=${opens}>Read the terms</ui-button>
             <ui-dialog>
-                <h2 slot="title">${title}</h2>
+                <h2 slot="title" tabindex="-1" autofocus>${title}</h2>
                 ${Array.from(
                     { length: 12 },
                     (_, index) =>

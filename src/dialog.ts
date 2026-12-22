@@ -3,9 +3,13 @@ import { kinds, query } from './motion.js';
 import { enter, exit, mend } from './passage.js';
 import { rain } from './rain.js';
 import { reference } from './reference.js';
+import { start } from './start.js';
 
 /** The class the exit is carried by, on the dialog for exactly as long as the exit runs. */
 const closing = 'closing';
+
+/** The class that keeps what the dialog holds out of sight, on it while `showModal()` runs. */
+const opening = 'opening';
 
 /** The query each of the panel's effects is drawn under: the consumer's choice, else a taste. */
 const drawn = query('dialog');
@@ -172,9 +176,10 @@ function idle(then: () => void): void {
  * It delegates to a real `<dialog>` and opens it with `showModal()`, which is what makes
  * the top layer, the inert background, the focus trap, <kbd>Esc</kbd> and — the half
  * everyone forgets — **focus returning to whatever opened it** the platform's job rather
- * than this file's. What is written here is the part the platform leaves out: the scroll
- * lock, the accessible name across the shadow boundary, an exit that can be seen, and the close a
- * form in it asks for, which the platform makes only for a form inside a `<dialog>`.
+ * than this file's. What is written here is the part the platform leaves out: where the focus
+ * starts in what is slotted, the scroll lock, the accessible name across the shadow boundary, an
+ * exit that can be seen, and the close a form in it asks for, which the platform makes only for a
+ * form inside a `<dialog>`.
  *
  * A state machine over a `<div>` would mean giving up the top layer to re-acquire a focus
  * trap the user agent already enforces — see `ARCHITECTURE.md`, *Behaviour is delegated*
@@ -513,9 +518,20 @@ export class UiDialog extends LitElement {
             }
         }
 
-        /* showModal() focuses the dialog itself when nothing inside it can take focus,
-           and a focused thing with no ring is the most common way a component stops being
-           usable by keyboard. */
+        /* No frame is drawn while the class is on: #enter puts it on for showModal() alone,
+           and says why. The panel scrolls nothing meanwhile: a scroller with nothing in it
+           goes back to its start, and a dialog shown again is where the reader left it. */
+        dialog.opening {
+            overflow: visible;
+        }
+
+        dialog.opening slot {
+            display: none;
+        }
+
+        /* The dialog keeps the focus itself when nothing inside it takes it, and a focused
+           thing with no ring is the most common way a component stops being usable by
+           keyboard. */
         dialog:focus-visible {
             outline: 2px solid ${reference('--ui-color-focus')};
             outline-offset: 2px;
@@ -805,14 +821,31 @@ export class UiDialog extends LitElement {
      * no inert background, no focus trap and no focus restoration. It is the one way to
      * get something that looks modal and traps nobody — which is why this host's `open` is
      * never bound onto the inner element's.
+     *
+     * **Where the focus starts is the one part of it this places itself**, through `start()`. The
+     * platform looks for it in the `<dialog>`'s own tree, where there are three slots and nothing a
+     * host wrote, so Firefox and WebKit left it on the `<dialog>`; Chromium looks through the slots,
+     * and passed by an `autofocus` written on a component. #492
      */
     #enter(): void {
-        this.#dialog.showModal();
+        const dialog = this.#dialog;
+
+        // Out of sight for the length of the call, what the dialog holds takes no focus, so every
+        // engine leaves it on the <dialog>, for start() to move from there. Given to a control
+        // first and then taken to another, it would blur a field the reader never went to, which a
+        // form's page may read as one left empty. Out of sight rather than inert: all it holds
+        // inherits inertness, so its style was worked out twice, and a dialog of 2000 elements
+        // took up to twice as long to open, measured.
+        dialog.classList.add(opening);
+        dialog.showModal();
+        dialog.classList.remove(opening);
+
         hold();
         // The entrance a sheet cannot draw, where the dialog's chose one: its pieces or its grain,
         // on the panel the top layer has laid out by now.
-        enter(this.#dialog);
+        enter(dialog);
         this.#rain();
+        start(dialog);
     }
 
     /**

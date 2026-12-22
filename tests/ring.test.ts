@@ -50,6 +50,20 @@ function mount(): Controls {
     return controls;
 }
 
+/**
+ * A box after `control` that takes a script's focus and draws a ring of its own, as a dialog does
+ * before it hands the focus to what it holds.
+ */
+function passage(control: Element): HTMLElement {
+    const box = document.createElement('div');
+
+    box.tabIndex = -1;
+    box.textContent = 'Between';
+    control.after(box);
+
+    return box;
+}
+
 /** The page's flown ring, which the first flight makes. */
 function flown(): HTMLElement {
     const ring = document.querySelector<HTMLElement>('[data-ui-ring]');
@@ -243,6 +257,34 @@ describe('the ring the page flies', () => {
         await userEvent.tab();
         from.blur();
         await userEvent.tab();
+
+        expect(aloft()).toBe(false);
+    });
+
+    it('flies on with a focus a script hands on at once, from the ring the reader saw', async () => {
+        const { from, to } = mount();
+        const between = passage(from);
+
+        await userEvent.tab();
+        between.focus();
+        to.focus();
+        await hold(0);
+
+        const start = around(from, 0);
+
+        laid().forEach((value, index) => {
+            expect(value, String(index)).toBeCloseTo(start[index] ?? 0, 3);
+        });
+    });
+
+    it('flies nothing with a focus handed on where the last ring seen was not headed', async () => {
+        const { from, to } = mount();
+        const between = passage(from);
+
+        await userEvent.tab();
+        from.blur();
+        between.focus();
+        to.focus();
 
         expect(aloft()).toBe(false);
     });

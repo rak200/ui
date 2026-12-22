@@ -28,6 +28,10 @@
  * WebKit dispatched the arrival 36ms to 65ms after the departure, measured for RFC 0004, so a time
  * is too short there and long enough elsewhere to fly from a focus that went nowhere.
  *
+ * **A focus a script hands on at once leaves no ring where it passed**, since nothing was drawn
+ * there: a dialog has the focus as it opens and hands it to what it holds in the same run of
+ * script, so the ring flies there from the button that opened it, and not from round the panel.
+ *
  * **A glitch shakes the control's own ring**, wherever the focus came from: jumped a pixel or three
  * each way at each step, split three times into two lines thrown either way, and back where the
  * control's ring is before it lands. Drawn a frame at a time from the flight's clock, as the glide
@@ -130,6 +134,9 @@ const collapsed = 0.01;
 
 /** The control the reader can see the focus on, while it has it. */
 let seen: Element | undefined;
+
+/** What the focus reached in the run of script still going, before anything could be drawn there. */
+let passing: Element | undefined;
 
 /** What the focus went to as it left the ring the reader saw last. */
 let towards: EventTarget = nowhere;
@@ -298,6 +305,10 @@ function heardIn(event: FocusEvent): void {
     const target = event.composedPath()[0] as Element;
 
     seen = target.matches(':focus-visible') ? target : undefined;
+    passing = target;
+    queueMicrotask(() => {
+        passing = undefined;
+    });
 }
 
 /** Where the focus left a ring the reader saw, and what it went to. */
@@ -317,6 +328,11 @@ function heardOut(event: FocusEvent): void {
         flying.end();
         towards = to;
         ringed = () => now;
+    } else if (target === passing) {
+        // Handed on by the script that put it there: the ring that was to fly here flies on with it.
+        if (event.composedPath().includes(towards)) {
+            towards = to;
+        }
     } else if (target === seen) {
         towards = to;
         // Not where it is no longer drawn: a closed dialog's control is a box of nothing.

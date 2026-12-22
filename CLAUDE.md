@@ -58,6 +58,7 @@ src/
 ├── ripple.ts        # the press's ripple — internal, a circle the sheet draws and a press starts
 ├── shatter.ts       # the press's shatter — internal, a filter over the button it breaks
 ├── stack.ts         # the toaster's stack — internal, how its toasts spring into their place
+├── start.ts         # where the focus starts — internal, in a dialog or a popover that takes it in
 ├── state.ts         # what a field saves to be restored — internal, marked so it knows its own
 ├── submit.ts        # a form's implicit submission — internal, Enter handed on from a field's control
 ├── select.ts        # <ui-select>, <ui-option>, <ui-optgroup> — the box, the caret, and choices
@@ -109,6 +110,7 @@ tests/               # mirrors src/, one test file per unit
 ├── ripple.test.ts
 ├── shatter.test.ts
 ├── stack.test.ts
+├── start.test.ts
 ├── state.test.ts
 ├── submit.test.ts
 ├── select.test.ts
@@ -439,9 +441,9 @@ explains. This file restates none of them.
   `UiPopover` in `src/popover.ts`, [ARCHITECTURE.md](ARCHITECTURE.md)'s paragraph on it, and
   `docs/popover.md`. It is the menu's arrangement, and its trigger is a secondary button's box
   written out and measured against one, as the menu's is; the panel is as wide as what it holds, so
-  it turns at the screen's edge. `enter()` asks the platform what takes the focus by focusing, and
-  a `beforetoggle` reading of `:focus-within` replaces the menu's Escape flag, which a menu in the
-  panel would have left set.
+  it turns at the screen's edge. `enter()` in `src/start.ts` asks the platform what takes the focus
+  by focusing, and a `beforetoggle` reading of `:focus-within` replaces the menu's Escape flag,
+  which a menu in the panel would have left set.
 - **Why `ui-slider` settles its value on a range the page never draws, and writes what its thumb
   and track are drawn in on the range it draws** — the docblocks on `UiSlider`, `share()` and the
   sheet in `src/slider.ts`, [ARCHITECTURE.md](ARCHITECTURE.md)'s paragraph on it, and

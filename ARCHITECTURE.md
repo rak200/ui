@@ -234,6 +234,19 @@ own dialog does not: shown as a popover it focused itself, and never what is slo
 read as the panel starts to close, so an Escape that closes a menu in the panel decides nothing,
 where the menu's own reading, a flag Escape sets, would have kept one for the panel's next close.
 
+**Where the focus starts in a dialog is the one part of `showModal()` the element does not leave to
+the platform** (#492). The HTML standard looks for it among what the `<dialog>` holds in its own
+tree, and what a host writes is slotted, in another: Firefox 155 and WebKit 26.5 left the focus on
+the `<dialog>`, a <kbd>Tab</kbd> short of the first control, and Chromium 153 looked through the
+slots but passed by an `autofocus` on a component. The standard's rule is an open question,
+whatwg/html#9245, so the element waits for none of the three: it takes the focus to what is marked
+`autofocus`, else to where <kbd>Tab</kbd> would first stop, by the walk a popover's dialog takes it
+by, `src/start.ts`. What it holds is out of sight while `showModal()` runs, so the platform gives
+the focus to the `<dialog>` and to no control the reader is not headed for: a field focused and left
+on the way would be blurred, which a form's page may read as one left empty. A dialog longer than
+the screen opens at its first control, as the platform's does, and a title marked `autofocus` is how
+a host opens it at its start, which is the APG's advice.
+
 **A progress and a meter keep their element and draw their own fill.** `<ui-progress>` and
 `<ui-meter>` render the platform's `<progress>` and `<meter>`, so the role, the value a reader hears
 and the indeterminate state stay the platform's. What the platform draws there does not survive a
