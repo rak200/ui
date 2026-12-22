@@ -379,6 +379,10 @@ entrance, typing and all, and it moves from the other's place by its middle and 
 trigger, over `--ui-duration-overlay` on `--ui-easing-move`. Only a tip still on the page hands
 over, and `none` lets each tip come and go as it would.
 
+**Nothing a tip covers follows the pointer**, as under [a menu's panel](menu.md#motion): the lights
+a theme draws where the pointer is go out under the tip and light again once it has gone. The
+trigger beside it keeps its own, and keeps it while the pointer is on the tip.
+
 ## Styling
 
 Every value is a [token](tokens.md); nothing here is hardcoded.

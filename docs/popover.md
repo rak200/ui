@@ -134,3 +134,7 @@ The trigger's light under the pointer moves on `--ui-duration-state`, which the 
 collapse takes to nothing, and the panel comes and goes at once. The trigger answering the button's
 effects, and the panel's entrance and exit, are RFC 0013's, and reach the popover in a pull request
 of their own.
+
+**Nothing the open panel covers follows the pointer**, as under [a menu's](menu.md#motion): the
+lights a theme draws where the pointer is go out under it and light again once it has closed. What
+the panel holds, a `<ui-button>` among it, is lit as it is anywhere.

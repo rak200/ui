@@ -411,8 +411,8 @@ distance. The spotlight is the field's tint rather than the button's light, sinc
 stronger darkened the ground under the placeholder past 4.5:1. The band is drawn on the layer round
 the box, the one an error's border draws on, and leaves it to a field in error. All three follow
 only where the pointer can hover and can change the field, never under reduced motion, never behind
-a modal dialog, and the focus wins over all three. The box is handed to `follow()` from
-`src/pointer.ts` as it is drawn.
+a modal dialog or under [an open panel](menu.md#motion), a tip, a toast or a select's list, and the
+focus wins over all three. The box is handed to `follow()` from `src/pointer.ts` as it is drawn.
 
 **The label's accent has a fifth of the text in it**, so it clears 4.5:1 in every theme and scheme,
 where the accent alone fell under it. **The flash mixes a fifth of the danger into the fill** rather

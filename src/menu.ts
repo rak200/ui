@@ -1,7 +1,7 @@
 import { LitElement, css, html, unsafeCSS, type CSSResult, type TemplateResult } from 'lit';
 import { Description } from './description.js';
 import { buttonEffects, panelEffects, pressed, type Panel } from './effects.js';
-import { follow } from './pointer.js';
+import { cover, follow } from './pointer.js';
 import { reference } from './reference.js';
 import { arrive, watch } from './ring.js';
 
@@ -966,6 +966,9 @@ export class UiMenu extends LitElement {
         const items = slot();
         items.addEventListener('slotchange', this.#wire);
         panel.append(items);
+        // What the panel lies over takes no light that follows the pointer, and the trigger beside it
+        // keeps its own.
+        cover(panel);
 
         // Where a context menu's panel hangs from: empty, so it says nothing, and a popover of its
         // own, shown in the top layer as the menu first opens and kept there.

@@ -426,6 +426,15 @@ and its overlay, which Firefox and WebKit do not honour for a popover, so there 
 once. In an engine without container style queries the panel opens and closes at once and the caret
 turns as it always did.
 
+**Nothing the open panel covers follows the pointer.** The lights a theme draws where the pointer
+is, Glass's spotlight and band among them, go out on what lies under the panel, whose glass would
+let them through, and light again once it has closed, though the pointer has not moved. What stands
+beside the panel keeps its light by how near the pointer is, the trigger first. What the panel
+covers a part of, as a card the menu is in, goes dark while the panel lies over the part of it
+nearest the pointer, and is lit while the pointer is on the rest. A submenu's panel and a context
+menu's count as any other. The menu hands its panel to one internal helper, `cover()` in
+`src/pointer.ts`, as it is made.
+
 ## Styling
 
 Every value is a [token](tokens.md); nothing here is hardcoded.

@@ -4,7 +4,7 @@ import { cdp, userEvent } from 'vitest/browser';
 // which needs the same line for the same reason.
 import type {} from '@vitest/browser-playwright';
 import { expectAccessible } from './a11y.js';
-import { pointTo } from './pointing.js';
+import { lightUnder, near, pointAway, pointTo } from './pointing.js';
 import { mountStory } from './stories.js';
 import meta, {
     BesideAnInput,
@@ -1564,6 +1564,34 @@ describe('the list, where the engine hands it to the page', () => {
  * alone would stop being marked — for the people who turned the mode on to see states more
  * clearly.
  */
+describe('the lights that follow the pointer, under the list', () => {
+    afterEach(pointAway);
+
+    it('go out while it is open, and light again once it has closed', async () => {
+        const element = select(await mount(fixture));
+
+        // By the keys: a pointer would hand the engine a point of its own.
+        box(element).focus();
+        await userEvent.keyboard('{Enter}');
+
+        expect(box(element).matches(':open'), 'the list is open').toBe(true);
+
+        const light = lightUnder(option(element, 'usd').getBoundingClientRect());
+
+        await pointTo(light, 5, 5);
+
+        expect(near(light), 'under it').toBe(0);
+
+        await userEvent.keyboard('{Escape}');
+        await expect
+            .poll(() => option(element, 'usd').checkVisibility(), { message: 'closed' })
+            .toBe(false);
+        await pointTo(light, 5, 5);
+
+        expect(near(light), 'closed').toBe(1);
+    });
+});
+
 describe('the list under forced colors', () => {
     async function forcedColors(active: boolean): Promise<void> {
         await cdp().send('Emulation.setEmulatedMedia', {

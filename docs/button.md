@@ -445,8 +445,9 @@ spills round the side the pointer is on. The edge is a band 2px wide on the edge
 pointer is nearest, on a layer of its own so the band can be cut to the edge; it takes the place of
 the edge a theme gives the pointer. All three follow only where the pointer can hover and the button
 can be used, never under reduced motion, never behind a modal dialog, which leaves only what it
-holds within the pointer's reach, and the focus wins over all three. The button hands its
-control to one internal helper, `follow()` in `src/pointer.ts`, as it draws it.
+holds within the pointer's reach, never under [an open panel](menu.md#motion), a tip, a toast or a
+select's list, and the focus wins over all three. The button hands its control to one internal
+helper, `follow()` in `src/pointer.ts`, as it draws it.
 
 **The shimmer is a sheen swept across the button**, ten degrees off upright and three quarters as
 wide as the button, four rounds of `--ui-duration-loop` and then at rest before the start: a focus
