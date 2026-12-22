@@ -14,6 +14,7 @@ import '@rak200/ui';
 - [Slots](#slots)
 - [`open`](#open)
 - [`alert`](#alert)
+- [Where the focus starts](#where-the-focus-starts)
 - [`show()` and `close()`](#show-and-close)
 - [Opened from markup](#opened-from-markup)
 - [Closed by its form](#closed-by-its-form)
@@ -91,6 +92,49 @@ so it can say the dialog is an alert rather than a dialog. Reflected.
 in and comes back as a dialog's does, <kbd>Esc</kbd> dismisses it, as the APG lets an alert dialog
 be dismissed, and the page is held behind it. It takes no light dismissal, as no dialog here does.
 What a screen reader says of it is measured by a person, on `tests/manual/dialog-alert.html`.
+
+**Let the focus start on the choice that undoes nothing**, `Cancel` above, as the APG asks: write it
+first, or [mark it `autofocus`](#where-the-focus-starts).
+
+## Where the focus starts
+
+```html
+<ui-dialog>
+  <h2 slot="title">Invite a colleague</h2>
+  <p>They see every project. <a href="#roles">What a role can do</a></p>
+  <ui-input label="Email" name="email" type="email" autofocus></ui-input>
+  <ui-button slot="actions">Invite</ui-button>
+</ui-dialog>
+```
+
+**As the dialog opens, the focus goes to the element you mark `autofocus`**, an element of this
+package or any other of yours. Where you mark none, it goes to the first control the dialog holds,
+in the order it is drawn: the title's, the body's, then the actions'. That is where <kbd>Tab</kbd>
+would first stop, so a control that is disabled or out of sight is passed by, marked or not, and a
+set of radios takes it on the one chosen. Where nothing in the dialog takes the focus, the dialog
+does.
+
+**A long dialog is one to mark.** The browser scrolls to what takes the focus, so a dialog whose
+one button is at its foot opens there, as a `<dialog>` of yours would. The APG's answer is to start
+on the title, which `tabindex="-1"` lets take the focus and keeps out of the way of
+<kbd>Tab</kbd>:
+
+```html
+<ui-dialog>
+  <h2 slot="title" tabindex="-1" autofocus>Terms of service</h2>
+  <p>A long text.</p>
+  <ui-button slot="actions">Close</ui-button>
+</ui-dialog>
+```
+
+**The element places it, the same in every engine.** The platform looks for it in the `<dialog>`'s
+own tree, and what you write is slotted, in yours: Firefox 155 and WebKit 26.5 left it on the
+`<dialog>`, and Chromium 153 found the first control but passed by an `autofocus` on an element of
+this package. So the element moves it itself, by `start()` in `src/start.ts`, straight from the
+`<dialog>`: no control but the one it lands on hears a focus as the dialog opens.
+
+**A dialog that joins the page open waits a frame** where something in it has yet to draw, with the
+focus on the `<dialog>` meanwhile. If your page has moved it somewhere else by then, it stays there.
 
 ## `show()` and `close()`
 
@@ -205,13 +249,13 @@ a shortcut — a component that stopped calling `showModal()` would look identic
 | Top layer, above everything        | `showModal()` — no `z-index` anywhere                   |
 | Background inert                   | enforced by the user agent, not by a JS trap            |
 | Focus trap                         | the same                                                |
-| Focus moves in on open             | the first focusable in the dialog                       |
 | **Focus returns to the trigger**   | the platform remembers what was focused                 |
 | <kbd>Esc</kbd> dismisses           | the `cancel` event, which this element runs its exit on |
 | `aria-modal` and the `dialog` role | implicit in a modal `<dialog>`                          |
 
-What this element adds is the rest: the scroll lock, the accessible name across the shadow
-boundary, an exit that can be seen, and the tokens.
+What this element adds is the rest: [where the focus starts](#where-the-focus-starts) in what you
+slotted, the scroll lock, the accessible name across the shadow boundary, an exit that can be seen,
+and the tokens.
 
 **Nothing behind it follows the pointer.** The lights a theme draws where the pointer is, Glass's
 spotlight and band among them, light only what the dialog holds while it is open, since the page

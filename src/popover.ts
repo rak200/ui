@@ -1,6 +1,7 @@
 import { LitElement, css, html, type TemplateResult } from 'lit';
 import { Description } from './description.js';
 import { reference } from './reference.js';
+import { enter } from './start.js';
 
 /** What a popover is to a reader: a disclosure, the default, or a dialog that is not modal. */
 export type PopoverKind = 'disclosure' | 'dialog';
@@ -16,38 +17,6 @@ function write(element: Element, name: string, value: string | undefined): void 
     } else {
         element.setAttribute(name, value);
     }
-}
-
-/**
- * Focuses the first element among `elements`, or drawn under them, that Tab stops at, in the order
- * they are drawn: a shadow root where its host draws it, a slot by what it was given or by what it
- * falls back to. Says whether one took the focus.
- *
- * **The platform says what takes the focus**, by taking it or not: only an element at a tab stop of
- * its own is asked, and a disabled control, a link with no address or a field hidden from the page
- * refuses, so the walk goes on past it.
- */
-function enter(elements: Iterable<Element>): boolean {
-    for (const element of elements) {
-        if (element instanceof HTMLElement && element.tabIndex >= 0) {
-            element.focus();
-
-            if (element.matches(':focus')) {
-                return true;
-            }
-        }
-
-        const drawn =
-            element instanceof HTMLSlotElement
-                ? element.assignedElements({ flatten: true })
-                : (element.shadowRoot ?? element).children;
-
-        if (enter(drawn)) {
-            return true;
-        }
-    }
-
-    return false;
 }
 
 /**
