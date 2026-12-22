@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.9.11](https://github.com/rak200/ui/compare/0.9.10...0.9.11) (2026-12-22)
+
+
+### Features
+
+* **dialog:** the panel can come into focus and go out of it, and under Glass it does ([#573](https://github.com/rak200/ui/issues/573)) ([5d2f7eb](https://github.com/rak200/ui/commit/5d2f7eb6ae41dddd83fd1cc8fe13d14ef227a2df))
+
+
+### Bug Fixes
+
+* **dialog:** the focus starts on the first control, or where you mark it, in every engine ([#581](https://github.com/rak200/ui/issues/581)) ([0c9b93c](https://github.com/rak200/ui/commit/0c9b93c5ce073b56159c3510c3ef21460dd11252))
+* nothing behind a modal dialog lights as the pointer nears it ([#576](https://github.com/rak200/ui/issues/576)) ([8ef2533](https://github.com/rak200/ui/commit/8ef2533a706fd4cb58d6c813b6f14050339ce449))
+* **theme:** Glass no longer casts a shadow away from the pointer, which drew the eye ([#572](https://github.com/rak200/ui/issues/572)) ([930841d](https://github.com/rak200/ui/commit/930841d7de1e313fce59014cb52be7b390d1a05a))
+
 ## [0.9.10](https://github.com/rak200/ui/compare/0.9.9...0.9.10) (2026-12-16)
 
 
