@@ -3158,6 +3158,74 @@ describe('opened at the pointer, a context menu', () => {
         expect(menu(host).open, 'not again as the next button comes up').toBe(false);
     });
 
+    /** The side the panel says it is on. */
+    const said = (host: ParentNode): string | null => panel(menu(host)).getAttribute('data-side');
+
+    /** An area that fills the window, so a point near its bottom has no room below. */
+    const whole = 'position: fixed; inset: 0';
+
+    it('says the side of its point it opened on, above where there is no room below', async () => {
+        const host = await mount(served('ltr', whole));
+
+        only(host, '#area').dispatchEvent(secondary(60, window.innerHeight - 10));
+        await shown();
+
+        expect(
+            panel(menu(host)).getBoundingClientRect().bottom,
+            'turned above by the platform',
+        ).toBeCloseTo(window.innerHeight - 10, 0);
+        expect(said(host)).toBe('block-start');
+
+        await userEvent.keyboard('{Escape}');
+        await shown();
+        only(host, '#area').dispatchEvent(secondary(60, 50));
+        await shown();
+
+        expect(said(host), 'below, with room').toBe('block-end');
+    });
+
+    it('foretells its side by the room under its point, before it is first drawn', async () => {
+        const host = await mount(served('ltr', whole));
+        const area = only(host, '#area');
+
+        // Opened once, for its height.
+        area.dispatchEvent(secondary(60, 50));
+        await shown();
+
+        const height = panel(menu(host)).getBoundingClientRect().height;
+
+        for (const [room, side] of [
+            [height - 1, 'block-start'],
+            [height + 1, 'block-end'],
+        ] as const) {
+            await userEvent.keyboard('{Escape}');
+            await shown();
+            area.dispatchEvent(secondary(60, window.innerHeight - room));
+            await menu(host).updateComplete;
+
+            expect(said(host), `${String(room)}px below, before its toggle`).toBe(side);
+
+            await shown();
+
+            expect(said(host), 'and where it landed').toBe(side);
+        }
+    });
+
+    it('says the side it turned to as it is moved to another point while it is open', async () => {
+        const host = await mount(served('ltr', whole));
+
+        only(host, '#area').dispatchEvent(secondary(60, 50));
+        await shown();
+
+        expect(said(host)).toBe('block-end');
+
+        only(host, '#area').dispatchEvent(secondary(60, window.innerHeight - 10));
+        await reread();
+
+        expect(menu(host).open, 'open still').toBe(true);
+        expect(said(host)).toBe('block-start');
+    });
+
     it('opens once the secondary button is up, where it came with the button down', async () => {
         const host = await mount(served());
 

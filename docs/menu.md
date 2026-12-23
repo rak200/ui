@@ -249,7 +249,8 @@ panel at the screen's other edge there (Mozilla bug 2019601).
 It writes `data-side` — `block-start` or `block-end` — on the panel, so a host who wants a different
 gap has something to select on. The CSS writes the side nowhere, so the element reads it off where
 the panel landed, and foretells it before the panel is first drawn, by the height the panel had when
-it was last open: the panel's entrance comes from that side.
+it was last open: the panel's entrance comes from that side. A [context menu](#opened-at-the-pointer)
+says the side of the point it was opened at.
 
 It reads the side again after every scroll and resize, once the page has been laid out under it.
 Chromium and Firefox move the panel after the scroll that moved its trigger, so read in the scroll

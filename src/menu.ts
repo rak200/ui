@@ -1520,6 +1520,8 @@ export class UiMenu extends LitElement {
         this.#point.style.left = `${String(x)}px`;
         this.#point.style.top = `${String(y)}px`;
         this.open = true;
+        // An open panel follows its point with no toggle, no scroll and no resize to read its side at.
+        this.#reflow();
     }
 
     /**
@@ -1696,12 +1698,20 @@ export class UiMenu extends LitElement {
     }
 
     /**
+     * What the panel hangs from: the menu, which its trigger fills, or a context menu's point, since a
+     * context menu has no box of its own and reads as one at the window's corner.
+     */
+    #anchor(): DOMRect {
+        return (this.context ? this.#point : this).getBoundingClientRect();
+    }
+
+    /**
      * Writes the side the panel will open on: below where the room under its trigger holds the
      * panel and its gap as it was last open, and above where it does not, which is where the
      * platform's flip takes it.
      */
     #predict(): void {
-        const room = document.documentElement.clientHeight - this.getBoundingClientRect().bottom;
+        const room = document.documentElement.clientHeight - this.#anchor().bottom;
         const gap = Number.parseFloat(getComputedStyle(this.#panel).marginBlockStart);
 
         this.#panel.setAttribute(side, room >= this.#height + gap ? 'block-end' : 'block-start');
@@ -1713,7 +1723,7 @@ export class UiMenu extends LitElement {
      * which none of the panel's effects moves across.
      */
     #side(): void {
-        const anchor = this.getBoundingClientRect();
+        const anchor = this.#anchor();
         const box = this.#panel.getBoundingClientRect();
 
         this.#height = box.height;
