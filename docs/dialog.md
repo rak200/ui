@@ -367,6 +367,27 @@ reader asks for more contrast or less transparency the glass stands down, and th
 the blur again. However the scrim came in, it leaves over the panel's own step, so it is never cut
 short when the dialog closes.
 
+**Glass costs an opening frames, the first one most.** Chromium on a GPU compiles the shaders of
+each blur the first time it draws one, again in every browser session, and holds a frame of the
+first opening while it does. A browser drawing in software blurs the whole page behind again on each
+frame of every opening. Where frames matter more than the glass, draw the dialog as the default
+theme does, opaque over the scrim and faded in:
+
+```css
+[data-ui-theme='glass'] ui-dialog {
+  --ui-motion-dialog-enter: fade;
+  --ui-motion-dialog-exit: fade;
+  --ui-motion-dialog-backdrop: fade;
+  --ui-color-surface-raised: initial;
+  --ui-backdrop-raised: initial;
+}
+```
+
+The dialog then has no blur to draw. What a button takes under Glass, pressed or focused, is still
+compiled the first time. **Take the glass off with the blur**: the scrim's colour comes back as the
+blur goes, and in the light scheme it takes the page behind the panel past [the grey Glass holds
+over](theme.md#glass). Over a white page, an error message on a panel left as glass fell to 2.24:1.
+
 **Under [Matrix](theme.md#matrix) code rains over the scrim**, `char-rain`: columns of characters at
 three depths, each trail lit at its head and fading toward its tail, drawn in the colour your accent
 resolves to. It comes in with the scrim, over `--ui-duration-modal`, and falls for four rounds of
