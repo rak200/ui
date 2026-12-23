@@ -136,21 +136,18 @@ async function open(element: UiMenu): Promise<void> {
     await settle();
 }
 
-/** Lets a toggle, a placement and a focus move land before anything reads them. */
+/**
+ * Lets a toggle, a placement, a focus move and a reading of the side land before anything reads
+ * them: a frame, then a task queued behind theirs.
+ *
+ * **A frame alone is not enough.** The platform fires `toggle` in a task of its own, where the menu
+ * moves the focus, and on a busy host the frame came first, so a test read the focus before it had
+ * moved (#580). The side is read in a task too, once the frame a scroll came in has been laid out.
+ */
 async function settle(): Promise<void> {
     await new Promise((resolve) => {
-        requestAnimationFrame(() => {
-            resolve(null);
-        });
+        requestAnimationFrame(resolve);
     });
-}
-
-/**
- * Waits for the reading a scroll or a resize asks for, which runs in a task once the frame the
- * event came in has been laid out: a frame, then a task queued behind the reading's own.
- */
-async function reread(): Promise<void> {
-    await settle();
     await new Promise((resolve) => {
         setTimeout(resolve, 0);
     });
@@ -1350,7 +1347,7 @@ describe('where the panel lands', () => {
         spot.style.insetBlockStart = 'auto';
         spot.style.insetBlockEnd = '0';
         window.dispatchEvent(new Event('resize'));
-        await reread();
+        await settle();
 
         expect(panel(menu(host)).getAttribute('data-side')).toBe('block-start');
     });
@@ -1375,7 +1372,7 @@ describe('where the panel lands', () => {
         });
         scroller.scrollTop -= room + 5;
         await scrolled;
-        await reread();
+        await settle();
 
         expect(
             panel(menu(host)).getBoundingClientRect().bottom,
@@ -1398,7 +1395,7 @@ describe('where the panel lands', () => {
         const spot = only(host, '#spot');
         spot.style.insetBlockStart = 'auto';
         spot.style.insetBlockEnd = '0';
-        await reread();
+        await settle();
 
         expect(panel(menu(host)).getAttribute('data-side')).toBe('block-start');
     });
@@ -1415,7 +1412,7 @@ describe('where the panel lands', () => {
 
         expect(menu(host).open, 'not told of it yet').toBe(true);
 
-        await reread();
+        await settle();
 
         expect(menu(host).open, 'closed').toBe(false);
         expect(panel(menu(host)).getAttribute('data-side'), 'below, as it was').toBe('block-end');
@@ -1449,7 +1446,7 @@ describe('where the panel lands', () => {
         expect(asked, 'while it is open').toHaveBeenCalledOnce();
 
         await userEvent.keyboard('{Escape}');
-        await reread();
+        await settle();
         asked.mockClear();
         window.dispatchEvent(new Event('resize'));
 
@@ -1477,7 +1474,7 @@ describe('where the panel lands', () => {
 
         expect(asked, 'nothing asks for a reading').not.toHaveBeenCalled();
 
-        await reread();
+        await settle();
 
         expect(panel(element).getAttribute('data-side'), 'nothing read it').toBe('block-start');
     });
@@ -3122,15 +3119,6 @@ describe('opened at the pointer, a context menu', () => {
         });
     }
 
-    /**
-     * Lets an opening land: its frame, and the task its `toggle` comes in, which moves the focus and
-     * which a dispatched event, unlike a driven press, does not wait for.
-     */
-    async function shown(): Promise<void> {
-        await settle();
-        await wait(0);
-    }
-
     /** Where the panel's corner at the point is, in the direction it opens toward. */
     function corner(element: UiMenu, direction: 'ltr' | 'rtl' = 'ltr'): { x: number; y: number } {
         const box = panel(element).getBoundingClientRect();
@@ -3143,7 +3131,7 @@ describe('opened at the pointer, a context menu', () => {
         const click = secondary(60, 50);
 
         only(host, '#area').dispatchEvent(click);
-        await shown();
+        await settle();
 
         expect(click.defaultPrevented, 'the platform menu kept shut').toBe(true);
         expect(menu(host).open).toBe(true);
@@ -3153,7 +3141,7 @@ describe('opened at the pointer, a context menu', () => {
 
         await userEvent.keyboard('{Escape}');
         window.dispatchEvent(new PointerEvent('pointerup'));
-        await shown();
+        await settle();
 
         expect(menu(host).open, 'not again as the next button comes up').toBe(false);
     });
@@ -3168,7 +3156,7 @@ describe('opened at the pointer, a context menu', () => {
         const host = await mount(served('ltr', whole));
 
         only(host, '#area').dispatchEvent(secondary(60, window.innerHeight - 10));
-        await shown();
+        await settle();
 
         expect(
             panel(menu(host)).getBoundingClientRect().bottom,
@@ -3177,9 +3165,9 @@ describe('opened at the pointer, a context menu', () => {
         expect(said(host)).toBe('block-start');
 
         await userEvent.keyboard('{Escape}');
-        await shown();
+        await settle();
         only(host, '#area').dispatchEvent(secondary(60, 50));
-        await shown();
+        await settle();
 
         expect(said(host), 'below, with room').toBe('block-end');
     });
@@ -3190,7 +3178,7 @@ describe('opened at the pointer, a context menu', () => {
 
         // Opened once, for its height.
         area.dispatchEvent(secondary(60, 50));
-        await shown();
+        await settle();
 
         const height = panel(menu(host)).getBoundingClientRect().height;
 
@@ -3199,13 +3187,13 @@ describe('opened at the pointer, a context menu', () => {
             [height + 1, 'block-end'],
         ] as const) {
             await userEvent.keyboard('{Escape}');
-            await shown();
+            await settle();
             area.dispatchEvent(secondary(60, window.innerHeight - room));
             await menu(host).updateComplete;
 
             expect(said(host), `${String(room)}px below, before its toggle`).toBe(side);
 
-            await shown();
+            await settle();
 
             expect(said(host), 'and where it landed').toBe(side);
         }
@@ -3215,12 +3203,12 @@ describe('opened at the pointer, a context menu', () => {
         const host = await mount(served('ltr', whole));
 
         only(host, '#area').dispatchEvent(secondary(60, 50));
-        await shown();
+        await settle();
 
         expect(said(host)).toBe('block-end');
 
         only(host, '#area').dispatchEvent(secondary(60, window.innerHeight - 10));
-        await reread();
+        await settle();
 
         expect(menu(host).open, 'open still').toBe(true);
         expect(said(host)).toBe('block-start');
@@ -3243,7 +3231,7 @@ describe('opened at the pointer, a context menu', () => {
 
         await userEvent.keyboard('{Escape}');
         window.dispatchEvent(new PointerEvent('pointerup'));
-        await shown();
+        await settle();
 
         expect(menu(host).open, 'once').toBe(false);
     });
@@ -3344,7 +3332,7 @@ describe('opened at the pointer, a context menu', () => {
         );
 
         only(host, '#area').dispatchEvent(secondary(60, 50));
-        await shown();
+        await settle();
 
         expect(corner(menu(host)).x).toBeCloseTo(60, 0);
         expect(corner(menu(host)).y).toBeCloseTo(50, 0);
@@ -3363,9 +3351,9 @@ describe('opened at the pointer, a context menu', () => {
         );
 
         only(host, '#area').dispatchEvent(secondary(60, 50));
-        await shown();
+        await settle();
         await userEvent.keyboard('{Escape}');
-        await shown();
+        await settle();
 
         expect(menu(host).open, 'closed').toBe(false);
         expect(corner(menu(host)).x, 'leaving from where it was').toBeCloseTo(60, 0);
@@ -3440,7 +3428,7 @@ describe('opened at the pointer, a context menu', () => {
         expect([moved.defaultPrevented, element.open], 'moved out').toEqual([false, false]);
 
         elsewhere.dispatchEvent(secondary(10, 10));
-        await shown();
+        await settle();
 
         expect(element.open, 'serving where it went').toBe(true);
     });
@@ -3458,7 +3446,7 @@ describe('opened at the pointer, a context menu', () => {
 
             expect(after.defaultPrevented, 'the platform menu its own again').toBe(false);
 
-            await shown();
+            await settle();
         });
 
         expect(thrown, 'nothing thrown').toEqual([]);
@@ -3503,7 +3491,7 @@ describe('opened at the pointer, a context menu', () => {
 
         const thrown = await escaped(async () => {
             only(menu(host), 'button').click();
-            await shown();
+            await settle();
         });
 
         expect(thrown, 'nothing thrown').toEqual([]);
