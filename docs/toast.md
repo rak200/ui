@@ -311,6 +311,11 @@ toaster measures the others while a toast going still holds its place, as it ann
 so a toast your code removes without `dismiss()` leaves them to jump into place as they did; and a
 toast on its way out is left to its exit.
 
+**Nothing a toast covers follows the pointer**, as under [a menu's panel](menu.md#motion): the
+lights a theme draws where the pointer is go out under the toast and light again once it has gone.
+Only a toast's own box counts, so the rest of the corner the toaster takes leaves what is under it
+lit.
+
 ## Styling
 
 Every value is a [token](tokens.md); nothing here is hardcoded.

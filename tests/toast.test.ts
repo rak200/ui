@@ -4,7 +4,7 @@ import { cdp, userEvent } from 'vitest/browser';
 // which needs the same line for the same reason.
 import type {} from '@vitest/browser-playwright';
 import { expectAccessible } from './a11y.js';
-import { pointTo } from './pointing.js';
+import { lightUnder, near, pointAway, pointTo } from './pointing.js';
 import { mountStory } from './stories.js';
 import meta, { Action, Heading, Long, Outcomes, Timed, Toast } from '../stories/toast.stories.js';
 import '../src/toast.js';
@@ -1311,6 +1311,46 @@ describe("the pointer and a focus in it, under each theme's taste", () => {
  * How a toast comes onto the page and leaves it — RFC 0004's entrance and exit, which its own rise and
  * sink, today's, stand down for where a surface's effects animate one.
  */
+describe('the lights that follow the pointer, under a toast', () => {
+    afterEach(pointAway);
+
+    it('go out, and light again once the toast has gone', async () => {
+        const element = toast(await mount(fixture));
+
+        await still(element);
+
+        const light = lightUnder(element.getBoundingClientRect());
+
+        await pointTo(light, 5, 5);
+
+        expect(near(light), 'under it').toBe(0);
+
+        element.dismiss();
+        await dismissed(element);
+
+        // With no move of the pointer.
+        await expect.poll(() => near(light), { message: 'gone' }).toBe(1);
+    });
+
+    it('stay lit beside it, though the toaster round it lies over them', async () => {
+        const host = await mount(fixture);
+        const element = toast(host);
+
+        await still(element);
+
+        // In the toaster's own box, below its toast, where it covers a corner of the page and is
+        // passed over by the pointer.
+        toaster(host).style.paddingBlockEnd = '40px';
+
+        const box = toaster(host).getBoundingClientRect();
+        const light = lightUnder(new DOMRect(box.left, box.bottom - 20, box.width, 10));
+
+        await pointTo(light, 5, 5);
+
+        expect(near(light)).toBe(1);
+    });
+});
+
 describe('arriving and leaving', () => {
     /**
      * Puts a toast into a toaster mounted under the token sheet, the effects `choices` names chosen

@@ -1,6 +1,6 @@
 import { LitElement, css, html, nothing, type CSSResult, type TemplateResult } from 'lit';
 import { fieldEffects, panelEffects, type Panel } from './effects.js';
-import { followed } from './pointer.js';
+import { cover, followed } from './pointer.js';
 import { reference } from './reference.js';
 import { arrive, watch } from './ring.js';
 import { Description } from './description.js';
@@ -747,6 +747,9 @@ export class UiSelect extends LitElement {
 
         for (const control of this.renderRoot.querySelectorAll('select')) {
             this.#publish(control);
+
+            // What the list lies over takes no light that follows the pointer.
+            cover(control);
         }
     }
 

@@ -5,6 +5,7 @@ import { cdp, userEvent } from 'vitest/browser';
 import type {} from '@vitest/browser-playwright';
 import { expectAccessible } from './a11y.js';
 import { escaped } from './escaped.js';
+import { lightUnder, near, pointAway, pointTo } from './pointing.js';
 import { mountStory } from './stories.js';
 import meta, { Dialog, Disclosure, RightToLeft } from '../stories/popover.stories.js';
 import { UiPopover } from '../src/popover.js';
@@ -650,6 +651,42 @@ describe('<ui-popover>', () => {
             await press(trigger(element), true);
 
             expect(getComputedStyle(trigger(element)).backgroundColor).toBe('rgb(28, 29, 30)');
+        });
+    });
+
+    describe('the lights that follow the pointer, under the panel and in it', () => {
+        afterEach(pointAway);
+
+        it('puts out what the open panel covers, and lights it again once it has closed', async () => {
+            const element = popover(await mount(disclosure));
+
+            await open(element);
+
+            const light = lightUnder(panel(element).getBoundingClientRect());
+
+            await pointTo(light, 5, 5);
+
+            expect(near(light), 'under the panel').toBe(0);
+
+            element.open = false;
+
+            // With no move of the pointer.
+            await expect.poll(() => near(light), { message: 'closed' }).toBe(1);
+        });
+
+        it('lights a button the panel holds', async () => {
+            const container = await mount(
+                '<ui-popover><span slot="trigger">Share</span><ui-button>Send</ui-button></ui-popover>',
+            );
+
+            container.style.setProperty('--ui-motion-hover-border', 'edge');
+            await open(popover(container));
+
+            const control = within(only(container, 'ui-button'), 'button');
+
+            await pointTo(control, 20, 10);
+
+            expect(near(control)).toBe(1);
         });
     });
 

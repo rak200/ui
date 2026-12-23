@@ -231,6 +231,12 @@ A `multiple` control is never drawn here, because its list is in the box.
 [ARCHITECTURE.md](../ARCHITECTURE.md), _The platform owns what the platform is good at_, says why the
 kit draws the list in two engines of three.
 
+**Nothing the list covers follows the pointer** while it is open, as under
+[a menu's panel](menu.md#motion): the lights a theme draws where the pointer is go out under it and
+light again once it has closed. The platform says neither where it hung the list nor when, so the
+internal engine asks it what is at the point, only while the list is open, and looks again at each
+click: a list you open or close by the keys is met at the pointer's next move.
+
 ## What the platform still refuses
 
 **Where the system draws the list**, the one thing a rule here reaches inside it is the colour each

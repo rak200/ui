@@ -1,5 +1,6 @@
 import { LitElement, css, html, type TemplateResult } from 'lit';
 import { Description } from './description.js';
+import { cover } from './pointer.js';
 import { reference } from './reference.js';
 import { enter } from './start.js';
 
@@ -256,6 +257,8 @@ export class UiPopover extends LitElement {
         panel.addEventListener('beforetoggle', this.#onBeforeToggle);
         panel.addEventListener('toggle', this.#onToggle);
         panel.append(document.createElement('slot'));
+        // What the panel lies over takes no light that follows the pointer.
+        cover(panel);
     }
 
     /** The trigger, the panel, and the carrier beside the trigger, whose tree it is read from. */

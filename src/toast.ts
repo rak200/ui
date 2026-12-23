@@ -14,7 +14,7 @@ import { surfaceEffects } from './effects.js';
 import { held, released } from './held.js';
 import { query } from './motion.js';
 import { enter, exit, mend } from './passage.js';
-import { follow } from './pointer.js';
+import { cover, follow } from './pointer.js';
 import { reference } from './reference.js';
 import { watch } from './stack.js';
 
@@ -662,10 +662,11 @@ export class UiToast extends LitElement {
         this.addEventListener('focusout', this.#resume, watched);
         this.addEventListener('keydown', this.#onKey, watched);
         // The mark a surface's effects draw a focus from, and the engine their lights read the
-        // pointer from.
+        // pointer from, which lights nothing the toast lies over.
         this.addEventListener('focusin', held, watched);
         this.addEventListener('focusout', released, watched);
         follow(this);
+        cover(this);
 
         this.#start();
     }

@@ -6,6 +6,7 @@ import type {} from '@vitest/browser-playwright';
 import { expectAccessible } from './a11y.js';
 import { mountStory } from './stories.js';
 import { escaped } from './escaped.js';
+import { lightUnder, near, pointAway, pointTo } from './pointing.js';
 import meta, {
     AtTheEdge,
     Inside,
@@ -18,6 +19,7 @@ import '../src/tooltip.js';
 import '../src/input.js';
 import '../src/button.js';
 import type { UiTooltip } from '../src/tooltip.js';
+import { follow } from '../src/pointer.js';
 import { glass, matrix, themeStyleSheet } from '../src/theme.js';
 import { tokenStyleSheet } from '../src/tokens.js';
 
@@ -2958,6 +2960,48 @@ describe('inside a button or a link', () => {
         tip(host).dispatchEvent(click());
 
         expect(clicks, 'and its clicks its own again').toBe(1);
+    });
+});
+
+describe('the lights that follow the pointer, under the tip and beside it', () => {
+    afterEach(pointAway);
+
+    /** Shows the tip by the keys: a pointer would hand the engine a point of its own. */
+    async function shown(host: ParentNode): Promise<void> {
+        await userEvent.tab();
+        await Promise.allSettled(moving(host).map((each) => each.finished));
+
+        expect(tip(host).matches(':popover-open'), 'the focus showed the tip').toBe(true);
+    }
+
+    it('puts out what the tip covers, and lights it again once the tip has gone', async () => {
+        const host = await mount(fixture);
+
+        await shown(host);
+
+        const light = lightUnder(tip(host).getBoundingClientRect());
+
+        await pointTo(light, 5, 5);
+
+        expect(near(light), 'under the tip').toBe(0);
+
+        await userEvent.keyboard('{Escape}');
+
+        // With no move of the pointer, once the tip has faded out.
+        await expect.poll(() => near(light), { message: 'gone' }).toBe(1);
+    });
+
+    it('leaves the trigger its light while the pointer is on the tip', async () => {
+        const host = await mount(fixture);
+
+        trigger(host).style.setProperty('--ui-fx-follow', '240ms');
+        follow(trigger(host));
+        await shown(host);
+        await pointTo(tip(host), 10, tip(host).getBoundingClientRect().height - 2);
+
+        // By how near the pointer is, as anything beside the tip is lit: on its way back, maybe.
+        expect(near(trigger(host))).toBeGreaterThan(0.5);
+        expect(near(trigger(host))).toBeLessThan(1);
     });
 });
 

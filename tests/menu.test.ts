@@ -5,7 +5,7 @@ import { cdp, userEvent } from 'vitest/browser';
 import type {} from '@vitest/browser-playwright';
 import { expectAccessible } from './a11y.js';
 import { escaped } from './escaped.js';
-import { pointTo } from './pointing.js';
+import { lightUnder, near, pointAway, pointTo } from './pointing.js';
 import { mountStory } from './stories.js';
 import meta, {
     AlignedToTheEnd,
@@ -4377,6 +4377,47 @@ describe("the panel's motion, RFC 0004's", () => {
             expect(moved(panel(element)), 'closing').toEqual(closing);
         },
     );
+});
+
+describe('the lights that follow the pointer, under the panel and beside it', () => {
+    afterEach(pointAway);
+
+    /** Opens the menu with no pointer, which would hand the engine a point of its own. */
+    async function unpointed(element: UiMenu): Promise<void> {
+        trigger(element).click();
+        await settle();
+        await still(element);
+    }
+
+    it('puts out what the open panel covers, and lights it again once the menu has closed', async () => {
+        const element = menu(await mount(fixture));
+
+        await unpointed(element);
+
+        const light = lightUnder(panel(element).getBoundingClientRect());
+
+        await pointTo(light, 5, 5);
+
+        expect(near(light), 'under the panel').toBe(0);
+
+        panel(element).hidePopover();
+
+        // With no move of the pointer, once the panel has faded out.
+        await expect.poll(() => near(light), { message: 'closed' }).toBe(1);
+    });
+
+    it('leaves the trigger its light while the pointer is on the panel beside it', async () => {
+        const host = await mount(fixture);
+        const element = menu(host);
+
+        host.style.setProperty('--ui-motion-hover-border', 'edge');
+        await unpointed(element);
+        await pointTo(panel(element), 20, 10);
+
+        // By how near the pointer is, as anything beside the panel is lit: on its way back, maybe.
+        expect(near(trigger(element))).toBeGreaterThan(0.5);
+        expect(near(trigger(element))).toBeLessThan(1);
+    });
 });
 
 describe('the description a tooltip hands over', () => {

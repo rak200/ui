@@ -864,6 +864,16 @@ light, reading each sheet again a second on, since nothing reports that a sheet 
 It lights nothing behind a modal dialog: the platform makes the page behind inert, so every pointer
 event reaches the dialog, which the engine finds on the event's path and lights only what is drawn
 in.
+**Nor does it light what a surface covers**, a menu's panel or a popover's, a tip, a toast, or the
+list of a select, which leave the page under them live, so a light there showed through their glass.
+A component hands the engine each surface it lays over the page, and an element goes dark while one
+lies over the part of it nearest the pointer. What stands beside a surface keeps its light, its
+trigger first, since the pointer may be on its way back there. The surface on the event's path alone
+would have answered only for a pointer on it: a field under a panel changed as much of the panel's
+glass with the pointer 8px beside it. And the boxes are compared rather than the platform asked what
+is on top of each light, which cost Chromium up to 0.8ms a light where a box costs a microsecond —
+measured. Only a select's list, which has no box a page can read, is asked for, and only while it is
+open.
 **So is the ripple**, a circle the sheet draws and the script starts
 as a press lands, on the time and curve the sheet hands it: a click is over before an effect drawn
 under `:active` could play out, and RFC 0004's S7 measured it cut short.

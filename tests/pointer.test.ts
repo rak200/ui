@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cdp } from 'vitest/browser';
+import { cdp, userEvent } from 'vitest/browser';
 // The playwright provider is what puts `send` on `CDPSession` — see `tokens.test.ts`.
 import type {} from '@vitest/browser-playwright';
 import { html, render } from 'lit';
 import { seen } from './pointing.js';
-import { follow, followed } from '../src/pointer.js';
+import { cover, follow, followed } from '../src/pointer.js';
 
 /**
  * A control 100px by 40px a sheet chose a light that follows the pointer for, as a component's
@@ -122,6 +122,68 @@ async function modal(): Promise<{
     await seen(held);
 
     return { dialog, text, held };
+}
+
+/** Where a surface is laid from the box of the control it is laid by, and its size. */
+interface Laid {
+    readonly left?: number;
+    readonly top?: number;
+    readonly width?: number;
+    readonly height?: number;
+}
+
+/** Lays a popover at a place from `control`'s box, over the whole of it where none is said. */
+function place(popover: HTMLElement, control: HTMLElement, at: Laid): void {
+    const { left = 0, top = 0, width = 100, height = 40 } = at;
+    const box = control.getBoundingClientRect();
+
+    popover.popover = 'manual';
+    popover.style.cssText = `
+        position: fixed; inset: auto; box-sizing: border-box; margin: 0; padding: 0; border: 0;
+        left: ${String(box.left + left)}px; top: ${String(box.top + top)}px;
+        width: ${String(width)}px; height: ${String(height)}px`;
+}
+
+/**
+ * A surface drawn as a component draws its panel, a popover in a shadow root that slots what its host
+ * holds, handed to the engine and closed, in the page or in `within`.
+ */
+function surface(
+    control: HTMLElement,
+    at: Laid = {},
+    within: Element = document.body,
+): HTMLElement {
+    const host = document.createElement('div');
+    const panel = document.createElement('div');
+
+    host.attachShadow({ mode: 'open' }).append(panel);
+    panel.append(document.createElement('slot'));
+    place(panel, control, at);
+    within.append(host);
+    cover(panel);
+
+    return panel;
+}
+
+/** Shows `popover`, once the engine has seen it on the window and drawn from there. */
+async function shown(popover: HTMLElement): Promise<void> {
+    popover.showPopover();
+    await seen(popover);
+    await frame();
+}
+
+/** A control of the fixture's size a sheet chose a light for, handed to the engine, in `within`. */
+async function heldIn(within: Element): Promise<HTMLButtonElement> {
+    const control = document.createElement('button');
+
+    control.style.cssText = `
+        display: block; box-sizing: border-box; width: 100px; height: 40px; margin: 0;
+        --ui-fx-follow: 240ms`;
+    within.append(control);
+    follow(control);
+    await seen(control);
+
+    return control;
 }
 
 /** What the engine has handed the control: how near, the offset across and down, and the point. */
@@ -531,5 +593,389 @@ describe('a modal dialog over the page', () => {
         await frame();
 
         expect(handed(control)).toEqual(['1', '-0.4', '-0.5', '30px', '10px']);
+    });
+});
+
+describe('a surface over the page', () => {
+    it.each([
+        ['on it', 50, 20],
+        ['beside it, at its left', -8, 20],
+        ['beside it, at its right', 108, 20],
+        ['above it', 50, -8],
+        ['below it', 50, 48],
+    ])('lights nothing it covers with the pointer %s', async (_where, x, y) => {
+        const control = await mount();
+
+        move(control, x, y);
+        await frame();
+
+        expect(Number(handed(control)[0]), 'lit before it opens').toBeGreaterThan(0.9);
+
+        // Its box to the pixel, so the edge the pointer is nearest is under the surface's own.
+        await shown(surface(control));
+        move(control, x, y);
+        await frame();
+
+        expect(handed(control)[0], 'under it').toBe('0');
+    });
+
+    it.each([
+        ['at its left', { left: -100 }, -48, 20],
+        ['at its right', { left: 100 }, 148, 20],
+        ['above it', { top: -80, height: 80 }, 50, -48],
+        ['below it', { top: 40, height: 80 }, 50, 88],
+    ])('lights a control it only touches, %s, as near as it is', async (_where, at, x, y) => {
+        const control = await mount();
+
+        await shown(surface(control, at));
+        move(control, x, y);
+        await frame();
+
+        expect(handed(control)[0]).toBe('0.5');
+    });
+
+    it('lights a control it covers a part of while the pointer is on the rest', async () => {
+        const control = await mount();
+
+        await shown(surface(control, { left: 60 }));
+        move(control, 30, 20);
+        await frame();
+
+        expect(handed(control)[0]).toBe('1');
+    });
+
+    it('lets go of what it covers as it opens, and lights it once it has closed, under a pointer that has not moved', async () => {
+        const control = await mount();
+        const panel = surface(control);
+
+        await seen(panel);
+        move(control, 30, 10);
+        await frame();
+
+        expect(handed(control)[0], 'closed').toBe('1');
+
+        await shown(panel);
+
+        expect(handed(control)[0], 'open').toBe('0');
+
+        panel.hidePopover();
+        await seen(panel);
+        await frame();
+
+        expect(handed(control)[0], 'closed again').toBe('1');
+    });
+
+    it('is measured only while it is open and the pointer is near something', async () => {
+        const control = await mount();
+        const panel = surface(control);
+
+        await shown(panel);
+
+        const measured = vi.spyOn(panel, 'getBoundingClientRect');
+
+        move(control, 300, 20);
+        await frame();
+
+        expect(measured, 'the pointer near nothing').not.toHaveBeenCalled();
+
+        move(control, 30, 10);
+        await frame();
+
+        expect(measured, 'the pointer near a control').toHaveBeenCalled();
+
+        panel.hidePopover();
+        await seen(panel);
+        await frame();
+        measured.mockClear();
+        move(control, 40, 10);
+        await frame();
+
+        expect(measured, 'closed').not.toHaveBeenCalled();
+    });
+
+    it('lights what it holds, across the slots and the shadow roots it is drawn through', async () => {
+        const control = await mount();
+        const panel = surface(control);
+        const root = panel.getRootNode() as ShadowRoot;
+
+        await shown(panel);
+
+        const held = await heldIn(root.host);
+
+        moveOver(held, held, 30, 10);
+        await frame();
+
+        expect(handed(held)[0], 'in it').toBe('1');
+    });
+
+    it.each([
+        [
+            'a popover',
+            'div',
+            (over: HTMLElement): void => {
+                over.showPopover();
+            },
+        ],
+        [
+            'a modal dialog',
+            'dialog',
+            (over: HTMLElement): void => {
+                over.popover = null;
+                (over as HTMLDialogElement).showModal();
+            },
+        ],
+    ])('covers nothing in %s opened over it', async (_what, tag, open) => {
+        const control = await mount();
+
+        await shown(surface(control));
+
+        // On top of the surface, at the same place, where its box says nothing of which is on top.
+        const over = document.createElement(tag);
+
+        document.body.append(over);
+        place(over, control, {});
+        open(over);
+
+        const held = await heldIn(over);
+
+        moveOver(held, held, 30, 10);
+        await frame();
+
+        expect(handed(held)[0]).toBe('1');
+    });
+
+    it('covers what is beside it in the popover it is drawn in', async () => {
+        const control = await mount();
+        const over = document.createElement('div');
+
+        document.body.append(over);
+        place(over, control, {});
+        over.showPopover();
+
+        const held = await heldIn(over);
+
+        await shown(surface(held, {}, over));
+        moveOver(held, held, 30, 10);
+        await frame();
+
+        expect(Number(handed(held)[0])).toBe(0);
+    });
+
+    it('is a popover of the page’s own too, while the pointer is over it', async () => {
+        const control = await mount();
+        const own = document.createElement('div');
+
+        document.body.append(own);
+        place(own, control, {});
+        own.showPopover();
+        moveOver(own, control, 30, 10);
+        await frame();
+
+        expect(Number(handed(control)[0]), 'on it').toBe(0);
+
+        move(control, 148, 20);
+        await frame();
+
+        expect(handed(control)[0], 'off it').toBe('0.5');
+    });
+
+    it('is no other element the pointer is on, as what a control holds is', async () => {
+        const control = await mount();
+        const label = document.createElement('span');
+
+        label.style.cssText = 'display: block; width: 100px; height: 40px';
+        control.replaceChildren(label);
+        moveOver(label, control, 30, 10);
+        await frame();
+
+        expect(handed(control)[0]).toBe('1');
+    });
+
+    it('is the innermost on the path, and not a popover round it, as a toaster is round its toasts', async () => {
+        const control = await mount();
+        const round = document.createElement('div');
+        const inner = document.createElement('div');
+
+        // The popover lies over the control, and what it holds beside it, 8px off.
+        document.body.append(round);
+        place(round, control, { left: -108, width: 308 });
+        inner.style.cssText = 'width: 100px; height: 40px';
+        round.append(inner);
+        cover(inner);
+        await shown(round);
+        moveOver(inner, control, -48, 20);
+        await frame();
+
+        expect(handed(control)[0]).toBe('0.5');
+    });
+});
+
+describe("a select's list over the page", () => {
+    /**
+     * A select of `choices` choices the page draws the list of, 12px of padding round them, handed to
+     * the engine in a box of its own the engine follows, as a field is drawn, over a control the list
+     * opens over and beside one it does not reach. In a shadow root, as a component draws it. `kind`
+     * is the attributes the select takes.
+     */
+    async function field(
+        choices: number,
+        kind = '',
+    ): Promise<{
+        readonly select: HTMLSelectElement;
+        readonly box: HTMLElement;
+        readonly under: HTMLButtonElement;
+        readonly beside: HTMLButtonElement;
+    }> {
+        const host = document.createElement('div');
+        const root = host.attachShadow({ mode: 'open' });
+
+        host.style.cssText = 'margin: 20px 0 0 30px';
+        root.innerHTML = `
+            <style>
+                select, ::picker(select) { appearance: base-select; }
+                select { display: block; box-sizing: border-box; width: 100px; height: 40px; margin: 0; }
+                ::picker(select) { margin: 0; padding: 12px; border: 0; }
+                option { height: 40px; }
+                span { display: block; width: 100px; --ui-fx-follow: 240ms; }
+                div { display: flex; }
+            </style>
+            <span><select ${kind}>${'<option>One</option>'.repeat(choices)}</select></span>
+            <div></div>`;
+        document.body.append(host);
+
+        const select = root.querySelector('select');
+        const box = root.querySelector('span');
+        const row = root.querySelector('div');
+
+        if (select === null || box === null || row === null) {
+            throw new Error('the fixture drew no select');
+        }
+
+        cover(select);
+        follow(box);
+
+        const under = await heldIn(row);
+        const between = document.createElement('i');
+
+        // Clear of the list, which is as wide as the widest choice and its padding.
+        between.style.cssText = 'width: 60px';
+        row.append(between);
+
+        return { select, box, under, beside: await heldIn(row) };
+    }
+
+    /** Opens the list by the keys, so no event of the pointer's is sent as it opens. */
+    async function open(select: HTMLSelectElement): Promise<void> {
+        select.focus();
+        await userEvent.keyboard('{Enter}');
+
+        expect(select.matches(':open'), 'the list is open').toBe(true);
+    }
+
+    it('lights nothing the list covers, on a choice and in the padding round them', async () => {
+        const { select, under } = await field(3);
+
+        move(under, 30, 30);
+        await frame();
+
+        expect(handed(under)[0], 'closed').toBe('1');
+
+        await open(select);
+        move(under, 30, 30);
+        await frame();
+
+        expect(handed(under)[0], 'under a choice').toBe('0');
+
+        move(under, 4, 4);
+        await frame();
+
+        expect(handed(under)[0], 'under the padding').toBe('0');
+    });
+
+    it('lights the box of the select and what the list does not reach while it is open', async () => {
+        const { select, box, beside } = await field(3);
+
+        await open(select);
+        move(box, 50, 88);
+        await frame();
+
+        expect(handed(box)[0], 'its own box, 48px off').toBe('0.5');
+
+        move(beside, -48, 20);
+        await frame();
+
+        expect(handed(beside)[0], 'beside the list, 48px off').toBe('0.5');
+    });
+
+    it('asks the platform where the list is only while it is open', async () => {
+        const { select, under } = await field(3);
+        const asked = vi.spyOn(select.getRootNode() as ShadowRoot, 'elementFromPoint');
+
+        move(under, 30, 30);
+        await frame();
+
+        expect(asked, 'closed').not.toHaveBeenCalled();
+
+        await open(select);
+        move(under, 40, 30);
+        await frame();
+
+        expect(asked, 'open').toHaveBeenCalled();
+    });
+
+    it('asks whether the list is open once a frame, however many controls the pointer is near', async () => {
+        const { select, box, under, beside } = await field(3);
+        const [first] = select.options;
+
+        if (first === undefined) {
+            throw new Error('the fixture drew no choice');
+        }
+
+        const asked = vi.spyOn(first, 'checkVisibility');
+
+        move(under, 90, 5);
+        await frame();
+
+        expect(
+            [box, under, beside].map((each) => Number(handed(each)[0]) > 0),
+            'near all three',
+        ).toEqual([true, true, true]);
+        expect(asked).toHaveBeenCalledTimes(1);
+    });
+
+    it('asks the platform nothing for a select of several choices, which opens no list', async () => {
+        const { select, under } = await field(3, 'multiple');
+        const asked = vi.spyOn(select.getRootNode() as ShadowRoot, 'elementFromPoint');
+
+        // Its choices are drawn in the control all the time, as a list's are only while it is open.
+        expect(select.firstElementChild?.checkVisibility(), 'a choice is drawn').toBe(true);
+
+        move(under, 30, 30);
+        await frame();
+
+        expect(asked).not.toHaveBeenCalled();
+        expect(handed(under)[0]).toBe('1');
+    });
+
+    it('covers nothing where the select has no choice to open a list of', async () => {
+        const { under } = await field(0);
+
+        move(under, 30, 30);
+        await frame();
+
+        expect(handed(under)[0]).toBe('1');
+    });
+
+    it('lets go of what the list covers at the click that opened it, under a pointer that has not moved', async () => {
+        const { select, under } = await field(3);
+
+        move(under, 30, 30);
+        await frame();
+        await open(select);
+        // What a press sends once the list is open, and all it sends: no engine says the list opened.
+        select.dispatchEvent(new MouseEvent('click', { bubbles: true, composed: true }));
+        await frame();
+
+        expect(handed(under)[0]).toBe('0');
     });
 });

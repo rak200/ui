@@ -4,6 +4,7 @@ import { stranded } from './description.js';
 import * as lines from './lines.js';
 import { query } from './motion.js';
 import { arrived, left } from './next.js';
+import { cover } from './pointer.js';
 import { unreachable } from './reach.js';
 import { reference } from './reference.js';
 import { halt, ready, write } from './typing.js';
@@ -883,6 +884,9 @@ export class UiTooltip extends LitElement {
         }
 
         tip.setAttribute('popover', 'manual');
+        // What the tip lies over takes no light that follows the pointer, and the trigger beside it
+        // keeps its own.
+        cover(tip);
 
         const described = describing(trigger);
 

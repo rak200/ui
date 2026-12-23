@@ -265,7 +265,9 @@ all three.
 
 The lights that follow the pointer, and the lean, read where it is from an internal engine, which
 follows the card from 96px away as the pointer nears, and nothing under reduced motion, for a
-pointer that cannot hover, or behind a modal dialog. The engine is handed its time on the card
+pointer that cannot hover, or behind a modal dialog. A card goes dark, and stands straight, while
+[an open panel](menu.md#motion), a tip, a toast or a select's list lies over the part of it nearest
+the pointer, the panel of a menu it holds among them. The engine is handed its time on the card
 itself too, so S8 reaches the lights: chosen on the one card alone, and not round it, none of them
 is followed, and none shows.
 
