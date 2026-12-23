@@ -260,10 +260,10 @@ explains. This file restates none of them.
   own `side` takes `position-area` and the fallback that turns it, and in an island anchored insets
   read in the tip's direction, which `#side()` reads back by `:dir()` as the sheet places it. A
   tip's arrow is its `::before`, which takes by `translate` the place `#side()` writes from the same
-  boxes, since Firefox lost the tip's anchor when an inset of the arrow's moved, and the tooltip's
-  `#reflow` reads in a task once the frame a scroll came in is laid out, since Chromium and Firefox
-  move the tip after the scroll event; the comments beside the arrow's rules and on `#reflow` carry
-  both, and `tests/manual/tooltip-arrow.html` is where a person sees them in each engine. The floor
+  boxes, since Firefox lost the tip's anchor when an inset of the arrow's moved, and each `#reflow`
+  reads in a task once the frame a scroll came in is laid out, since Chromium and Firefox move the
+  overlay after the scroll event; the comments beside the arrow's rules and on `#reflow` carry both,
+  and `tests/manual/tooltip-arrow.html` and `menu-side.html` are where a person sees them. The floor
   rose to Chrome 144, Firefox 148 and Safari 26.2 for the tooltip's `position-area`, which
   `tests/manual/browser-floor.mjs` carries in `mended`, past the releases BCD dates. #300 holds the
   measurements. `popover="manual"` and the Escape handler carry their reasons beside them, and

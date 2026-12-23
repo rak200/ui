@@ -251,6 +251,12 @@ gap has something to select on. The CSS writes the side nowhere, so the element 
 the panel landed, and foretells it before the panel is first drawn, by the height the panel had when
 it was last open: the panel's entrance comes from that side.
 
+It reads the side again after every scroll and resize, once the page has been laid out under it.
+Chromium and Firefox move the panel after the scroll that moved its trigger, so read in the scroll
+the panel was where it had been: one that turned above on a scroll went on saying it was below, and
+folded away from its trigger as it closed. A person runs it in each engine on
+`tests/manual/menu-side.html`, since the page the suite runs in does not show the wait.
+
 **`align="end"` hangs it from the trigger's trailing edge** instead, its right edge where the page
 runs left to right and its left edge where it runs right to left, so a menu at the end of a toolbar
 opens toward the toolbar rather than past it. It turns to the leading edge where it would run off
