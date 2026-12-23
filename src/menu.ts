@@ -910,9 +910,24 @@ export class UiMenu extends LitElement {
      */
     #height = 0;
 
-    /** Reads the panel's side again under anything that moves the trigger while it is open. */
+    /**
+     * Reads the panel's side again under anything that moves the trigger while it is open, in a task
+     * of its own, once the frame the event came in has been laid out.
+     *
+     * **Not in the event.** Chromium and Firefox move an anchored panel after the scroll that moved
+     * its trigger, as they lay that frame out, so read in the event a panel the scroll turned was
+     * still on the side it was leaving, and said that side until the next scroll, measured. The
+     * tooltip's own `#reflow` waits for the same reason.
+     */
     readonly #reflow = (): void => {
-        this.#side();
+        setTimeout((): void => {
+            // A panel closed before the task came reads as a box of nothing, which would say a side
+            // and a height. Asked of the platform, since `open` learns of a close from `toggle`,
+            // which this task runs before, measured.
+            if (this.#panel.matches(':popover-open')) {
+                this.#side();
+            }
+        });
     };
 
     /** What is watching while the menu is open, dropped in one call when it closes. */

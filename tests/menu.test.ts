@@ -1,4 +1,13 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+    afterEach,
+    beforeEach,
+    describe,
+    expect,
+    it,
+    onTestFinished,
+    vi,
+    type MockInstance,
+} from 'vitest';
 import { cdp, userEvent } from 'vitest/browser';
 // The playwright provider is what puts `send` on `CDPSession` — see `button.test.ts`,
 // which needs the same line for the same reason.
@@ -134,6 +143,28 @@ async function settle(): Promise<void> {
             resolve(null);
         });
     });
+}
+
+/**
+ * Waits for the reading a scroll or a resize asks for, which runs in a task once the frame the
+ * event came in has been laid out: a frame, then a task queued behind the reading's own.
+ */
+async function reread(): Promise<void> {
+    await settle();
+    await new Promise((resolve) => {
+        setTimeout(resolve, 0);
+    });
+}
+
+/** Hears every task asked for from here on, which is how a reading to come is seen. */
+function tasks(): MockInstance<typeof window.setTimeout> {
+    const spy = vi.spyOn(window, 'setTimeout');
+
+    onTestFinished(() => {
+        spy.mockRestore();
+    });
+
+    return spy;
 }
 
 /**
@@ -1319,9 +1350,75 @@ describe('where the panel lands', () => {
         spot.style.insetBlockStart = 'auto';
         spot.style.insetBlockEnd = '0';
         window.dispatchEvent(new Event('resize'));
-        await settle();
+        await reread();
 
         expect(panel(menu(host)).getAttribute('data-side')).toBe('block-start');
+    });
+
+    it('says the side a scroll turned it to', async () => {
+        const host = await mount(`
+            <div id="scroller" style="position: fixed; inset: 0; overflow-y: auto">
+                <div style="block-size: 6000px; padding-block-start: 3000px">${fixture}</div>
+            </div>
+        `);
+        const scroller = only(host, '#scroller');
+        scroller.scrollTop = 2900;
+        await settle();
+        await open(menu(host));
+
+        expect(panel(menu(host)).getAttribute('data-side'), 'below, with room').toBe('block-end');
+
+        // The trigger down until the room under the panel is five pixels short of nothing.
+        const room = window.innerHeight - panel(menu(host)).getBoundingClientRect().bottom;
+        const scrolled = new Promise((resolve) => {
+            scroller.addEventListener('scroll', resolve, { once: true });
+        });
+        scroller.scrollTop -= room + 5;
+        await scrolled;
+        await reread();
+
+        expect(
+            panel(menu(host)).getBoundingClientRect().bottom,
+            'the platform turned it above',
+        ).toBeLessThanOrEqual(trigger(menu(host)).getBoundingClientRect().top);
+        expect(panel(menu(host)).getAttribute('data-side')).toBe('block-start');
+    });
+
+    it('reads its side once the frame is laid out, and not in the event', async () => {
+        // In a page of its own, Chromium and Firefox move the panel after the scroll event. The page
+        // this suite runs in has it moved by the event already, so it is moved here after the event
+        // by hand; tests/manual/menu-side.html is where the engines' own wait shows.
+        const host = await mount(
+            `<div id="spot" style="position: fixed; inset-block-start: 0; inset-inline-start: 0">${fixture}</div>`,
+        );
+        await open(menu(host));
+
+        window.dispatchEvent(new Event('resize'));
+
+        const spot = only(host, '#spot');
+        spot.style.insetBlockStart = 'auto';
+        spot.style.insetBlockEnd = '0';
+        await reread();
+
+        expect(panel(menu(host)).getAttribute('data-side')).toBe('block-start');
+    });
+
+    it('reads nothing for a panel that closed before the reading came', async () => {
+        // A closed panel measures nothing at the origin, whose middle is above any trigger's, which
+        // a reading would take for a panel above. Hidden by the platform, as a click elsewhere hides
+        // it, the menu says it is open until `toggle` comes, which the reading comes before.
+        const host = await mount(fixture);
+        await open(menu(host));
+
+        window.dispatchEvent(new Event('resize'));
+        panel(menu(host)).hidePopover();
+
+        expect(menu(host).open, 'not told of it yet').toBe(true);
+
+        await reread();
+
+        expect(menu(host).open, 'closed').toBe(false);
+        expect(panel(menu(host)).getAttribute('data-side'), 'below, as it was').toBe('block-end');
     });
 
     it.each([
@@ -1341,26 +1438,28 @@ describe('where the panel lands', () => {
         },
     );
     it('stops following once it is closed', async () => {
-        // A closed panel measures nothing at the origin, whose middle is above any trigger's,
-        // so a listener left on would read the panel below as above.
+        // The reading passes over a closed panel by itself, so a listener left on is seen by the
+        // task it would ask for: one for every menu ever opened, at every frame of every scroll.
         const host = await mount(fixture);
         await open(menu(host));
 
-        await userEvent.keyboard('{Escape}');
-        await settle();
-
-        expect(panel(menu(host)).getAttribute('data-side'), 'below').toBe('block-end');
-
+        const asked = tasks();
         window.dispatchEvent(new Event('resize'));
-        await settle();
 
-        expect(panel(menu(host)).getAttribute('data-side'), 'nothing read it').toBe('block-end');
+        expect(asked, 'while it is open').toHaveBeenCalledOnce();
+
+        await userEvent.keyboard('{Escape}');
+        await reread();
+        asked.mockClear();
+        window.dispatchEvent(new Event('resize'));
+
+        expect(asked, 'and once it is closed').not.toHaveBeenCalled();
     });
     it('stops following a menu a framework took off the page while it was open', async () => {
         // Measured: removing the element fires no `toggle`, so nothing else in this component
         // drops those listeners. A removed menu measures nothing at the origin, trigger and
-        // panel alike, whose middles are level, which reads as below — on a panel the reader
-        // saw above.
+        // panel alike, whose middles are level, which would read as below — on a panel the reader
+        // saw above. And a listener left on is seen by the task it would ask for.
         const host = await mount(
             `<div style="position: fixed; inset-block-end: 0; inset-inline-start: 0">${fixture}</div>`,
         );
@@ -1372,8 +1471,13 @@ describe('where the panel lands', () => {
         );
 
         element.remove();
+
+        const asked = tasks();
         window.dispatchEvent(new Event('resize'));
-        await settle();
+
+        expect(asked, 'nothing asks for a reading').not.toHaveBeenCalled();
+
+        await reread();
 
         expect(panel(element).getAttribute('data-side'), 'nothing read it').toBe('block-start');
     });
