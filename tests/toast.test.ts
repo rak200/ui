@@ -1304,14 +1304,13 @@ describe("the pointer and a focus in it, under each theme's taste", () => {
         expect(getComputedStyle(element).transform, 'not lifted').toBe('none');
     });
 
-    it('raises a toast under the pointer under Glass, its edge as it rests, and sweeps it and lights it inside at a focus in it', async () => {
+    it("leaves a toast's shadow and its edge as they rest under the pointer under Glass, and sweeps it and lights it inside at a focus in it", async () => {
         const element = await under(glass);
 
         await userEvent.hover(element);
 
-        expect(getComputedStyle(layer(element, 'shadow')).boxShadow, 'raised').toContain(
-            'rgba(0, 0, 0, 0.35) 0px 12px 28px -8px',
-        );
+        expect(getComputedStyle(layer(element, 'shadow')).boxShadow, 'no shadow').toBe('none');
+        expect(getComputedStyle(layer(element, 'shadow')).opacity, 'nor a layer lit').toBe('0');
         expect(getComputedStyle(layer(element, 'border')).backgroundImage, 'no edge').toBe('none');
 
         await userEvent.tab();

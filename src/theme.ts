@@ -282,8 +282,8 @@ export const matrix: Theme = {
  * card takes a band along its boundary nearest the pointer, its shadow as it rests and its fill
  * as it is, so what it holds keeps the light it takes there; at a focus it holds, its tint sweeps
  * across it and a light holds inside its boundary; and it comes out of a fine grain as it arrives,
- * and dissolves into one as it leaves. A toast takes its tint where the pointer is and rises, its
- * edge as it rests; at a focus in
+ * and dissolves into one as it leaves. A toast takes its tint where the pointer is, its shadow and
+ * its edge as they rest; at a focus in
  * it, its tint sweeps across it and a light holds inside its boundary; and it comes into focus as it
  * arrives, and goes out of it as it leaves. A dialog's panel comes into focus and goes out of it,
  * as a toast's does, and the page behind it blurs, no scrim laid over the glass. A tooltip's tip
@@ -440,10 +440,10 @@ export const glass: Theme = {
             select: { enter: 'refocus', exit: 'defocus' },
             icon: { enter: 'refocus', hover: 'pop' },
             table: { hover: 'frost' },
-            // The toast raised with its boundary as it is at rest, as RFC 0004 chose apart from the
-            // page.
+            // The toast's edge as it is at rest, as RFC 0004 chose apart from the page. Its shadow
+            // takes the page's `none`, though RFC 0004 chose the raise for it: under this theme no
+            // component takes a shadow under the pointer.
             toast: {
-                'hover-shadow': 'raise',
                 'hover-border': 'none',
                 enter: 'refocus',
                 exit: 'defocus',
