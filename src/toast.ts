@@ -56,6 +56,9 @@ const dwell = 5000;
 /** The condition one of the toast's effects is drawn under, by moment and effect. */
 const drawn = query('toast');
 
+/** True wherever a light that darkens the toast is chosen, under the pointer or at a focus in it. */
+const lit = `${drawn('hover-fill', 'spotlight')} or ${drawn('focus-fill', 'shimmer')}`;
+
 /**
  * True wherever the toaster a toast stands in chose the spring for its stack: read where the toaster
  * stands, so a choice written on the toaster reaches it.
@@ -263,9 +266,10 @@ export class UiToaster extends LitElement {
  *
  * **It answers the pointer and a focus in it as a card does**, RFC 0004's: a surface's effects,
  * from `surfaceEffects()` in `src/effects.ts`, drawn on layers its shadow root renders empty, from
- * a mark `held()` puts on it while a focus the reader can see is in it. It rises as a button does,
- * over a light in the dark scheme, where a card's drop is near black. What moves it goes on its
- * transform, since its own rise from below holds its translate. It slides in and out, comes and goes
+ * a mark `held()` puts on it while a focus the reader can see is in it. Where a card's go the other
+ * way its lights are a button's: the pointer's darkens it in the light scheme, and its raise is a
+ * light under it in the dark. What moves it goes on its transform, since its own rise from below
+ * holds its translate. It slides in and out, comes and goes
  * on a wind, or comes into focus and goes out of it, where the taste says so, its own rise and sink
  * standing down — a wind's pieces drawn by `enter()` and `exit()` from `src/passage.ts`, as a card's
  * are — and while it leaves it is in the custom state `leaving`, which a host's sheet reads as
@@ -377,6 +381,53 @@ export class UiToast extends LitElement {
                 flex: none;
                 margin-block: calc((1lh - ${reference('--ui-icon-size')}) / 2);
                 color: rgb(from ${reference('--ui-color-toast-edge')} r g b / 1);
+            }
+
+            /* Under a light that darkens the toast in the light scheme, the pointer's and the sheen's
+               at a focus in it, the icon takes a tenth of the text in, as strong as the light is:
+               over the darkest page Glass holds over, the success's and the warning's fell to 2.68:1,
+               and a twentieth gave them their 3:1 back. */
+            @container ${unsafeCSS(lit)} {
+                .icon {
+                    color: color-mix(
+                        in oklab,
+                        rgb(from ${reference('--ui-color-toast-edge')} r g b / 1),
+                        light-dark(
+                                ${reference('--ui-color-text')},
+                                rgb(from ${reference('--ui-color-toast-edge')} r g b / 1)
+                            )
+                            calc(var(--ui-fx-light, 0) * 10%)
+                    );
+                }
+            }
+
+            @container ${unsafeCSS(drawn('hover-fill', 'spotlight'))} {
+                .icon {
+                    --ui-fx-light: var(--ui-fx-pointer-near, 0);
+                }
+            }
+
+            @container ${unsafeCSS(drawn('focus-fill', 'shimmer'))} {
+                :host([data-focus-visible]) .icon {
+                    --ui-fx-light: 1;
+                }
+            }
+
+            /* The pointer's light gives way to a button the toast holds while the pointer is on it.
+               The dismiss button has nothing but the fill it takes there to be read by, which the
+               light took from 1.29:1 to 1.06:1 from the toast over the darkest page Glass holds
+               over, and from 1.34:1 to 1.17:1 over the lightest; and the action, the page's own, is
+               lit as a button is, where the toast's light came through its fill and round it. */
+            @container ${unsafeCSS(drawn('hover-fill', 'spotlight'))} {
+                [data-layer='fill'] {
+                    transition: opacity ${reference('--ui-duration-state')}
+                        ${reference('--ui-easing-state')};
+                }
+
+                :host(:not([data-focus-visible]))
+                    [data-layer='fill']:has(~ :is(button, slot[name='action']):hover) {
+                    opacity: 0;
+                }
             }
 
             /* Where the entrance comes from. Without it there is nothing to transition out of:
@@ -548,7 +599,11 @@ export class UiToast extends LitElement {
                 }
             }
         `,
-        // Raised as a button is, over a light in the dark scheme, where a card's drop is near black.
+        // Its light darkens it in the light scheme, as a button's does: the tint, a pale fill opaque
+        // enough to show over glass, was not seen over a white page and lit it white over any other.
+        // A card holds text with nothing to spare there, an error's message, and keeps the tint. And
+        // it is raised in a light in the dark scheme, as a button is, where a card's drop is near
+        // black.
         surfaceEffects('toast', true, true),
     ];
 

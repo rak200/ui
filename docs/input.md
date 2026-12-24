@@ -368,7 +368,7 @@ runs:
 | Property                     | Effect      | What it draws                                             |
 | ---------------------------- | ----------- | --------------------------------------------------------- |
 | `--ui-motion-hover-fill`     | `tint`      | a little of the accent in the fill, under the pointer     |
-| `--ui-motion-hover-fill`     | `spotlight` | the tint where the pointer is, as strong as it is near    |
+| `--ui-motion-hover-fill`     | `spotlight` | a light where the pointer is, as strong as it is near     |
 | `--ui-motion-hover-shadow`   | `raise`     | the button's drop shadow under the control                |
 | `--ui-motion-hover-shadow`   | `glow`      | a light of the accent round the control                   |
 | `--ui-motion-hover-shadow`   | `cast`      | a shadow cast away from the pointer, as near as it is     |
@@ -398,7 +398,7 @@ times, each round a `--ui-duration-flourish`, and rests — an error stands for 
 it. The message comes as it did. **Under [Matrix](theme.md#matrix)** a field tints and glows under
 the pointer, and its boundary no longer darkens there; at the focus it takes the tint and a burst of
 light, its ring glitches and its label glows; and in error its boundary splits into the danger and
-the info, and its fill stays as it is. **Under [Glass](theme.md#glass)** a field takes its tint
+the info, and its fill stays as it is. **Under [Glass](theme.md#glass)** a field takes a light
 where the pointer is and a band lit along its boundary nearest it, in
 the place of its darkening; it keeps a light along its inside at the focus, a sheen sweeps across
 it four times and its ring comes into focus from a blur, its label staying as it is; and in error
@@ -407,12 +407,19 @@ it holds a light of the danger round it and flashes its fill.
 **The spotlight, the cast and the edge follow the pointer**, as the button's do: the pointer engine
 hands the box round the control where the pointer is, a frame at a time, from 96px away as the
 pointer nears until it is 96px away again as it leaves, and each light rises and fades over that
-distance. The spotlight is the field's tint rather than the button's light, since a light any
-stronger darkened the ground under the placeholder past 4.5:1. The band is drawn on the layer round
-the box, the one an error's border draws on, and leaves it to a field in error. All three follow
-only where the pointer can hover and can change the field, never under reduced motion, never behind
-a modal dialog or under [an open panel](menu.md#motion), a tip, a toast or a select's list, and the
-focus wins over all three. The box is handed to `follow()` from `src/pointer.ts` as it is drawn.
+distance. The band is drawn on the layer round the box, the one an error's border draws on, and
+leaves it to a field in error. All three follow only where the pointer can hover and can change the
+field, never under reduced motion, never behind a modal dialog or under [an open
+panel](menu.md#motion), a tip, a toast or a select's list, and the focus wins over all three. The
+box is handed to `follow()` from `src/pointer.ts` as it is drawn.
+
+**The spotlight is the button's light in the light scheme, and the field's tint in the dark.** The
+tint is all but white in the light scheme, which over a white page nobody could see. The button's
+light darkens the field, and a placeholder clears 4.5:1 at rest and no more, so the placeholder, a
+prefix and a suffix take a quarter of the text's colour in as the light comes, and hold 4.5:1 over
+it in every theme. The light gives way to a button in the box while the pointer is on it: the
+field's own is read by the fill it takes there, which the light hid, and one of yours in the
+`action` slot answers as itself.
 
 **The label's accent has a fifth of the text in it**, so it clears 4.5:1 in every theme and scheme,
 where the accent alone fell under it. **The flash mixes a fifth of the danger into the fill** rather

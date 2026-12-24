@@ -1322,6 +1322,140 @@ describe("the pointer and a focus in it, under each theme's taste", () => {
             / 0px 0px 0px 1px inset, .+ 0px 0px 12px 2px inset$/,
         );
     });
+
+    it("darkens a toast under Glass in the button's light in the light scheme, under the pointer and at a focus in it, and not in the dark", async () => {
+        const element = await under(glass);
+        const light = (name: string): string =>
+            getComputedStyle(layer(element, name)).backgroundImage;
+        element.style.colorScheme = 'light';
+
+        // As strong as a button's, which its tint never is.
+        expect(light('fill'), 'under the pointer').toContain(' / 0.24), rgba(0, 0, 0, 0)), ');
+        expect(light('focus-fill'), 'at a focus in it').toContain(' / 0.24) 50%, ');
+
+        element.style.colorScheme = 'dark';
+
+        expect(light('fill'), 'under the pointer, in the dark').not.toContain(' / 0.24)');
+        expect(light('focus-fill'), 'at a focus in it, in the dark').not.toContain(' / 0.24)');
+    });
+
+    /**
+     * A toast in `scheme` that holds an action, whose page chose one effect for a toast and nothing
+     * else, in colours of the test's own and with every duration taken out.
+     */
+    async function choosing(moment: string, effect: string, scheme = 'light'): Promise<UiToast> {
+        const host = await mount(`
+            <ui-toaster>
+                <ui-toast duration="0">Saved.<button slot="action" type="button">Undo</button></ui-toast>
+            </ui-toaster>
+        `);
+
+        for (const [name, value] of Object.entries({
+            [`--ui-motion-toast-${moment}`]: effect,
+            '--ui-color-toast-edge': 'rgb(0 120 0 / 0.5)',
+            '--ui-color-text': 'rgb(10, 20, 30)',
+            '--ui-duration-state': '0s',
+            '--ui-duration-effect': '0s',
+            'color-scheme': scheme,
+        })) {
+            host.style.setProperty(name, value);
+        }
+
+        const element = toast(host);
+        await still(element);
+
+        return element;
+    }
+
+    /** The edge's colour made opaque, `share` of the way to the text's, as the engine computes it. */
+    function inked(share: number): string {
+        const probe = document.createElement('div');
+        probe.style.color = `color-mix(in oklab, rgb(0, 120, 0), rgb(10, 20, 30) ${String(share)}%)`;
+        document.body.append(probe);
+
+        try {
+            return getComputedStyle(probe).color;
+        } finally {
+            probe.remove();
+        }
+    }
+
+    /** The colour of a toast's icon. */
+    function icon(element: UiToast): string {
+        return getComputedStyle(part(element, 'icon')).color;
+    }
+
+    it('takes a tenth of the text into its icon under the light the pointer brings, as strong as it is near, in the light scheme alone', async () => {
+        const element = await choosing('hover-fill', 'spotlight');
+
+        expect(icon(element), 'the pointer away').toBe(inked(0));
+
+        element.style.setProperty('--ui-fx-pointer-near', '0.5');
+
+        expect(icon(element), 'half as near').toBe(inked(5));
+
+        element.style.setProperty('--ui-fx-pointer-near', '1');
+
+        expect(icon(element), 'on the toast').toBe(inked(10));
+
+        element.style.colorScheme = 'dark';
+
+        expect(icon(element), 'in the dark').toBe(inked(0));
+    });
+
+    it('takes a tenth of the text into its icon under the sheen at a focus in it, and lets it go as the focus leaves', async () => {
+        const element = await choosing('focus-fill', 'shimmer');
+        const after = document.createElement('button');
+        document.body.append(after);
+        // Where the sheen alone is chosen, the pointer brings no light.
+        element.style.setProperty('--ui-fx-pointer-near', '1');
+
+        expect(icon(element), 'at rest').toBe(inked(0));
+
+        await userEvent.tab();
+
+        expect(element.hasAttribute('data-focus-visible'), 'a focus in it').toBe(true);
+        expect(icon(element), 'under the sheen').toBe(inked(10));
+
+        after.focus();
+
+        expect(icon(element), 'the focus gone').toBe(inked(0));
+    });
+
+    it.each([
+        ['its dismiss button', (element: UiToast): HTMLElement => dismisser(element)],
+        [
+            "the action, the page's own",
+            (element: UiToast): HTMLElement => only(element, '[slot="action"]'),
+        ],
+    ])("gives the pointer's light up to %s while the pointer is on it", async (_which, button) => {
+        const element = await choosing('hover-fill', 'spotlight');
+        const lit = (): string => getComputedStyle(layer(element, 'fill')).opacity;
+        element.style.setProperty('--ui-fx-pointer-near', '1');
+
+        await userEvent.hover(part(element, 'message'));
+
+        expect(lit(), 'on its message').toBe('1');
+
+        await userEvent.hover(button(element));
+
+        expect(lit(), 'on the button').toBe('0');
+
+        await userEvent.hover(part(element, 'message'));
+
+        expect(lit(), 'back on its message').toBe('1');
+
+        element.style.setProperty('--ui-duration-state', '0.1s');
+        element.style.setProperty('--ui-easing-state', 'linear');
+
+        const { transitionProperty, transitionDuration, transitionTimingFunction } =
+            getComputedStyle(layer(element, 'fill'));
+
+        expect(
+            [transitionProperty, transitionDuration, transitionTimingFunction],
+            "faded over a state's time",
+        ).toEqual(['opacity', '0.1s', 'linear']);
+    });
 });
 
 /**

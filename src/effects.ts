@@ -171,25 +171,35 @@ const ripple = css`radial-gradient(
 )`;
 
 /**
- * The spotlight over a field: its tint where the pointer is, as strong as the pointer is near, out
- * over 16rem, as the card draws it. A field's lights are its tint, since a light in the text's
- * colour darkened the ground under the placeholder past 4.5:1 where it fell — measured for RFC
- * 0004 — and over the tint every palette's text and placeholder hold it.
+ * The spotlight over a field: the button's over a surface in the light scheme, and in the dark the
+ * field's tint where the pointer is, out over 16rem, as the card draws it; each as strong as
+ * `--ui-fx-light` says, which comes with the pointer.
+ *
+ * The tint is all but white in the light scheme, held light so the text keeps its contrast: over a
+ * white page it moved a field by 1.04:1, which nobody saw, and over any other it lit the field
+ * white where a button darkens. In the dark a light in the text's colour took the placeholder under
+ * 4.5:1 where it fell — measured for RFC 0004 — and over the tint every palette's text and
+ * placeholder hold it.
  */
-const spotlitTint = css`radial-gradient(
-    16rem circle at var(--ui-fx-pointer-x, -999px) var(--ui-fx-pointer-y, -999px),
-    light-dark(
-        oklch(
-            from color-mix(in oklab, ${reference('--ui-color-surface-control')} 88%, ${reference('--ui-color-accent')})
-                max(l, 0.98) c h / calc(max(alpha, 0.6) * var(--ui-fx-pointer-near, 0))
+const spotlitField = css`radial-gradient(
+        circle 4rem at var(--ui-fx-pointer-x, -999px) var(--ui-fx-pointer-y, -999px),
+        light-dark(
+            rgb(from ${sheenOverSurface} r g b / calc(var(--ui-fx-light, 0) * 0.24)),
+            transparent
         ),
-        oklch(
-            from color-mix(in oklab, ${reference('--ui-color-surface-control')} 90%, ${reference('--ui-color-accent')})
-                l c h / calc(max(alpha, 0.6) * var(--ui-fx-pointer-near, 0))
-        )
+        transparent
     ),
-    transparent 70%
-)`;
+    radial-gradient(
+        16rem circle at var(--ui-fx-pointer-x, -999px) var(--ui-fx-pointer-y, -999px),
+        light-dark(
+            transparent,
+            oklch(
+                from color-mix(in oklab, ${reference('--ui-color-surface-control')} 90%, ${reference('--ui-color-accent')})
+                    l c h / calc(max(alpha, 0.6) * var(--ui-fx-light, 0))
+            )
+        ),
+        transparent 70%
+    )`;
 
 /**
  * The accent pushed toward the pole further from the page — darker on a light one, lighter on a
@@ -780,8 +790,9 @@ export function buttonEffects(
  * theme's glow is drawn on, with the control's size and corner; and `arrive()` is bound to the
  * control's focus, with `watch()` called as the component connects. The sheet comes after the
  * component's own. What the box holds beside the control, an `.affix` laid over its padding as
- * `<ui-input>`'s prefix and suffix are, takes the halo the control's text takes, wherever in the
- * box it is drawn.
+ * `<ui-input>`'s prefix and suffix are, takes what the control's placeholder takes under a light,
+ * wherever in the box it is drawn; and the pointer's light gives way to a button in the box, a
+ * `.tool` of the component's or one of the page's in the `action` slot.
  *
  * **Nothing moves the control on its own.** A field is where the reference measured motion getting in the way
  * of the reader, who is typing or choosing there: an effect changes what is round the control, or
@@ -920,17 +931,52 @@ export function fieldEffects(component: string, able: string): CSSResult {
             }
         }
 
-        /* spotlight: the field's tint where the pointer is, as strong as it is near, at rest as
-           under the pointer, as the button's light is. In front of what the control hands over as
-           behind it. The focus wins. */
+        /* spotlight: a light where the pointer is, as strong as it is near, at rest as under the
+           pointer, as the button's light is. In front of what the control hands over as behind it.
+           The focus wins.
+
+           In the light scheme it darkens the ground under the placeholder and under what the box
+           holds beside the control, which are in the muted text: that clears 4.5:1 at rest and no
+           more, and fell to 3.73:1 on Matrix's light page. So they take a quarter of the text in as
+           the light comes, and every shipped palette's hold 4.5:1 over it. Not the halo below: this
+           light stays for as long as the pointer does, and a halo held that long over a fill a
+           theme lets the page through is a white line round every letter.
+
+           It gives way to a button the box holds while the pointer is on it. The field's own has
+           nothing but the fill it takes there to be read by, which the light took from 1.29:1 to
+           1.06:1 from the field over the darkest page Glass holds over; and the page's, in the
+           action slot, is lit as a button is, where the field's light came through its fill and
+           round it. */
         @container ${unsafeCSS(drawn('hover-fill', 'spotlight'))} {
+            .glow {
+                --ui-fx-light: var(--ui-fx-pointer-near, 0);
+            }
+
+            .glow:has(:is(.tool, slot[name='action']):hover) {
+                --ui-fx-light: 0;
+            }
+
             ${control}${pointable}:not(:focus-visible) {
-                background-image: ${spotlitTint}, var(--ui-fx-behind, none);
-                background-size: auto, var(--ui-fx-behind-size, auto);
+                background-image: ${spotlitField}, var(--ui-fx-behind, none);
+                background-size: auto, auto, var(--ui-fx-behind-size, auto);
                 background-position:
+                    0 0,
                     0 0,
                     var(--ui-fx-behind-position, 0 0);
                 background-repeat: no-repeat;
+            }
+
+            ${control}${pointable}:not(:focus-visible)::placeholder,
+            .glow:has(> ${control}${pointable}:not(:focus-visible)) .affix {
+                color: color-mix(
+                    in oklab,
+                    ${reference('--ui-color-text-muted')},
+                    light-dark(
+                            ${reference('--ui-color-text')},
+                            ${reference('--ui-color-text-muted')}
+                        )
+                        calc(var(--ui-fx-light, 0) * 25%)
+                );
             }
         }
 
@@ -2032,27 +2078,6 @@ const surfaceCast = css`calc(var(--ui-fx-pointer-nx, 0) * -1rem)
         light-dark(transparent, rgb(from ${reference('--ui-color-accent')} r g b / 0.35))`;
 
 /**
- * A surface's spotlight: its tint where the pointer is, in a circle 16rem out that fades to nothing
- * seven tenths of the way. The tint rather than the accent, so what rests on the surface holds the
- * contrast the tint was measured at.
- */
-const surfaceSpotlight = css`radial-gradient(
-    16rem circle at var(--ui-fx-pointer-x, -999px) var(--ui-fx-pointer-y, -999px),
-    ${surfaceTint},
-    transparent 70%
-)`;
-
-/**
- * A surface's sheen, the shimmer's: its tint swept across it, where a button sweeps the accent. The
- * accent's sheen took a surface's muted text, at its peak, to 1.97:1, and under 4.5:1 in every
- * shipped palette and scheme — measured. A field's answer, a halo round its text, would be inherited
- * by everything a surface holds, and ring a light label on a fill of its own in the surface's colour.
- * Over the tint every shipped palette's text and muted text hold 4.5:1, as they do under the
- * surface's other lights.
- */
-const surfaceSheen = css`linear-gradient(100deg, transparent 35%, ${surfaceTint} 50%, transparent 65%)`;
-
-/**
  * The effects drawn under a surface's content, on a layer a stacking context of the surface's own
  * has to keep over its fill: its fills, and the light held inside its boundary. Where one is chosen,
  * the surface is isolated.
@@ -2139,8 +2164,10 @@ const surfaceMoves = [
  *
  * @param transformed - Whether the surface moves on its transform, which the component transitions.
  * @param asButton - Whether it answers as a button does where a card goes the other way: the toast's.
- * Its raise is then the button's, which in the dark scheme is a light under it rather than a near
- * black drop.
+ * Its spotlight and its sheen are then the button's spotlight in the light scheme, which darkens it,
+ * rather than its tint, and its raise is the button's, which in the dark scheme is a light under it
+ * rather than a near black drop. What the component draws over the lights has to keep its contrast
+ * there, which is the component's to see to.
  */
 export function surfaceEffects(
     component: string,
@@ -2156,6 +2183,48 @@ export function surfaceEffects(
 
     /** Its raise, under the pointer and at the focus. */
     const raised = asButton ? surfaceRaiseAsButton : surfaceRaise;
+
+    /** The button's spotlight over a surface, whole: the layer it is drawn on fades it in. */
+    const dark = css`rgb(from ${sheenOverSurface} r g b / 0.24)`;
+
+    /**
+     * A surface's spotlight: its tint where the pointer is, in a circle 16rem out that fades to
+     * nothing seven tenths of the way. The tint rather than the accent, so what rests on the
+     * surface holds the contrast the tint was measured at. On a surface it darkens, the button's in
+     * the light scheme, in a circle of its size, and the tint in the dark alone.
+     */
+    const surfaceSpotlight = asButton
+        ? css`radial-gradient(
+                  circle 4rem at var(--ui-fx-pointer-x, -999px) var(--ui-fx-pointer-y, -999px),
+                  light-dark(${dark}, transparent),
+                  transparent
+              ),
+              radial-gradient(
+                  16rem circle at var(--ui-fx-pointer-x, -999px) var(--ui-fx-pointer-y, -999px),
+                  light-dark(transparent, ${surfaceTint}),
+                  transparent 70%
+              )`
+        : css`radial-gradient(
+              16rem circle at var(--ui-fx-pointer-x, -999px) var(--ui-fx-pointer-y, -999px),
+              ${surfaceTint},
+              transparent 70%
+          )`;
+
+    /**
+     * A surface's sheen, the shimmer's: its tint swept across it, where a button sweeps the
+     * accent. The accent's sheen took a surface's muted text, at its peak, to 1.97:1, and under
+     * 4.5:1 in every shipped palette and scheme — measured. A field's answer, a halo round its
+     * text, would be inherited by everything a surface holds, and ring a light label on a fill of
+     * its own in the surface's colour. Over the tint every shipped palette's text and muted text
+     * hold 4.5:1, as they do under the surface's other lights. On a surface it darkens, in the
+     * spotlight's light in the light scheme.
+     */
+    const surfaceSheen = css`linear-gradient(
+        100deg,
+        transparent 35%,
+        ${asButton ? css`light-dark(${dark}, ${surfaceTint})` : surfaceTint} 50%,
+        transparent 65%
+    )`;
 
     /** A quarter rem up, on the translate or on the transform. */
     const lifted = transformed
@@ -2268,7 +2337,7 @@ export function surfaceEffects(
             }
         }
 
-        /* spotlight: the tint where the pointer is, as strong as it is near, whether it is over the
+        /* spotlight: a light where the pointer is, as strong as it is near, whether it is over the
            surface or on its way off it. The focus wins. */
         @container ${unsafeCSS(drawn('hover-fill', 'spotlight'))} {
             [data-layer='fill'] {

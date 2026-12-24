@@ -1865,28 +1865,71 @@ describe("a field's effects, which the pair adopts", () => {
         },
     );
 
-    it("follows the pointer under Glass's taste: the tint where it is and a band, and no shadow", async () => {
+    it("follows the pointer under Glass's taste: a light where it is, the placeholder darker under it, and a band, and no shadow", async () => {
         const style = document.createElement('style');
         style.textContent = tokenStyleSheet() + themeStyleSheet(glass);
         document.body.append(style);
 
-        const form = await mount('<ui-input label="Amount"></ui-input>');
+        const form = await mount('<ui-input label="Amount" placeholder="0,00"></ui-input>');
         form.dataset['uiTheme'] = glass.name;
+        form.style.colorScheme = 'light';
 
         const element = field(form);
+        const muted = (): string => getComputedStyle(box(element), '::placeholder').color;
+        const resting = muted();
 
         try {
             await pointTo(box(element), 20, 10);
 
-            expect(getComputedStyle(box(element)).backgroundImage, 'the tint').toMatch(
-                /^radial-gradient\(256px at /,
+            expect(getComputedStyle(box(element)).backgroundImage, 'a light').toMatch(
+                /^radial-gradient\(64px at 20px 10px, .+ \/ 0\.24\), rgba\(0, 0, 0, 0\)\), /,
             );
+            expect(muted(), 'the placeholder').not.toBe(resting);
             expect(getComputedStyle(box(element)).boxShadow, 'no shadow').toBe('none');
             expect(getComputedStyle(glow(element), '::after').opacity, 'a band').toBe('1');
         } finally {
             await away();
         }
     });
+
+    it.each([
+        [
+            'its clear button',
+            '<ui-input label="Search" value="Invoice" clear-label="Clear"></ui-input>',
+            (element: UiInput): Element | null =>
+                element.shadowRoot?.querySelector('[aria-label="Clear"]') ?? null,
+        ],
+        [
+            "the page's button in its action slot",
+            '<ui-input label="Search"><button slot="action" type="button">Go</button></ui-input>',
+            (element: UiInput): Element | null => element.querySelector('button'),
+        ],
+    ])(
+        'gives the light the pointer brings up to %s while the pointer is on it',
+        async (_which, markup, find) => {
+            const form = await mount(markup);
+            stilled(form);
+            form.style.setProperty('--ui-motion-hover-fill', 'spotlight');
+
+            const element = field(form) as UiInput;
+            const button = find(element);
+            const lit = (): string =>
+                getComputedStyle(box(element)).getPropertyValue('--ui-fx-light');
+
+            if (button === null) {
+                throw new Error('the field holds no button');
+            }
+
+            glow(element).style.setProperty('--ui-fx-pointer-near', '1');
+            await userEvent.hover(box(element), { position: { x: 4, y: 4 } });
+
+            expect(lit(), 'on the field').toBe('1');
+
+            await userEvent.hover(button);
+
+            expect(lit(), 'on the button').toBe('0');
+        },
+    );
 
     it.each([
         ['ui-input', '--ui-taste-input-focus-move', '--ui-taste-textarea-focus-move'],

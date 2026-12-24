@@ -380,12 +380,12 @@ async function under<T>(
     document.body.append(style, host);
 
     try {
-        const field = host.querySelector<UiInput | UiCheckbox | UiCard>(
-            'ui-input, ui-checkbox, ui-card',
+        const field = host.querySelector<UiInput | UiCheckbox | UiCard | UiToast>(
+            'ui-input, ui-checkbox, ui-card, ui-toast',
         );
 
         if (field === null) {
-            throw new Error('no field, drawn control or card in the markup');
+            throw new Error('no field, drawn control, card or toast in the markup');
         }
 
         await field.updateComplete;
@@ -445,6 +445,90 @@ async function cardTint(scheme: Scheme, palette: Palette): Promise<string> {
             await userEvent.hover(card);
 
             return getComputedStyle(fill).backgroundColor;
+        },
+    );
+}
+
+/**
+ * The middle of the light the pointer brings, out of `picture`, which a field's control or a toast's
+ * fill draws it as: the button's light in the light scheme and the tint in the dark, each a picture of
+ * its own that is clear in the other.
+ */
+function middle(picture: string, scheme: Scheme): string {
+    const found =
+        /^radial-gradient\(64px [^,]+, (.+?), rgba\(0, 0, 0, 0\)\), radial-gradient\(256px [^,]+, (.+), rgba\(0, 0, 0, 0\) 70%\)/.exec(
+            picture,
+        );
+    const light = found?.[scheme === 'light' ? 1 : 2];
+
+    if (light === undefined) {
+        throw new Error(`no light where the pointer is: ${picture}`);
+    }
+
+    return light;
+}
+
+/**
+ * A field with the pointer on it, where the spotlight is chosen, resolved in `scheme` under
+ * `palette`: the middle of the light, read off its control as a card's tint is off its fill, and the
+ * colours its placeholder and its prefix take there.
+ */
+async function fieldLit(
+    scheme: Scheme,
+    palette: Palette,
+): Promise<{ light: string; placeholder: string; prefix: string }> {
+    return under(
+        scheme,
+        palette,
+        `<ui-input label="Amount" placeholder="0,00" prefix-text="R$" style="${kinds.choice}hover-fill: spotlight"></ui-input>`,
+        (field) => {
+            const box = field.shadowRoot?.querySelector<HTMLElement>('.glow') ?? null;
+            const control = box?.querySelector('input') ?? null;
+            const prefix = box?.querySelector('.affix') ?? null;
+
+            if (box === null || control === null || prefix === null) {
+                throw new Error('the field rendered no box round a control and a prefix');
+            }
+
+            box.style.setProperty(`${kinds.animated}pointer-near`, '1');
+
+            return Promise.resolve({
+                light: middle(getComputedStyle(control).backgroundImage, scheme),
+                placeholder: sRGB(getComputedStyle(control, '::placeholder').color),
+                prefix: sRGB(getComputedStyle(prefix).color),
+            });
+        },
+    );
+}
+
+/**
+ * A toast of `variant` with the pointer on it, where the spotlight is chosen, resolved in `scheme`
+ * under `palette`: the middle of the light, read off its fill's layer, and the colour its icon takes
+ * there.
+ */
+async function toastLit(
+    scheme: Scheme,
+    palette: Palette,
+    variant = 'info',
+): Promise<{ light: string; icon: string }> {
+    return under(
+        scheme,
+        palette,
+        `<ui-toaster><ui-toast variant="${variant}" duration="0" style="${kinds.choice}hover-fill: spotlight">Text</ui-toast></ui-toaster>`,
+        (toast) => {
+            const fill = toast.shadowRoot?.querySelector("[data-layer='fill']") ?? null;
+            const icon = toast.shadowRoot?.querySelector('.icon') ?? null;
+
+            if (fill === null || icon === null) {
+                throw new Error('the toast rendered no fill and no icon');
+            }
+
+            toast.style.setProperty(`${kinds.animated}pointer-near`, '1');
+
+            return Promise.resolve({
+                light: middle(getComputedStyle(fill).backgroundImage, scheme),
+                icon: sRGB(getComputedStyle(icon).color),
+            });
         },
     );
 }
@@ -2708,6 +2792,85 @@ describe('the contrast floors', () => {
                         ),
                     ).toBeGreaterThanOrEqual(3);
                 });
+
+                it('keeps what is written in a field legible under the light the pointer brings', async () => {
+                    // It darkens the ground in the light scheme, where the muted text has nothing
+                    // to spare: the placeholder and the prefix are read as they are drawn there,
+                    // with some of the text taken in.
+                    const { light, placeholder, prefix } = await fieldLit(scheme, palette);
+
+                    for (const fill of over('--ui-color-surface-control', palette, scheme)) {
+                        const lit = layered(light, fill, scheme, palette);
+
+                        for (const [written, colour] of [
+                            ['a value', paint('--ui-color-text')],
+                            ['a value in error', paint('--ui-color-text-invalid')],
+                            ['its placeholder', placeholder],
+                            ['its prefix', prefix],
+                        ] as const) {
+                            expect(contrastRatio(colour, lit), written).toBeGreaterThanOrEqual(4.5);
+                        }
+                    }
+                });
+
+                it("keeps a toast's text and its dismiss button's cross at their floors under the light the pointer brings", async () => {
+                    const { light } = await toastLit(scheme, palette);
+                    const lit = layered(light, raised(palette, scheme), scheme, palette);
+
+                    expect(
+                        contrastRatio(paint('--ui-color-text'), lit),
+                        'its text',
+                    ).toBeGreaterThanOrEqual(4.5);
+                    expect(
+                        contrastRatio(paint('--ui-color-text-muted'), lit),
+                        'its cross',
+                    ).toBeGreaterThanOrEqual(3);
+                });
+
+                it.each(['info', 'success', 'warning', 'danger'])(
+                    "keeps a toast's %s icon at 3:1 under the light the pointer brings, as it is drawn there",
+                    async (variant) => {
+                        const { light, icon } = await toastLit(scheme, palette, variant);
+
+                        expect(
+                            contrastRatio(
+                                icon,
+                                layered(light, raised(palette, scheme), scheme, palette),
+                            ),
+                        ).toBeGreaterThanOrEqual(3);
+                    },
+                );
+
+                it.runIf(scheme === 'light')(
+                    'moves a field and a toast visibly where the pointer is, and darkens them as a button',
+                    async () => {
+                        // Their tint is all but white in this scheme. Over a white page it moved a
+                        // field by 1.04:1, and over any other it lit a toast white, where the light
+                        // owes the 1.25 a neutral state does, on the side a button takes it to.
+                        const field = await fieldLit(scheme, palette);
+                        const toast = await toastLit(scheme, palette);
+
+                        for (const [what, light, grounds] of [
+                            [
+                                'a field',
+                                field.light,
+                                over('--ui-color-surface-control', palette, scheme),
+                            ],
+                            ['a toast', toast.light, [raised(palette, scheme)]],
+                        ] as const) {
+                            for (const ground of grounds) {
+                                const lit = layered(light, ground, scheme, palette);
+
+                                expect(contrastRatio(lit, ground), what).toBeGreaterThanOrEqual(
+                                    1.25,
+                                );
+                                expect(contrastRatio(lit, '#ffffff'), what).toBeGreaterThan(
+                                    contrastRatio(ground, '#ffffff'),
+                                );
+                            }
+                        }
+                    },
+                );
             });
         });
     });
