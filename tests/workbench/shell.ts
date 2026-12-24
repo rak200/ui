@@ -490,7 +490,10 @@ class WorkbenchShell extends LitElement {
             inset-inline-end: 12px;
             z-index: 2147483647;
             direction: ltr;
-            color-scheme: light dark;
+            /* The page's, which the scheme's option writes on the root. A toast lands over this
+               corner, and in the system's scheme the panel was the other scheme's ground under it:
+               a light toast of Glass over a dark panel. */
+            color-scheme: inherit;
             font:
                 13px/1.45 system-ui,
                 sans-serif;
