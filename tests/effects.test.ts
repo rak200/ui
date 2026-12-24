@@ -890,36 +890,194 @@ describe("a field's effects", () => {
         },
     );
 
-    it('lights the field with its own tint where the pointer is, as strong as it is near', async () => {
-        const { box, control } = field('input', typed, { 'hover-fill': 'spotlight' });
+    /** What the light under the pointer is drawn from, each a value of its own in each scheme. */
+    const lights = {
+        '--ui-color-accent': 'rgb(0, 0, 200)',
+        '--ui-color-surface-control': 'light-dark(rgb(250, 250, 250), rgb(40, 40, 40))',
+        '--ui-color-text': 'light-dark(rgb(0, 0, 0), rgb(255, 255, 255))',
+        '--ui-color-text-muted': 'light-dark(rgb(100, 100, 100), rgb(160, 160, 160))',
+    };
+
+    /** A field the pointer lights, drawn in {@link lights} under `scheme`, holding `extra`. */
+    function lit(scheme: 'light' | 'dark', attributes = '', extra = ''): ReturnType<typeof field> {
+        const drawn = field('input', typed, { 'hover-fill': 'spotlight' }, attributes);
+        drawn.host.style.colorScheme = scheme;
+
+        for (const [name, value] of Object.entries(lights)) {
+            drawn.host.style.setProperty(name, value);
+        }
+
+        drawn.box.insertAdjacentHTML('beforeend', extra);
+
+        return drawn;
+    }
+
+    it("lights the field in the button's light where the pointer is, as strong as it is near, in the light scheme", async () => {
+        const { box, control } = lit('light');
+        const { host, control: button } = mount('test');
+        host.style.colorScheme = 'light';
+        host.style.setProperty('--ui-motion-hover-fill', 'spotlight');
+
+        for (const [name, value] of Object.entries(lights)) {
+            host.style.setProperty(name, value);
+        }
+
+        const pictures: string[] = [];
+
+        for (const near of [1, 0.5, 0]) {
+            pointed(box, near, 30, 10);
+            pointed(button, near, 30, 10);
+
+            const light = getComputedStyle(button, '::after').backgroundImage;
+
+            expect(light, 'the button has one').toMatch(/^radial-gradient\(64px at 30px 10px, /);
+            expect(getComputedStyle(control).backgroundImage, `at ${String(near)}`).toBe(
+                `${light}, radial-gradient(256px at 30px 10px, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0) 70%), none`,
+            );
+            pictures.push(light);
+        }
+
+        expect(new Set(pictures).size, 'a strength for each').toBe(3);
+        expect(
+            [getComputedStyle(control).backgroundSize, getComputedStyle(control).backgroundRepeat],
+            'and each whole',
+        ).toEqual(['auto, auto, auto', 'no-repeat, no-repeat, no-repeat']);
+
+        await userEvent.tab();
+
+        expect(getComputedStyle(control).backgroundImage, 'the focus wins').toBe('none');
+    });
+
+    it('lights the field with its own tint where the pointer is, as strong as it is near, in the dark', async () => {
+        const { box, control } = lit('dark');
         const tinted = field('input', typed, { 'hover-fill': 'tint' });
+        tinted.host.style.colorScheme = 'dark';
 
-        pointed(box, 1, 30, 10);
+        for (const [name, value] of Object.entries(lights)) {
+            tinted.host.style.setProperty(name, value);
+        }
 
-        const styles = getComputedStyle(control);
-        const stop =
-            /^radial-gradient\(256px at 30px 10px, (.+), rgba\(0, 0, 0, 0\) 70%\), none$/.exec(
-                styles.backgroundImage,
+        const tint = (): string | undefined =>
+            /^radial-gradient\(64px at 30px 10px, rgba\(0, 0, 0, 0\), rgba\(0, 0, 0, 0\)\), radial-gradient\(256px at 30px 10px, (.+), rgba\(0, 0, 0, 0\) 70%\), none$/.exec(
+                getComputedStyle(control).backgroundImage,
             )?.[1];
 
-        expect(stop, 'at the pointer, 16rem out, and nothing behind').toBeDefined();
-        expect([styles.backgroundSize, styles.backgroundRepeat]).toEqual([
-            'auto, auto',
-            'no-repeat, no-repeat',
-        ]);
-
+        pointed(box, 1, 30, 10);
         await userEvent.hover(tinted.control);
 
-        expect(stop, "the field's tint, where the pointer is nearest").toBe(
+        expect(tint(), "the field's tint, where the pointer is nearest").toBe(
             getComputedStyle(tinted.control).backgroundColor,
         );
 
+        pointed(box, 0.5, 30, 10);
+
+        // The tint is as opaque as the fill, so half as near is half of it.
+        expect(tint(), 'half as near').toMatch(/^oklch\([\d. ]+ \/ 0\.5\)$/);
+
         pointed(box, 0, 30, 10);
 
-        expect(getComputedStyle(control).backgroundImage, 'gone with the pointer').toContain(
-            ' / 0)',
-        );
+        expect(tint(), 'gone with the pointer').toMatch(/^oklch\([\d. ]+ \/ 0\)$/);
     });
+
+    it('lights the field in front of what a component hands over as behind it, each at its own size and place', () => {
+        const { box, control } = lit('light');
+        control.style.setProperty(
+            '--ui-fx-behind',
+            'linear-gradient(rgb(255, 0, 0), rgb(255, 0, 0))',
+        );
+        control.style.setProperty('--ui-fx-behind-size', '10px 10px');
+        control.style.setProperty('--ui-fx-behind-position', 'right 4px center');
+        pointed(box, 1, 30, 10);
+
+        const styles = getComputedStyle(control);
+
+        expect(styles.backgroundImage, 'the light, then what was behind').toMatch(
+            /^radial-gradient\(.+, linear-gradient\(rgb\(255, 0, 0\), rgb\(255, 0, 0\)\)$/,
+        );
+        expect(styles.backgroundSize).toBe('auto, auto, 10px 10px');
+        expect(styles.backgroundPosition).toBe('0px 0px, 0px 0px, calc(100% - 4px) 50%');
+    });
+
+    it('takes a quarter of the text into the placeholder and into what the box holds beside the control, as strong as the light is, in the light scheme alone', async () => {
+        const affix = '<span class="side"><span class="affix">R$</span></span>';
+        const light = lit('light', 'placeholder="0,00"', affix);
+        const dark = lit('dark', 'placeholder="0,00"', affix);
+        const readonly = lit('light', 'placeholder="0,00" readonly', affix);
+        /** The colour of a field's placeholder and of its affix, with the pointer `near` of it. */
+        const muted = ({ box, control }: ReturnType<typeof lit>, near: number): string[] => {
+            pointed(box, near, 30, 10);
+
+            return [
+                getComputedStyle(control, '::placeholder').color,
+                getComputedStyle(box.querySelector('.affix') ?? box).color,
+            ];
+        };
+        const mixed = (share: number): string[] => {
+            const each = colour(
+                `color-mix(in oklab, rgb(100, 100, 100), rgb(0, 0, 0) ${String(share)}%)`,
+            );
+
+            return [each, each];
+        };
+
+        expect(muted(light, 0), 'the pointer away').toEqual(mixed(0));
+        expect(muted(light, 0.5), 'half as near').toEqual(mixed(12.5));
+        expect(muted(light, 1), 'on the field').toEqual(mixed(25));
+
+        const kept = colour('color-mix(in oklab, rgb(160, 160, 160), rgb(160, 160, 160) 0%)');
+
+        expect(muted(dark, 1), 'in the dark, as it is').toEqual([kept, kept]);
+        // Neither is this sheet's where the light is not: the component's own say what they are.
+        const [placeholder, beside] = muted(readonly, 1);
+
+        expect(mixed(25), 'on a field that is read-only').not.toContain(placeholder);
+        expect(mixed(25)).not.toContain(beside);
+
+        await userEvent.tab();
+
+        const [focused, besideFocused] = muted(light, 1);
+
+        expect(light.control.matches(':focus-visible'), 'focused').toBe(true);
+        expect(mixed(25), 'the focus wins').not.toContain(focused);
+        expect(mixed(25)).not.toContain(besideFocused);
+    });
+
+    it.each([
+        ['of its own', '<button class="tool" type="button">Clear</button>'],
+        [
+            "of the page's, in the action slot",
+            '<slot name="action"><button type="button">Go</button></slot>',
+        ],
+    ])(
+        'gives its light up to a button the box holds, %s, while the pointer is on it',
+        async (_whose, button) => {
+            const { box, control } = lit('light', 'placeholder="0,00"', button);
+            pointed(box, 1, 30, 10);
+
+            const held = getComputedStyle(control).backgroundImage;
+            const placeholder = getComputedStyle(control, '::placeholder').color;
+            const inner = box.querySelector('button');
+
+            if (inner === null) {
+                throw new Error('the box holds no button');
+            }
+
+            await userEvent.hover(inner);
+
+            expect(getComputedStyle(control).backgroundImage, 'no light').toBe(
+                held.replace(' / 0.24)', ' / 0)'),
+            );
+            expect(held, 'where there was one').toContain(' / 0.24)');
+            expect(
+                getComputedStyle(control, '::placeholder').color,
+                'and the placeholder as it is without one',
+            ).not.toBe(placeholder);
+
+            await userEvent.hover(control);
+
+            expect(getComputedStyle(control).backgroundImage, 'back on the field').toBe(held);
+        },
+    );
 
     it("casts the button's shadow from the control away from the pointer, as near as it is", () => {
         const { box, control } = field('input', typed, { 'hover-shadow': 'cast' });
@@ -2613,6 +2771,46 @@ describe("a surface's effects", () => {
         await userEvent.tab();
 
         expect(getComputedStyle(fill).opacity, 'the focus wins').toBe('0');
+    });
+
+    it("darkens a surface in the button's light in the light scheme, where the component asks, and lights it with its tint in the dark", () => {
+        const { region, host, fill, focusFill } = surface(
+            'test',
+            { 'hover-fill': 'spotlight', 'focus-fill': 'shimmer' },
+            false,
+            true,
+        );
+        region.style.setProperty('--ui-color-surface-control', 'rgb(40, 40, 40)');
+        region.style.setProperty('--ui-color-accent', 'rgb(0, 0, 200)');
+        region.style.setProperty('--ui-color-text', 'light-dark(rgb(0, 0, 0), rgb(255, 255, 255))');
+        pointed(host, 1, 30, 10);
+
+        const drawn = (each: HTMLElement): string => getComputedStyle(each).backgroundImage;
+        const tint =
+            'oklch(from color-mix(in oklab, rgb(40, 40, 40) 90%, rgb(0, 0, 200)) l c h / max(alpha, 0.6))';
+        // The accent a fifth of the way to the pole the text is far from, as strong as a button's.
+        const dark =
+            'rgb(from color-mix(in oklab, rgb(0, 0, 200), rgb(255, 255, 255) 20%) r g b / 0.24)';
+
+        expect(drawn(fill), "the button's, 4rem out").toBe(
+            picture(
+                `radial-gradient(circle 4rem at 30px 10px, ${dark}, transparent), radial-gradient(16rem circle at 30px 10px, transparent, transparent 70%)`,
+            ),
+        );
+        expect(drawn(focusFill), 'and swept across it at a focus').toBe(
+            picture(`linear-gradient(100deg, transparent 35%, ${dark} 50%, transparent 65%)`),
+        );
+
+        region.style.colorScheme = 'dark';
+
+        expect(drawn(fill), 'the tint, 16rem out').toBe(
+            picture(
+                `radial-gradient(circle 4rem at 30px 10px, transparent, transparent), radial-gradient(16rem circle at 30px 10px, ${tint}, transparent 70%)`,
+            ),
+        );
+        expect(drawn(focusFill), 'and swept across it at a focus').toBe(
+            picture(`linear-gradient(100deg, transparent 35%, ${tint} 50%, transparent 65%)`),
+        );
     });
 
     it("casts the surface's shadow away from the pointer at the card's own size, as strong as it is near", async () => {

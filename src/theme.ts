@@ -273,18 +273,18 @@ export const matrix: Theme = {
  * back, further in than the default theme's squeeze, and spreads a circle from where it landed in
  * the place of the pressed colour. A field keeps a light along its inside at the focus, a sheen
  * sweeps across it and its ring comes into focus from a blur, its label as it is; in error it holds
- * a light of the danger round it and flashes its fill. Under the pointer a field takes its tint
- * where the pointer is and a band along its boundary nearest it. A
- * drawn control keeps a light along its inside at the focus, a sheen sweeps under its mark, a
+ * a light of the danger round it and flashes its fill. Under the pointer a field takes a light
+ * where the pointer is, darker than it in the light scheme, and a band along its boundary nearest
+ * it. A drawn control keeps a light along its inside at the focus, a sheen sweeps under its mark, a
  * switch's excepted, and its ring comes into focus from a blur; in error it holds a light of the
  * danger round it and flashes its fill. Under the pointer it takes its sheen where the pointer is, a
  * switch's excepted again, and a band along its boundary nearest it. A
  * card takes a band along its boundary nearest the pointer, its shadow as it rests and its fill
  * as it is, so what it holds keeps the light it takes there; at a focus it holds, its tint sweeps
  * across it and a light holds inside its boundary; and it comes out of a fine grain as it arrives,
- * and dissolves into one as it leaves. A toast takes its tint where the pointer is, its shadow and
- * its edge as they rest; at a focus in
- * it, its tint sweeps across it and a light holds inside its boundary; and it comes into focus as it
+ * and dissolves into one as it leaves. A toast takes a field's light where the pointer is, its
+ * shadow and its edge as they rest; at a focus in it, that light sweeps across it and another holds
+ * inside its boundary; and it comes into focus as it
  * arrives, and goes out of it as it leaves. A dialog's panel comes into focus and goes out of it,
  * as a toast's does, and the page behind it blurs, no scrim laid over the glass. A tooltip's tip
  * comes into focus and goes out of it too.

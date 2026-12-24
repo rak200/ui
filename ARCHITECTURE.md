@@ -798,6 +798,17 @@ the page there, where every control that rises lights it in the accent. The them
 card draws a second time as it rises, is left out of a toast's: Glass's is a shadow on a dark page,
 over which the light came to 1.12:1 off the page where a button's is 1.24:1, and its highlight
 turned the toast's edge white along the top.
+**In the light scheme a field and a toast take the button's light under the pointer**, which darkens
+them. Theirs was a card's light, the tint, which that scheme holds all but white to keep the text's
+contrast: over a white page it moved a field by 1.04:1, which nobody saw, and over any other it lit
+a toast white where a button darkens. The button's light left a field's placeholder at 3.73:1 at the
+least and a toast's icon at 2.68:1, so each takes some of the text's colour in as the light comes, a
+quarter for the placeholder and for what the box holds beside the control, and a tenth for the icon.
+The halo is for a light that passes, where this one stays for as long as the pointer does, and over
+a fill a theme lets the page through a halo held that long is a white line round every letter. The
+light gives way to a button in the field or in the toast while the pointer is on it: it hid the fill
+their own buttons are read by there, and came through the page's. A card may hold an error's
+message, with no contrast to spare, and keeps the tint, as all three do in the dark.
 **A card's pieces are a filter over it, not copies of
 it**: the prototypes cut a card from thirty-six copies, and a copy of what a host put in a card is
 that content again — an iframe loaded and a video played once a copy, a field in a form round the

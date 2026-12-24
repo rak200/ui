@@ -216,9 +216,10 @@ than the default theme's squeeze, and spreads a circle from where it landed in t
 pressed colour. A field keeps a light along its inside at the focus, a sheen sweeps across it and its
 ring comes into focus from a blur, its label as it is; in error it holds a light of the danger round
 it and flashes its fill. Each `none` takes back an effect the default theme's taste names, which
-would otherwise run under Glass too. Under the pointer a field takes its tint where the pointer
-is and a band along its boundary nearest it, as a button takes its
-own. A drawn control keeps a light along its inside at the focus, a sheen sweeps under its mark — a
+would otherwise run under Glass too. Under the pointer a field takes a light where the pointer is,
+darker than the field in the light scheme and lighter in the dark, and a band along its boundary
+nearest it, as a button takes its own. A drawn control keeps a light along its inside at the focus,
+a sheen sweeps under its mark — a
 switch's excepted, whose thumb a sheen could only pass over — and its ring comes into focus from a
 blur; in error it holds a light of the danger round it and flashes its fill. Under the pointer it
 takes its sheen where the pointer is, a switch's excepted again, and a
@@ -226,9 +227,9 @@ band along its boundary nearest it. A card takes a band along its boundary neare
 shadow as it rests and its fill as it is; at a focus it holds, its tint
 sweeps across it — the card's own light, which keeps its muted text at 4.5:1 where a button's sheen
 did not — and a light holds along its inside; and it comes out of a fine grain as it arrives, and
-dissolves into one as it leaves. A toast takes its tint where the pointer is, its shadow as it rests
-and its edge too, which RFC 0004 chose for it apart from the page; at a focus in it, its tint sweeps
-across it and a light holds along its inside.
+dissolves into one as it leaves. A toast takes a field's light where the pointer is, its shadow as
+it rests and its edge too, which RFC 0004 chose for it apart from the page; at a focus in it, the
+same light sweeps across it and another holds along its inside.
 
 | Moment           | Effect      |
 | ---------------- | ----------- |
