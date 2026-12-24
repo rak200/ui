@@ -792,7 +792,13 @@ over, and an off thumb fell from 3:1 to 1.06:1 under any band. **A card's sheen 
 a button sweeps the accent: the accent's took the card's muted text to 1.97:1 at its peak, and the
 halo, which everything a card holds inherits, would ring a light label on a fill of its own in the
 card's colour. So the card sweeps the light its other lights are drawn in, over which every shipped
-palette's text and muted text hold 4.5:1. **A card's pieces are a filter over it, not copies of
+palette's text and muted text hold 4.5:1. **A toast is raised as a button is, and not as a card.**
+RFC 0004's prototype raised both surfaces on a near black drop on a dark page, so a toast darkened
+the page there, where every control that rises lights it in the accent. The theme's lift, which a
+card draws a second time as it rises, is left out of a toast's: Glass's is a shadow on a dark page,
+over which the light came to 1.12:1 off the page where a button's is 1.24:1, and its highlight
+turned the toast's edge white along the top.
+**A card's pieces are a filter over it, not copies of
 it**: the prototypes cut a card from thirty-six copies, and a copy of what a host put in a card is
 that content again — an iframe loaded and a video played once a copy, a field in a form round the
 card submitted with every copy's value, an open dialog shown as a modal by each. The filter cuts the

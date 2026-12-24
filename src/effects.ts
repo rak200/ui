@@ -1990,6 +1990,17 @@ const surfaceRaise = css`
     0 0.25rem 0.75rem light-dark(transparent, rgb(0 0 0 / 0.5))
 `;
 
+/**
+ * The raise of a surface that answers as a button does: a button's drop at twice its size, which on
+ * a dark page is a light of the accent under it. The theme's lift is not drawn again with it, and a
+ * shallower drop stands in for it in the light scheme: Glass's lift is a shadow on a dark page, over
+ * which the light came to 1.12:1 off the page where a button's is 1.24:1, and its highlight turned
+ * the surface's own edge white along the top — measured, on a toast.
+ */
+const surfaceRaiseAsButton = css`0 0.25rem 0.5rem -0.125rem light-dark(rgb(0 0 0 / 0.1), transparent),
+    0 0.75rem 1.75rem -0.5rem
+        light-dark(rgb(0 0 0 / 0.35), rgb(from ${reference('--ui-color-accent')} r g b / 0.45))`;
+
 /** A surface's glow: a light of the accent round it, at a surface's size. */
 const surfaceGlow = css`0 0 1rem 0.125rem rgb(from ${reference('--ui-color-accent')} r g b / 0.45),
     0 0 2.5rem 0.5rem rgb(from ${reference('--ui-color-accent')} r g b / 0.25)`;
@@ -2127,14 +2138,24 @@ const surfaceMoves = [
  * {@link buttonEffects} gives.
  *
  * @param transformed - Whether the surface moves on its transform, which the component transitions.
+ * @param asButton - Whether it answers as a button does where a card goes the other way: the toast's.
+ * Its raise is then the button's, which in the dark scheme is a light under it rather than a near
+ * black drop.
  */
-export function surfaceEffects(component: string, transformed = false): CSSResult {
+export function surfaceEffects(
+    component: string,
+    transformed = false,
+    asButton = false,
+): CSSResult {
     /** The condition one of the effects is drawn under, by moment and effect — see `drawn` above. */
     const drawn = query(component);
 
     /** True wherever one of `effects` is chosen, by a consumer or a taste. */
     const chosen = (effects: readonly (readonly [string, string])[]): CSSResult =>
         unsafeCSS(effects.map(([moment, effect]) => drawn(moment, effect)).join(' or '));
+
+    /** Its raise, under the pointer and at the focus. */
+    const raised = asButton ? surfaceRaiseAsButton : surfaceRaise;
 
     /** A quarter rem up, on the translate or on the transform. */
     const lifted = transformed
@@ -2311,7 +2332,7 @@ export function surfaceEffects(component: string, transformed = false): CSSResul
         @container ${unsafeCSS(drawn('hover-shadow', 'raise'))} {
             [data-layer='shadow'] {
                 color: ${reference('--ui-color-accent')};
-                box-shadow: ${surfaceRaise};
+                box-shadow: ${raised};
                 transition: opacity ${reference('--ui-duration-effect')}
                     ${reference('--ui-easing-enter')};
             }
@@ -2339,7 +2360,7 @@ export function surfaceEffects(component: string, transformed = false): CSSResul
         @container ${unsafeCSS(drawn('focus-shadow', 'raise'))} {
             [data-layer='focus-shadow'] {
                 color: ${reference('--ui-color-accent')};
-                box-shadow: ${surfaceRaise};
+                box-shadow: ${raised};
                 transition: opacity ${reference('--ui-duration-effect')}
                     ${reference('--ui-easing-enter')};
             }

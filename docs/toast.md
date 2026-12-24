@@ -247,9 +247,9 @@ this component:
 **A toast answers the pointer and a focus in it as a card does**, in RFC 0004's motion, and where
 you choose nothing the theme's taste runs:
 
-- under the default theme's, it rises under the pointer, the theme's lift drawn again with a drop
-  under it; and while a focus the reader can see is in it — its dismiss button — it rises the same
-  way and lifts a quarter rem;
+- under the default theme's, it rises under the pointer as a button does, on a drop in the light
+  scheme and on a light of the accent in the dark; and while a focus the reader can see is in it —
+  its dismiss button — it rises the same way and lifts a quarter rem;
 - under [Matrix](theme.md#matrix)'s, it takes a tint under the pointer and glows, and at a focus in
   it takes the tint and a burst of light, and does not lift;
 - under [Glass](theme.md#glass)'s, it takes its tint where the pointer is, its shadow and its edge as

@@ -2148,12 +2148,13 @@ customElements.define('effects-surface', SurfaceHost);
  * A surface of the test's own, in a region of the page: a host whose shadow root adopts the sheet
  * built for `component`, holding its layers and a slot, with a button in it and the mark bound, and
  * the effects `choices` names chosen on the region round it — where a choice reaches what the sheet
- * draws on the host as well as on its layers.
+ * draws on the host as well as on its layers. `how` is handed to the sheet as it is given, so a
+ * fixture that says nothing takes the sheet's own word for both.
  */
 function surface(
     component: string,
     choices: Readonly<Record<string, string>>,
-    transformed = false,
+    ...how: [transformed?: boolean, asButton?: boolean]
 ): {
     region: HTMLElement;
     host: SurfaceHost;
@@ -2166,7 +2167,7 @@ function surface(
     const region = document.createElement('div');
     const host = document.createElement('effects-surface') as SurfaceHost;
     const root = host.attachShadow({ mode: 'open' });
-    const sheet = surfaceEffects(component, transformed).styleSheet;
+    const sheet = surfaceEffects(component, ...how).styleSheet;
 
     if (sheet === undefined) {
         throw new Error('the engine built no sheet to adopt');
@@ -2281,6 +2282,29 @@ describe("a surface's effects", () => {
         expect(getComputedStyle(focus).color, 'in the accent').toBe('rgb(4, 5, 6)');
         expect(getComputedStyle(layer).opacity, "the pointer's layer").toBe('0');
     });
+
+    it.each([
+        ['light', 'rgba(0, 0, 0, 0.1) 0px 4px 8px -2px, rgba(0, 0, 0, 0.35) 0px 12px 28px -8px'],
+        [
+            'dark',
+            'rgba(0, 0, 0, 0) 0px 4px 8px -2px, color(srgb 0.0156863 0.0196078 0.0235294 / 0.45) 0px 12px 28px -8px',
+        ],
+    ])(
+        "raises a surface that answers as a button does on a button's drop at twice its size, without the theme's lift, in the %s scheme",
+        (scheme, drop) => {
+            const { region, layer, focus } = surface(
+                'test',
+                { 'hover-shadow': 'raise', 'focus-shadow': 'raise' },
+                false,
+                true,
+            );
+            lifted(region);
+            region.style.colorScheme = scheme;
+
+            expect(getComputedStyle(layer).boxShadow, 'under the pointer').toBe(drop);
+            expect(getComputedStyle(focus).boxShadow, 'at the focus').toBe(drop);
+        },
+    );
 
     it("draws nothing of the pointer's while a focus the reader can see is in the surface, which wins", async () => {
         const { region, host, layer } = surface('test', { 'hover-shadow': 'raise' });
