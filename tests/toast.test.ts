@@ -1241,6 +1241,24 @@ describe("the pointer and a focus in it, under each theme's taste", () => {
         ).toEqual(['matrix(1, 0, 0, 1, 0, -4)', '0px']);
     });
 
+    it('raises a toast in a light of the accent in the dark scheme, as a button is raised, and on a drop in the light one', async () => {
+        const element = await under();
+        element.style.setProperty('--ui-color-accent', 'rgb(1, 2, 3)');
+        const drops = (scheme: string): string[] => {
+            element.style.colorScheme = scheme;
+
+            return ['shadow', 'focus-shadow'].map(
+                (name) => getComputedStyle(layer(element, name)).boxShadow,
+            );
+        };
+        const dark =
+            'rgba(0, 0, 0, 0) 0px 4px 8px -2px, color(srgb 0.00392157 0.00784314 0.0117647 / 0.45) 0px 12px 28px -8px';
+        const light = 'rgba(0, 0, 0, 0.1) 0px 4px 8px -2px, rgba(0, 0, 0, 0.35) 0px 12px 28px -8px';
+
+        expect(drops('dark'), 'in the dark').toEqual([dark, dark]);
+        expect(drops('light'), 'in the light').toEqual([light, light]);
+    });
+
     it('takes the mark off as the focus leaves the toast', async () => {
         const element = await under();
         const after = document.createElement('button');
@@ -1286,14 +1304,13 @@ describe("the pointer and a focus in it, under each theme's taste", () => {
         expect(getComputedStyle(element).transform, 'not lifted').toBe('none');
     });
 
-    it('raises a toast under the pointer under Glass, its edge as it rests, and sweeps it and lights it inside at a focus in it', async () => {
+    it("leaves a toast's shadow and its edge as they rest under the pointer under Glass, and sweeps it and lights it inside at a focus in it", async () => {
         const element = await under(glass);
 
         await userEvent.hover(element);
 
-        expect(getComputedStyle(layer(element, 'shadow')).boxShadow, 'raised').toContain(
-            'rgba(0, 0, 0, 0.35) 0px 12px 28px -8px',
-        );
+        expect(getComputedStyle(layer(element, 'shadow')).boxShadow, 'no shadow').toBe('none');
+        expect(getComputedStyle(layer(element, 'shadow')).opacity, 'nor a layer lit').toBe('0');
         expect(getComputedStyle(layer(element, 'border')).backgroundImage, 'no edge').toBe('none');
 
         await userEvent.tab();
