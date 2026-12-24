@@ -252,8 +252,8 @@ you choose nothing the theme's taste runs:
   way and lifts a quarter rem;
 - under [Matrix](theme.md#matrix)'s, it takes a tint under the pointer and glows, and at a focus in
   it takes the tint and a burst of light, and does not lift;
-- under [Glass](theme.md#glass)'s, it takes its tint where the pointer is and rises, its edge as it
-  rests; at a focus in it its tint sweeps across it and a light holds along its inside.
+- under [Glass](theme.md#glass)'s, it takes its tint where the pointer is, its shadow and its edge as
+  they rest; at a focus in it its tint sweeps across it and a light holds along its inside.
 
 Each is drawn on a layer of its own in the toast's shadow root, an empty span that means nothing, by
 the same internal sheet as the card's, `surfaceEffects()` in `src/effects.ts`, and the layers cover
