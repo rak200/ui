@@ -53,6 +53,8 @@ interface Options {
     density: string;
     /** `light` or `dark`, or empty for the reader's own, which is what the token sheet declares. */
     scheme: string;
+    /** One of {@link backgrounds} by name, or empty for what the page wrote. */
+    background: string;
     /** `reduce` for the collapse the reader's setting asks for, or empty for the reader's own. */
     motion: string;
     /** `more` for the answer to more contrast, or empty for the reader's own. */
@@ -96,7 +98,15 @@ const key = 'rak200-workbench';
 
 /** What the shell holds the first time, and whatever storage cannot give back. */
 const initial: Kept = {
-    options: { theme: '', density: '', scheme: '', motion: '', contrast: '', direction: '' },
+    options: {
+        theme: '',
+        density: '',
+        scheme: '',
+        background: '',
+        motion: '',
+        contrast: '',
+        direction: '',
+    },
     open: true,
     tab: 'options',
     tokens: {},
@@ -140,8 +150,8 @@ function owned(name: string): HTMLStyleElement {
 
 /**
  * The shell's sheets, in cascade order. The first four go before anything the page writes, as a
- * host inserts the token sheet and a theme's; the last two after it, since they stand for CSS a
- * consumer writes over both.
+ * host inserts the token sheet and a theme's; the next two after it, since they stand for CSS a
+ * consumer writes over both; and the background last, in place of the page's own.
  */
 const sheets = {
     tokens: owned('tokens'),
@@ -150,16 +160,60 @@ const sheets = {
     contrast: owned('contrast'),
     overrides: owned('overrides'),
     choices: owned('choices'),
+    background: owned('background'),
 };
 
 sheets.tokens.textContent = ui.tokenStyleSheet();
 document.head.prepend(sheets.tokens, sheets.theme, sheets.motion, sheets.contrast);
-document.head.append(sheets.overrides, sheets.choices);
+document.head.append(sheets.overrides, sheets.choices, sheets.background);
 
 /** The shipped themes, by the name `data-ui-theme` takes for each. */
 const themes: ReadonlyMap<string, ui.Theme> = new Map([
     [ui.matrix.name, ui.matrix],
     [ui.glass.name, ui.glass],
+]);
+
+/**
+ * A tone between the page's surface and its text, in whichever theme and scheme the page is. No
+ * darker than `#cecece` in the light scheme and no lighter than `#363636` in the dark, which are
+ * the pages Glass holds its contrast over, and so is every colour below.
+ */
+const middle = 'color-mix(in oklab, var(--ui-color-surface) 86%, var(--ui-color-text))';
+
+/** The colour at `hue`, pale in the light scheme and deep in the dark. */
+function tinted(hue: number): string {
+    return `light-dark(oklch(0.88 0.09 ${String(hue)}), oklch(0.31 0.08 ${String(hue)}))`;
+}
+
+/**
+ * What the page can be drawn over in place of its own background, by the name the option keeps,
+ * each with its title and its CSS. They show what a white page and a near-black one hide: the grey,
+ * a shadow; the grid and the checks, which fills blur what is behind them and which only let it
+ * through; and the stripes, how far a blur softens an edge and how it lifts a colour.
+ */
+const backgrounds: ReadonlyMap<string, readonly [title: string, css: string]> = new Map([
+    ['grey', ['Grey', middle]],
+    [
+        'grid',
+        [
+            'Grid',
+            `linear-gradient(to right, ${middle} 2px, transparent 2px) 0 0 / 1.5rem 1.5rem, linear-gradient(${middle} 2px, transparent 2px) 0 0 / 1.5rem 1.5rem, var(--ui-color-surface)`,
+        ],
+    ],
+    [
+        'checks',
+        [
+            'Checks',
+            `repeating-conic-gradient(${middle} 0 25%, var(--ui-color-surface) 0 50%) 0 0 / 3rem 3rem`,
+        ],
+    ],
+    [
+        'stripes',
+        [
+            'Stripes',
+            `repeating-linear-gradient(135deg, ${tinted(20)} 0 12.5%, ${tinted(95)} 0 25%, ${tinted(160)} 0 37.5%, ${tinted(255)} 0 50%) 0 0 / 8rem 8rem`,
+        ],
+    ],
 ]);
 
 /** What the page wrote on its root before the shell touched it, which an empty option restores. */
@@ -196,6 +250,7 @@ function lifted(sheet: string, feature: string): string {
 function apply(options: Options): void {
     const theme = themes.get(options.theme);
     const palette = theme === undefined ? '' : ui.themeStyleSheet(theme);
+    const background = backgrounds.get(options.background);
     const root = document.documentElement;
 
     attribute('data-ui-theme', theme === undefined ? authored.theme : theme.name);
@@ -220,6 +275,11 @@ function apply(options: Options): void {
                   lifted(palette, 'prefers-contrast: more'),
               ].join('\n')
             : '';
+    // On the root and off the body, whichever of the two the page wrote its own on.
+    sheets.background.textContent =
+        background === undefined
+            ? ''
+            : `:root { background: ${background[1]} !important; } body { background: none !important; }`;
 }
 
 /** `declarations` as one rule per scope, which is the CSS a consumer would write for them. */
@@ -679,7 +739,7 @@ class WorkbenchShell extends LitElement {
         `;
     }
 
-    /** The options: the theme, the density, the scheme, the reader's settings, the direction. */
+    /** The options: the theme and how it is drawn, the background, the reader's, the direction. */
     #options(): TemplateResult {
         const named = [...themes.keys()].map(
             (name) => [name, `${name.charAt(0).toUpperCase()}${name.slice(1)}`] as const,
@@ -695,6 +755,10 @@ class WorkbenchShell extends LitElement {
                 ['', 'System'],
                 ['light', 'Light'],
                 ['dark', 'Dark'],
+            ])}
+            ${this.#select('background', 'Background', [
+                ['', 'As the page writes it'],
+                ...[...backgrounds].map(([name, [title]]) => [name, title] as const),
             ])}
             ${this.#select('motion', 'Motion', [
                 ['', 'System'],
