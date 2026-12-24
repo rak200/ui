@@ -263,7 +263,8 @@ export class UiToaster extends LitElement {
  *
  * **It answers the pointer and a focus in it as a card does**, RFC 0004's: a surface's effects,
  * from `surfaceEffects()` in `src/effects.ts`, drawn on layers its shadow root renders empty, from
- * a mark `held()` puts on it while a focus the reader can see is in it. What moves it goes on its
+ * a mark `held()` puts on it while a focus the reader can see is in it. It rises as a button does,
+ * over a light in the dark scheme, where a card's drop is near black. What moves it goes on its
  * transform, since its own rise from below holds its translate. It slides in and out, comes and goes
  * on a wind, or comes into focus and goes out of it, where the taste says so, its own rise and sink
  * standing down — a wind's pieces drawn by `enter()` and `exit()` from `src/passage.ts`, as a card's
@@ -547,7 +548,8 @@ export class UiToast extends LitElement {
                 }
             }
         `,
-        surfaceEffects('toast', true),
+        // Raised as a button is, over a light in the dark scheme, where a card's drop is near black.
+        surfaceEffects('toast', true, true),
     ];
 
     /** The properties Lit observes on this element. */
