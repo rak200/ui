@@ -1,5 +1,5 @@
 import { LitElement, css, html, unsafeCSS, type TemplateResult } from 'lit';
-import { kinds, query } from './motion.js';
+import { choices, kinds } from './motion.js';
 import { enter, exit, mend } from './passage.js';
 import { rain } from './rain.js';
 import { reference } from './reference.js';
@@ -11,8 +11,8 @@ const closing = 'closing';
 /** The class that keeps what the dialog holds out of sight, on it while `showModal()` runs. */
 const opening = 'opening';
 
-/** The query each of the panel's effects is drawn under: the consumer's choice, else a taste. */
-const drawn = query('dialog');
+/** The query each of the panel's effects is drawn under, and what its host reads the choices in. */
+const { drawn, reads } = choices('dialog', ['backdrop', 'enter', 'exit']);
 
 /** The queries an entrance and an exit drawn in script are under: the panel's pieces or grain. */
 const arriving = ['materialize', 'dissolve'].map((effect) => drawn('enter', effect)).join(' or ');
@@ -286,6 +286,10 @@ export class UiDialog extends LitElement {
             opacity: 0;
             transition-duration: ${reference('--ui-duration-state')};
             transition-timing-function: ${reference('--ui-easing-exit')};
+        }
+
+        :host {
+            ${unsafeCSS(reads)}
         }
 
         /* The scrim's moment, RFC 0004's: today's fade, or none, which puts it there at once

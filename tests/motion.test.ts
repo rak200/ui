@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { kinds, query } from '../src/motion.js';
+import { choices, kinds, query } from '../src/motion.js';
 
 /** The colour a probe takes when its effect is drawn, and no rule here gives it otherwise. */
 const drawn = 'rgb(255, 0, 0)';
@@ -11,15 +11,17 @@ const drawn = 'rgb(255, 0, 0)';
 class Probe extends HTMLElement {
     constructor() {
         super();
+        const { drawn: glows, reads } = choices('probe', ['hover-fill']);
         this.attachShadow({ mode: 'open' }).innerHTML = `<style>
-            @container ${query('probe')('hover-fill', 'glow')} {
+            :host { ${reads} }
+            @container ${glows('hover-fill', 'glow')} {
                 span { color: ${drawn}; }
             }
         </style><span>probe</span>`;
     }
 }
 
-/** The same effect drawn on the host itself, which is what S8 is about. */
+/** The same effect drawn on the host itself, which asks in full, and is what S8 is about. */
 class HostProbe extends HTMLElement {
     constructor() {
         super();
@@ -38,8 +40,10 @@ class HostProbe extends HTMLElement {
 class HolderProbe extends HTMLElement {
     constructor() {
         super();
+        const { drawn: glows, reads } = choices('holder', ['hover-fill']);
         this.attachShadow({ mode: 'open' }).innerHTML = `<style>
-            @container ${query('holder')('hover-fill', 'glow')} {
+            :host { ${reads} }
+            @container ${glows('hover-fill', 'glow')} {
                 span { color: ${drawn}; }
             }
         </style><span>holder</span><slot></slot>`;
@@ -87,14 +91,17 @@ describe('kinds', () => {
     });
 });
 
-describe('query', () => {
-    it("asks for the component's own choice, then the choice, then its own taste, then the page's, each `not` in parentheses of its own", () => {
-        // Without the parentheses Chromium and WebKit dropped the rule and Firefox read only its
-        // first half, which is a measurement the suite cannot repeat in the two engines it does
-        // not run. The string is held here so a rewrite cannot lose them unnoticed.
-        expect(query('card')('hover-move', 'tilt')).toBe(
-            '(style(--ui-motion-card-hover-move: tilt) or ((not style(--ui-motion-card-hover-move)) and (style(--ui-motion-hover-move: tilt) or ((not style(--ui-motion-hover-move)) and (style(--ui-taste-card-hover-move: tilt) or ((not style(--ui-taste-card-hover-move)) and style(--ui-taste-hover-move: tilt)))))))',
+describe('choices', () => {
+    it("has the host read the component's own choice, then the choice, then its own taste, then the page's, and each effect ask for what it read", () => {
+        const { drawn: condition, reads } = choices('card', ['hover-fill', 'enter']);
+
+        expect(reads).toBe(
+            [
+                '--ui-fx-choice-card-hover-fill: var(--ui-motion-card-hover-fill, var(--ui-motion-hover-fill, var(--ui-taste-card-hover-fill, var(--ui-taste-hover-fill))));',
+                '--ui-fx-choice-card-enter: var(--ui-motion-card-enter, var(--ui-motion-enter, var(--ui-taste-card-enter, var(--ui-taste-enter))));',
+            ].join('\n'),
         );
+        expect(condition('enter', 'fade')).toBe('style(--ui-fx-choice-card-enter: fade)');
     });
 
     it('draws nothing where nothing is chosen and no taste is written', () => {
@@ -242,6 +249,69 @@ describe('query', () => {
         ).toBe(false);
         document.body.replaceChildren();
         expect(draws(mount(':root { --ui-motion-hover-shadow: glow; }')), 'choice').toBe(false);
+    });
+
+    it('keeps a component from reading as its own what one round it read', () => {
+        // What a host reads is inherited, and a card holds cards: with nothing chosen for the
+        // inner one, its own reading is nothing, and never the outer one's.
+        const holder = mount(
+            '',
+            '<test-motion-holder style="--ui-motion-holder-hover-fill: glow"><div style="--ui-motion-holder-hover-fill: initial"><test-motion-holder id="in"></test-motion-holder></div></test-motion-holder>',
+        );
+
+        expect(draws(holder, 'test-motion-holder'), 'the outer').toBe(true);
+        expect(draws(holder, '#in'), 'the inner').toBe(false);
+    });
+});
+
+describe('query', () => {
+    it("asks for the component's own choice, then the choice, then its own taste, then the page's, each `not` in parentheses of its own", () => {
+        // Without the parentheses Chromium and WebKit dropped the rule and Firefox read only its
+        // first half, which is a measurement the suite cannot repeat in the two engines it does
+        // not run. The string is held here so a rewrite cannot lose them unnoticed.
+        expect(query('card')('hover-move', 'tilt')).toBe(
+            '(style(--ui-motion-card-hover-move: tilt) or ((not style(--ui-motion-card-hover-move)) and (style(--ui-motion-hover-move: tilt) or ((not style(--ui-motion-hover-move)) and (style(--ui-taste-card-hover-move: tilt) or ((not style(--ui-taste-card-hover-move)) and style(--ui-taste-hover-move: tilt)))))))',
+        );
+    });
+
+    it('draws on a host what the choices draw inside it, whatever is chosen round it', () => {
+        const names = [
+            '--ui-motion-probe-hover-fill',
+            '--ui-motion-hover-fill',
+            '--ui-taste-probe-hover-fill',
+            '--ui-taste-hover-fill',
+        ];
+        const holder = mount(
+            '',
+            '<test-motion></test-motion><test-motion-host></test-motion-host>',
+        );
+        const host = holder.querySelector('test-motion-host');
+
+        if (host === null) {
+            throw new Error('the fixture holds no host');
+        }
+
+        let glowing = 0;
+
+        // Each name unwritten, the effect, another, or nothing: every way the four can stand.
+        for (let which = 0; which < 4 ** names.length; which += 1) {
+            names.forEach((name, place) => {
+                const value = ['', 'glow', 'raise', ' '][Math.floor(which / 4 ** place) % 4] ?? '';
+
+                if (value === '') {
+                    holder.style.removeProperty(name);
+                } else {
+                    holder.style.setProperty(name, value);
+                }
+            });
+
+            const inside = draws(holder);
+
+            glowing += inside ? 1 : 0;
+            expect(getComputedStyle(host).color === drawn, holder.style.cssText).toBe(inside);
+        }
+
+        expect(glowing, 'where one of them names the effect first').toBe(64 + 16 + 4 + 1);
     });
 
     it('misses a choice written on the host for an effect drawn on the host — S8', () => {

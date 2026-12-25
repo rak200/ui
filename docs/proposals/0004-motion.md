@@ -863,3 +863,4 @@ entrances take their direction from `data-side`, so retiring it touches both.
 | 4    | [#368](https://github.com/rak200/ui/pull/368) | the select's drawn list, opened and closed by the menu's sheet, its caret flipping      |
 | 4    | [#369](https://github.com/rak200/ui/pull/369) | the icon: drawn in, popped or refocused, and a glow, glitch or pop under the pointer    |
 | 4    | [#369](https://github.com/rak200/ui/pull/369) | the table's row: a veil or Glass's frost under the pointer, and a glow as it is added   |
+| 5    | [#603](https://github.com/rak200/ui/pull/603) | each moment's choice read once by the component, its effects asking for what it read    |

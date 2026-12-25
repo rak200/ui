@@ -1031,6 +1031,21 @@ describe("a row's motion, RFC 0004's", () => {
         },
     );
 
+    it('answers a choice written on the body of the table, which reads it for its rows', async () => {
+        const host = await chosen(
+            `--ui-motion-hover: none; --ui-color-text: rgb(10, 20, 30); ${times}`,
+        );
+        const target = row(host, 0);
+
+        target.closest('tbody')?.style.setProperty('--ui-motion-hover', 'highlight');
+        await userEvent.hover(target);
+        await rested(target);
+
+        expect(getComputedStyle(target).getPropertyValue('--ui-fx-veil')).toBe(
+            veil(veils.highlight),
+        );
+    });
+
     it('lays the highlight under frost where there is no glass, or the glass stands down', async () => {
         for (const glassy of ['', '--ui-backdrop-raised: initial']) {
             const host = await chosen(

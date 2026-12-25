@@ -877,6 +877,12 @@ moment. An engine without style queries matches none of them and keeps the compo
 — [The browser floor](#the-browser-floor). Reduced motion stays one rule: every effect moves over a
 duration token, so the collapse that takes every duration to `0.01ms` takes the effects with it.
 
+**A component reads each moment's choice once, and its effects ask for what it read.** An effect is
+looked for under four names, a choice and a taste, each for one component or for all of them. Every
+effect a component carries asked for the four again, and that was most of what its effects cost a
+page to style, chosen or not. An effect drawn on the component itself still does, since a query asks
+an element's ancestors and never the element.
+
 **The focus ring's flights are the one thing the package lays in the page.** An outline is drawn
 round its own element and moves only with it, so a ring that leaves one control and lands on
 another, or jumps about its own, is a popover of the page's own, in the top layer: `aria-hidden`,

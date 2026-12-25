@@ -1,9 +1,9 @@
 import { LitElement, css, html, unsafeCSS, type CSSResult, type TemplateResult } from 'lit';
-import { query } from './motion.js';
+import { choices } from './motion.js';
 import { reference } from './reference.js';
 
-/** The query each of a table's effects is drawn under: the consumer's choice, else a taste. */
-const drawn = query('table');
+/** The query each of a table's effects is drawn under, and what its body reads the choices in. */
+const { drawn, reads } = choices('table', ['hover', 'enter']);
 
 /** Where the row under the pointer takes a veil: highlight chosen, or frost, which is one too. */
 const lit = [drawn('hover', 'highlight'), drawn('hover', 'frost')].join(' or ');
@@ -66,7 +66,8 @@ for (const name of ['--ui-fx-veil', '--ui-fx-tint']) {
  *
  * **RFC 0004's motion for a row is here too, for the same reason**: the row under the pointer and
  * a row the host adds are the host's, in the host's tree. A row's container is its `tbody`, which
- * inherits a choice from the `<ui-table>` round it and anywhere above, so every scope reaches it.
+ * reads each choice for its rows and inherits one from the `<ui-table>` round it and anywhere
+ * above, so every scope reaches it.
  */
 export const rules: CSSResult = css`
     ui-table table {
@@ -181,6 +182,10 @@ export const rules: CSSResult = css`
         padding-block: ${reference('--ui-space')};
         color: ${reference('--ui-color-text-muted')};
         font-size: ${reference('--ui-text-supporting')};
+    }
+
+    ui-table tbody {
+        ${unsafeCSS(reads)}
     }
 
     /* One list for everything a row eases and one for what it lays over itself, each part's time

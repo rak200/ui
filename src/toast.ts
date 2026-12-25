@@ -10,9 +10,9 @@ import {
 } from 'lit';
 import { warn } from './console.js';
 import * as lines from './lines.js';
-import { surfaceEffects } from './effects.js';
+import { surfaceEffects, surfaceMoments } from './effects.js';
 import { held, released } from './held.js';
-import { query } from './motion.js';
+import { choices, query } from './motion.js';
 import { enter, exit, mend } from './passage.js';
 import { cover, follow } from './pointer.js';
 import { reference } from './reference.js';
@@ -53,8 +53,14 @@ export const glyphs: Readonly<Record<ToastVariant, SVGTemplateResult>> = {
  */
 const dwell = 5000;
 
-/** The condition one of the toast's effects is drawn under, by moment and effect. */
-const drawn = query('toast');
+/** The query an effect inside the toast is drawn under, over what the surface's sheet has it read. */
+const { drawn } = choices('toast', surfaceMoments);
+
+/** The query of the time left, a moment only a toast answers, and what it reads that choice in. */
+const left = choices('toast', ['dwell']);
+
+/** The query an effect on the toast itself is drawn under, which asks what is round the toast. */
+const around = query('toast');
 
 /** True wherever a light that darkens the toast is chosen, under the pointer or at a focus in it. */
 const lit = `${drawn('hover-fill', 'spotlight')} or ${drawn('focus-fill', 'shimmer')}`;
@@ -70,10 +76,10 @@ const springing = query('toaster')('stack', 'spring');
  * down for; and its exit, which its own sink stands down for.
  */
 const arriving = ['fade', 'slide-elastic', 'refocus', 'materialize', 'wind', 'dissolve']
-    .map((effect) => drawn('enter', effect))
+    .map((effect) => around('enter', effect))
     .join(' or ');
 const leaving = ['fade', 'slide', 'defocus', 'erode', 'wind', 'dissolve']
-    .map((effect) => drawn('exit', effect))
+    .map((effect) => around('exit', effect))
     .join(' or ');
 
 // Stryker disable all: the ring's property is registered once, at import, in the page's one
@@ -543,6 +549,10 @@ export class UiToast extends LitElement {
                 stroke-width: ${reference('--ui-icon-stroke')};
             }
 
+            :host {
+                ${unsafeCSS(left.reads)}
+            }
+
             /* The time left: what is left of the time the toast stays, as a ring round its dismiss
                button in the button's own colour, as its cross is — RFC 0004's dwell. Inside the
                toast, so a choice made on the one toast reaches it, and only where the toast has a
@@ -551,7 +561,7 @@ export class UiToast extends LitElement {
                is no token and does not collapse, so for a reader who asked for less motion the ring
                would run the whole of it: it stands down, read off the count the collapse takes to
                one. */
-            @container ${unsafeCSS(drawn('dwell', 'ring'))} and (not style(--ui-iteration-settle: 1)) {
+            @container ${unsafeCSS(left.drawn('dwell', 'ring'))} and (not style(--ui-iteration-settle: 1)) {
                 button {
                     position: relative;
                 }
