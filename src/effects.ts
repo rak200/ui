@@ -2125,7 +2125,7 @@ const surfaceMoves = [
  * @param whole - Whether it takes the light a button takes under the pointer whole, in its spotlight
  * and its sheen: the toast does, whose message is in the text's colour and whose icon takes some of it
  * in. A card holds whatever its host writes there, so it takes two thirds of that light in the dark,
- * and its tint in the light scheme.
+ * and its tint in the light scheme and over glass.
  */
 export function surfaceEffects(component: string, transformed = false, whole = false): CSSResult {
     /** The condition one of the effects is drawn under, by moment and effect — see `drawn` above. */
@@ -2139,12 +2139,15 @@ export function surfaceEffects(component: string, transformed = false, whole = f
     const lit = css`rgb(from ${sheenOverSurface} r g b / 0.24)`;
 
     /**
-     * Two thirds of it, which is what a surface that does not take it whole takes in the dark, where
-     * whole it left the muted text at 4.03:1 on Matrix's page. At this the muted text holds
-     * 4.67:1 or more in every shipped palette, and an error's message is at its lowest where the
-     * tint had it, 4.38:1 over the lightest page Glass holds over — measured.
+     * What a surface that does not take it whole takes in the dark, which the sheet below writes: two
+     * thirds of it, where whole it left the muted text at 4.03:1 on Matrix's page and at this it
+     * holds 4.67:1 or more. Over glass, whose surface is all but the page, that little moved a card
+     * by 1.16:1 on Glass's own page, where a field beside it moves by 1.29:1. So there the surface
+     * takes its tint, which comes to the light's own colour and is at least 0.6 opaque: it moves the
+     * card by 1.34:1 there, and over the lightest page Glass holds over it leaves the muted text at
+     * 4.95:1 — measured.
      */
-    const spared = css`rgb(from ${sheenOverSurface} r g b / 0.16)`;
+    const spared = css`var(--ui-fx-spared)`;
 
     /**
      * A surface's spotlight: the button's light where the pointer is, in a circle of its size. In the
@@ -2290,6 +2293,23 @@ export function surfaceEffects(component: string, transformed = false, whole = f
 
             :host([data-focus-visible]) [data-layer='focus-fill'] {
                 opacity: 1;
+            }
+        }
+
+        /* What the spotlight and the shimmer draw a surface that spares its text in, in the dark:
+           two thirds of the button's light, and the tint where the theme raises its surfaces as
+           glass, which src/dialog.ts says how the host is read for. */
+        :host {
+            --ui-fx-glass: ${reference('--ui-backdrop-raised')};
+        }
+
+        [data-layer] {
+            --ui-fx-spared: rgb(from ${sheenOverSurface} r g b / 0.16);
+        }
+
+        @container not style(--ui-fx-glass: none) {
+            [data-layer] {
+                --ui-fx-spared: ${surfaceTint};
             }
         }
 

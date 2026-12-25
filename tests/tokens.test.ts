@@ -2156,10 +2156,10 @@ describe('the contrast floors', () => {
                     'keeps a card legible where its sheen passes under it, %s',
                     async (_what, token) => {
                         // The shimmer sweeps the light a spotlight brings the card: its tint in the
-                        // light scheme, and in the dark part of a button's, which as strong as a
-                        // button sweeps it took the muted text to 2.12:1. A halo round the text would
-                        // ring everything the card holds. Laid over the card's own surface, laid over
-                        // whatever the card rests on.
+                        // light scheme and over glass, and otherwise part of a button's, which as
+                        // strong as a button sweeps it took the muted text to 2.12:1. A halo round the
+                        // text would ring everything the card holds. Laid over the card's own surface,
+                        // laid over whatever the card rests on.
                         const swept = await cardSheen(scheme, palette);
 
                         for (const beside of outside(palette, scheme)) {
@@ -2884,15 +2884,38 @@ describe('the contrast floors', () => {
                 });
 
                 it.runIf(scheme === 'dark')(
-                    "sweeps a card in two thirds of a button's light",
+                    "sweeps a card in two thirds of a button's light, and in its tint over glass",
                     async () => {
                         // Whole, it took the muted text under its floor; in the light scheme no part
                         // of it that shows leaves that text legible, so a card takes its tint there.
                         const light = await buttonLit(scheme, palette);
+                        const glassy = palette.page !== undefined && !more;
 
                         expect(light).toContain(' / 0.24)');
                         expect(await cardSheen(scheme, palette)).toBe(
-                            light.replace(' / 0.24)', ' / 0.16)'),
+                            glassy
+                                ? await cardTint(scheme, palette)
+                                : light.replace(' / 0.24)', ' / 0.16)'),
+                        );
+                    },
+                );
+
+                it.runIf(scheme === 'dark' && palette.page !== undefined && !more)(
+                    "lights a card on glass over a dark page as far as a button's light whole would",
+                    async () => {
+                        // Two thirds of the light moved it by 1.12:1 over black, the darkest page a
+                        // glass can lie on, where the light whole comes to 1.21:1 and a field takes it.
+                        const surface = laid(
+                            '--ui-color-surface-raised',
+                            '#000000',
+                            scheme,
+                            palette,
+                        );
+                        const moved = (light: string): number =>
+                            contrastRatio(layered(light, surface, scheme, palette), surface);
+
+                        expect(moved(await cardSheen(scheme, palette))).toBeGreaterThanOrEqual(
+                            moved(await buttonLit(scheme, palette)),
                         );
                     },
                 );

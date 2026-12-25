@@ -2782,8 +2782,39 @@ describe("a surface's effects", () => {
         );
     });
 
+    it.each([
+        [
+            'its tint where the theme raises its surfaces as glass',
+            'blur(4px)',
+            'oklch(from color-mix(in oklab, rgb(40, 40, 40) 90%, rgb(0, 0, 200)) l c h / max(alpha, 0.6))',
+        ],
+        [
+            "two thirds of the button's light where that glass stands down",
+            'initial',
+            light('dark', 0.16),
+        ],
+    ])('lights the surface in the dark in %s', (_what, glass, lit) => {
+        const { region, host, fill, focusFill } = surface('test', {
+            'hover-fill': 'spotlight',
+            'focus-fill': 'shimmer',
+        });
+        toned(region);
+        region.style.colorScheme = 'dark';
+        region.style.setProperty('--ui-backdrop-raised', glass);
+        pointed(host, 1, 30, 10);
+
+        expect(getComputedStyle(fill).backgroundImage, 'at the pointer, 4rem out').toBe(
+            picture(
+                `radial-gradient(circle 4rem at 30px 10px, ${lit}, transparent), radial-gradient(16rem circle at 30px 10px, transparent, transparent 70%)`,
+            ),
+        );
+        expect(getComputedStyle(focusFill).backgroundImage, 'and swept').toBe(
+            picture(`linear-gradient(100deg, transparent 35%, ${lit} 50%, transparent 65%)`),
+        );
+    });
+
     it.each(['light', 'dark'] as const)(
-        "lights a surface that asks for the button's light whole in all of it, in the %s scheme",
+        "lights a surface that asks for the button's light whole in all of it, on glass too, in the %s scheme",
         (scheme) => {
             const { region, host, fill, focusFill } = surface(
                 'test',
@@ -2793,6 +2824,7 @@ describe("a surface's effects", () => {
             );
             toned(region);
             region.style.colorScheme = scheme;
+            region.style.setProperty('--ui-backdrop-raised', 'blur(4px)');
             pointed(host, 1, 30, 10);
 
             expect(getComputedStyle(fill).backgroundImage, 'at the pointer, 4rem out').toBe(

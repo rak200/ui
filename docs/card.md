@@ -238,11 +238,13 @@ holds along its inside; it does not lift. **The card takes less of a light than 
 pointer is and in the sweep: as strong as a button sweeps it, the light took the card's muted text to
 2.12:1, and a field's answer, a halo round its text, would be inherited by everything the card holds
 and ring a light label on a fill of its own in the card's colour. So in the dark scheme the card
-takes two thirds of the light a button takes under the pointer. In the light scheme that light
-darkens the card, where the muted text has nothing to spare, and the card takes its tint. Over each
-the card's text and muted text hold 4.5:1 in every shipped palette. **The tint is a field's**, the
-accent in a control's fill rather than in the card's: Glass raises the card in a dark glass that is
-black, and mixed into that the tint was a grey that barely lit it beside the fields it holds.
+takes two thirds of the light a button takes under the pointer. Over glass that little barely shows
+on a dark page, so the card takes its tint there, which comes to the light's own colour. In the light
+scheme the light darkens the card, where the muted text has nothing to spare, and the card takes its
+tint as well. Over each the card's text and muted text hold 4.5:1 in every shipped palette. **The
+tint is a field's**, the accent in a control's fill rather than in the card's: Glass raises the card
+in a dark glass that is black, and mixed into that the tint was a grey that barely lit it beside the
+fields it holds.
 
 Under Glass a card also comes out of a fine grain as it is put on the page, and dissolves into one as
 `leave()` takes it away, its glass and its glow with it: noise made the card's alpha, eaten grain by

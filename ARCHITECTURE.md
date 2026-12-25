@@ -801,7 +801,9 @@ host's: as strong as a button sweeps it, the light took the card's muted text to
 halo, which everything a card holds inherits, would ring a light label on a fill of its own in the
 card's colour. Two thirds of what a button takes under the pointer leaves every shipped palette's
 text and muted text at 4.5:1 in the dark. In the light scheme the light darkens the ground, where the
-muted text has nothing to spare, so the card takes its tint there.
+muted text has nothing to spare, so the card takes its tint there. It takes its tint over glass too:
+on Glass's own dark page two thirds of the light moved a card by 1.16:1, and the tint, at least 0.6
+opaque over a glass that lets the page through, moves it by 1.34:1 in the light's own colour.
 
 **A surface is raised as a button is**, on a button's drop at twice its size. RFC 0004's prototype
 raised the card and the toast on a near black drop on a dark page, so they darkened the page there,
