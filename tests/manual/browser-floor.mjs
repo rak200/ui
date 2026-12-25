@@ -107,7 +107,7 @@ const heard = {
     'api.Highlight': typing,
     'api.Highlight.Highlight': typing,
     'api.KeyboardEvent.repeat':
-        "Chrome's is partial only while another key is held too, where the last key's repeats read as fresh downs before 137, and on X11 before 139: src/ripple.ts then starts its circle over from the middle at each, and nothing else changes",
+        "Chrome's is partial only while another key is held too, where the last key's repeats read as fresh downs before 137, and on X11 before 139: src/ripple.ts then starts its circle over from the middle at each, and src/play.ts what a press plays once, and nothing else changes",
     'api.Window.devicePixelRatio':
         "Safari's is partial only in not following the page's zoom, and src/shatter.ts reads it to hold each piece on a device pixel: zoomed in Safari, a crack's edge lands a fraction of a pixel off, and nothing else changes",
     'api.Window.requestIdleCallback':

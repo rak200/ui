@@ -1,6 +1,6 @@
 import { LitElement, css, html, unsafeCSS, type CSSResult, type TemplateResult } from 'lit';
 import { Description } from './description.js';
-import { buttonEffects, panelEffects, pressed, type Panel } from './effects.js';
+import { buttonEffects, clicked, panelEffects, pressed, type Panel } from './effects.js';
 import { cover, follow } from './pointer.js';
 import { reference } from './reference.js';
 import { arrive, watch } from './ring.js';
@@ -607,6 +607,7 @@ export class UiMenu extends LitElement {
                 --ui-motion-menu-focus-move: none;
                 --ui-motion-menu-focus-ring: none;
                 --ui-motion-menu-focus-shadow: none;
+                --ui-motion-menu-press-border: none;
                 --ui-motion-menu-press-fill: none;
                 --ui-motion-menu-press-move: none;
                 --ui-motion-menu-press-shadow: none;
@@ -965,6 +966,7 @@ export class UiMenu extends LitElement {
         follow(trigger);
         trigger.addEventListener('pointerdown', pressed);
         trigger.addEventListener('keydown', pressed);
+        trigger.addEventListener('click', clicked);
         trigger.append(slot('trigger'), caret(), band());
 
         panel.id = panelId;
