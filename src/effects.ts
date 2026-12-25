@@ -171,35 +171,14 @@ const ripple = css`radial-gradient(
 )`;
 
 /**
- * The spotlight over a field: the button's over a surface in the light scheme, and in the dark the
- * field's tint where the pointer is, out over 16rem, as the card draws it; each as strong as
- * `--ui-fx-light` says, which comes with the pointer.
- *
- * The tint is all but white in the light scheme, held light so the text keeps its contrast: over a
- * white page it moved a field by 1.04:1, which nobody saw, and over any other it lit the field
- * white where a button darkens. In the dark a light in the text's colour took the placeholder under
- * 4.5:1 where it fell — measured for RFC 0004 — and over the tint every palette's text and
- * placeholder hold it.
+ * The spotlight over a field: the button's over a surface, as strong as `--ui-fx-light` says, which
+ * comes with the pointer. What the field writes in the muted text takes some of the text in under it.
  */
 const spotlitField = css`radial-gradient(
-        circle 4rem at var(--ui-fx-pointer-x, -999px) var(--ui-fx-pointer-y, -999px),
-        light-dark(
-            rgb(from ${sheenOverSurface} r g b / calc(var(--ui-fx-light, 0) * 0.24)),
-            transparent
-        ),
-        transparent
-    ),
-    radial-gradient(
-        16rem circle at var(--ui-fx-pointer-x, -999px) var(--ui-fx-pointer-y, -999px),
-        light-dark(
-            transparent,
-            oklch(
-                from color-mix(in oklab, ${reference('--ui-color-surface-control')} 90%, ${reference('--ui-color-accent')})
-                    l c h / calc(max(alpha, 0.6) * var(--ui-fx-light, 0))
-            )
-        ),
-        transparent 70%
-    )`;
+    circle 4rem at var(--ui-fx-pointer-x, -999px) var(--ui-fx-pointer-y, -999px),
+    rgb(from ${sheenOverSurface} r g b / calc(var(--ui-fx-light, 0) * 0.24)),
+    transparent
+)`;
 
 /**
  * The accent pushed toward the pole further from the page — darker on a light one, lighter on a
@@ -935,11 +914,11 @@ export function fieldEffects(component: string, able: string): CSSResult {
            pointer, as the button's light is. In front of what the control hands over as behind it.
            The focus wins.
 
-           In the light scheme it darkens the ground under the placeholder and under what the box
-           holds beside the control, which are in the muted text: that clears 4.5:1 at rest and no
-           more, and fell to 3.73:1 on Matrix's light page. So they take a quarter of the text in as
-           the light comes, and every shipped palette's hold 4.5:1 over it. Not the halo below: this
-           light stays for as long as the pointer does, and a halo held that long over a fill a
+           It brings the ground nearer the placeholder and what the box holds beside the control,
+           which are in the muted text: that clears 4.5:1 at rest and little more, and fell to 3.73:1
+           on Matrix's light page and to 4.03:1 on its dark one. So they take a quarter of the text in
+           as the light comes, and every shipped palette's hold 4.5:1 over it. Not the halo below:
+           this light stays for as long as the pointer does, and a halo held that long over a fill a
            theme lets the page through is a white line round every letter.
 
            It gives way to a button the box holds while the pointer is on it. The field's own has
@@ -958,9 +937,8 @@ export function fieldEffects(component: string, able: string): CSSResult {
 
             ${control}${pointable}:not(:focus-visible) {
                 background-image: ${spotlitField}, var(--ui-fx-behind, none);
-                background-size: auto, auto, var(--ui-fx-behind-size, auto);
+                background-size: auto, var(--ui-fx-behind-size, auto);
                 background-position:
-                    0 0,
                     0 0,
                     var(--ui-fx-behind-position, 0 0);
                 background-repeat: no-repeat;
@@ -971,11 +949,7 @@ export function fieldEffects(component: string, able: string): CSSResult {
                 color: color-mix(
                     in oklab,
                     ${reference('--ui-color-text-muted')},
-                    light-dark(
-                            ${reference('--ui-color-text')},
-                            ${reference('--ui-color-text-muted')}
-                        )
-                        calc(var(--ui-fx-light, 0) * 25%)
+                    ${reference('--ui-color-text')} calc(var(--ui-fx-light, 0) * 25%)
                 );
             }
         }
@@ -2022,28 +1996,13 @@ export function controlEffects(component: string): CSSResult {
 }
 
 /**
- * A surface's raise: the theme's lift drawn a second time, with a drop under it, in the accent a
- * theme lights a glow in. A shadow barely shows on a dark page, which nothing is much darker than,
- * so there the drop is near black and wider, and the boundary catches the light, brightest along
- * the top — RFC 0004's prototype, as its review settled it.
+ * A surface's raise: a button's drop at twice its size, which on a dark page is a light of the accent
+ * under it. The theme's lift is not drawn again with it, and a shallower drop stands in for it in the
+ * light scheme: Glass's lift is a shadow on a dark page, over which the light came to 1.12:1 off the
+ * page where a button's is 1.24:1, and its highlight turned the surface's own edge white along the
+ * top — measured, on a toast.
  */
-const surfaceRaise = css`
-    ${reference('--ui-elevation-raised')},
-    inset 0 1px 0 light-dark(transparent, rgb(255 255 255 / 0.22)),
-    inset 0 0 0 1px light-dark(transparent, rgb(255 255 255 / 0.12)),
-    0 0.75rem 1.75rem -0.5rem light-dark(rgb(0 0 0 / 0.35), transparent),
-    0 1rem 2.5rem -0.25rem light-dark(transparent, rgb(0 0 0 / 0.9)),
-    0 0.25rem 0.75rem light-dark(transparent, rgb(0 0 0 / 0.5))
-`;
-
-/**
- * The raise of a surface that answers as a button does: a button's drop at twice its size, which on
- * a dark page is a light of the accent under it. The theme's lift is not drawn again with it, and a
- * shallower drop stands in for it in the light scheme: Glass's lift is a shadow on a dark page, over
- * which the light came to 1.12:1 off the page where a button's is 1.24:1, and its highlight turned
- * the surface's own edge white along the top — measured, on a toast.
- */
-const surfaceRaiseAsButton = css`0 0.25rem 0.5rem -0.125rem light-dark(rgb(0 0 0 / 0.1), transparent),
+const surfaceRaise = css`0 0.25rem 0.5rem -0.125rem light-dark(rgb(0 0 0 / 0.1), transparent),
     0 0.75rem 1.75rem -0.5rem
         light-dark(rgb(0 0 0 / 0.35), rgb(from ${reference('--ui-color-accent')} r g b / 0.45))`;
 
@@ -2054,9 +2013,9 @@ const surfaceGlow = css`0 0 1rem 0.125rem rgb(from ${reference('--ui-color-accen
 /**
  * A surface's tint is a field's: a little of the accent in a control's fill, rather than in the
  * surface's own. A theme may raise its surfaces in a colour that is not its surface's, as Glass's
- * dark glass is black, and a light mixed into that was a grey that barely lit the card: under the
- * pointer its spotlight took the card from rgb(9 19 40) to rgb(17 23 35), where a field's beside it
- * went to rgb(38 46 62) — measured. A control's fill is the surface's own colour, at whatever
+ * dark glass is black, and the accent mixed into that was a grey that barely lit the card: under the
+ * pointer it took the card from rgb(9 19 40) to rgb(17 23 35), where a field's beside it went to
+ * rgb(38 46 62) — measured. A control's fill is the surface's own colour, at whatever
  * opacity a theme gives it. Held light in the light scheme and at a tenth in the dark, so every
  * shipped palette's text and muted text hold 4.5:1 over it, and at least 0.6 opaque over a surface
  * a theme lets the page through, where at the glass's own opacity nothing showed — measured for RFC
@@ -2163,17 +2122,12 @@ const surfaceMoves = [
  * {@link buttonEffects} gives.
  *
  * @param transformed - Whether the surface moves on its transform, which the component transitions.
- * @param asButton - Whether it answers as a button does where a card goes the other way: the toast's.
- * Its spotlight and its sheen are then the button's spotlight in the light scheme, which darkens it,
- * rather than its tint, and its raise is the button's, which in the dark scheme is a light under it
- * rather than a near black drop. What the component draws over the lights has to keep its contrast
- * there, which is the component's to see to.
+ * @param whole - Whether it takes the light a button takes under the pointer whole, in its spotlight
+ * and its sheen: the toast does, whose message is in the text's colour and whose icon takes some of it
+ * in. A card holds whatever its host writes there, so it takes two thirds of that light in the dark,
+ * and its tint in the light scheme.
  */
-export function surfaceEffects(
-    component: string,
-    transformed = false,
-    asButton = false,
-): CSSResult {
+export function surfaceEffects(component: string, transformed = false, whole = false): CSSResult {
     /** The condition one of the effects is drawn under, by moment and effect — see `drawn` above. */
     const drawn = query(component);
 
@@ -2181,48 +2135,50 @@ export function surfaceEffects(
     const chosen = (effects: readonly (readonly [string, string])[]): CSSResult =>
         unsafeCSS(effects.map(([moment, effect]) => drawn(moment, effect)).join(' or '));
 
-    /** Its raise, under the pointer and at the focus. */
-    const raised = asButton ? surfaceRaiseAsButton : surfaceRaise;
-
     /** The button's spotlight over a surface, whole: the layer it is drawn on fades it in. */
-    const dark = css`rgb(from ${sheenOverSurface} r g b / 0.24)`;
+    const lit = css`rgb(from ${sheenOverSurface} r g b / 0.24)`;
 
     /**
-     * A surface's spotlight: its tint where the pointer is, in a circle 16rem out that fades to
-     * nothing seven tenths of the way. The tint rather than the accent, so what rests on the
-     * surface holds the contrast the tint was measured at. On a surface it darkens, the button's in
-     * the light scheme, in a circle of its size, and the tint in the dark alone.
+     * Two thirds of it, which is what a surface that does not take it whole takes in the dark, where
+     * whole it left the muted text at 4.03:1 on Matrix's page. At this the muted text holds
+     * 4.67:1 or more in every shipped palette, and an error's message is at its lowest where the
+     * tint had it, 4.38:1 over the lightest page Glass holds over — measured.
      */
-    const surfaceSpotlight = asButton
+    const spared = css`rgb(from ${sheenOverSurface} r g b / 0.16)`;
+
+    /**
+     * A surface's spotlight: the button's light where the pointer is, in a circle of its size. In the
+     * light scheme that light darkens the ground, where the muted text has nothing to spare and fell
+     * to 3.76:1 on Matrix's page, so a surface that does not take it whole takes its tint there, in a
+     * circle 16rem out that fades to nothing seven tenths of the way.
+     */
+    const surfaceSpotlight = whole
         ? css`radial-gradient(
+              circle 4rem at var(--ui-fx-pointer-x, -999px) var(--ui-fx-pointer-y, -999px),
+              ${lit},
+              transparent
+          )`
+        : css`radial-gradient(
                   circle 4rem at var(--ui-fx-pointer-x, -999px) var(--ui-fx-pointer-y, -999px),
-                  light-dark(${dark}, transparent),
+                  light-dark(transparent, ${spared}),
                   transparent
               ),
               radial-gradient(
                   16rem circle at var(--ui-fx-pointer-x, -999px) var(--ui-fx-pointer-y, -999px),
-                  light-dark(transparent, ${surfaceTint}),
+                  light-dark(${surfaceTint}, transparent),
                   transparent 70%
-              )`
-        : css`radial-gradient(
-              16rem circle at var(--ui-fx-pointer-x, -999px) var(--ui-fx-pointer-y, -999px),
-              ${surfaceTint},
-              transparent 70%
-          )`;
+              )`;
 
     /**
-     * A surface's sheen, the shimmer's: its tint swept across it, where a button sweeps the
-     * accent. The accent's sheen took a surface's muted text, at its peak, to 1.97:1, and under
-     * 4.5:1 in every shipped palette and scheme — measured. A field's answer, a halo round its
-     * text, would be inherited by everything a surface holds, and ring a light label on a fill of
-     * its own in the surface's colour. Over the tint every shipped palette's text and muted text
-     * hold 4.5:1, as they do under the surface's other lights. On a surface it darkens, in the
-     * spotlight's light in the light scheme.
+     * A surface's sheen, the shimmer's: its spotlight's light swept across it, where a button sweeps
+     * the same colour twice as strong. At a button's strength it took a surface's muted text, at its
+     * peak, to 2.12:1 — measured. A field's answer, a halo round its text, would be inherited by
+     * everything a surface holds, and ring a light label on a fill of its own in the surface's colour.
      */
     const surfaceSheen = css`linear-gradient(
         100deg,
         transparent 35%,
-        ${asButton ? css`light-dark(${dark}, ${surfaceTint})` : surfaceTint} 50%,
+        ${whole ? lit : css`light-dark(${surfaceTint}, ${spared})`} 50%,
         transparent 65%
     )`;
 
@@ -2400,8 +2356,7 @@ export function surfaceEffects(
            a focus the reader can see is in the surface, which wins. */
         @container ${unsafeCSS(drawn('hover-shadow', 'raise'))} {
             [data-layer='shadow'] {
-                color: ${reference('--ui-color-accent')};
-                box-shadow: ${raised};
+                box-shadow: ${surfaceRaise};
                 transition: opacity ${reference('--ui-duration-effect')}
                     ${reference('--ui-easing-enter')};
             }
@@ -2428,8 +2383,7 @@ export function surfaceEffects(
         /* raise at a focus the reader can see in the surface, on its own layer. */
         @container ${unsafeCSS(drawn('focus-shadow', 'raise'))} {
             [data-layer='focus-shadow'] {
-                color: ${reference('--ui-color-accent')};
-                box-shadow: ${raised};
+                box-shadow: ${surfaceRaise};
                 transition: opacity ${reference('--ui-duration-effect')}
                     ${reference('--ui-easing-enter')};
             }

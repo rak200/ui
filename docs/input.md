@@ -413,13 +413,11 @@ field, never under reduced motion, never behind a modal dialog or under [an open
 panel](menu.md#motion), a tip, a toast or a select's list, and the focus wins over all three. The
 box is handed to `follow()` from `src/pointer.ts` as it is drawn.
 
-**The spotlight is the button's light in the light scheme, and the field's tint in the dark.** The
-tint is all but white in the light scheme, which over a white page nobody could see. The button's
-light darkens the field, and a placeholder clears 4.5:1 at rest and no more, so the placeholder, a
-prefix and a suffix take a quarter of the text's colour in as the light comes, and hold 4.5:1 over
-it in every theme. The light gives way to a button in the box while the pointer is on it: the
-field's own is read by the fill it takes there, which the light hid, and one of yours in the
-`action` slot answers as itself.
+**The spotlight is the button's light.** It brings the field nearer to what is written on it, and a
+placeholder clears 4.5:1 at rest and little more, so the placeholder, a prefix and a suffix take a
+quarter of the text's colour in as the light comes, and hold 4.5:1 over it in every theme. The light
+gives way to a button in the box while the pointer is on it: the field's own is read by the fill it
+takes there, which the light hid, and one of yours in the `action` slot answers as itself.
 
 **The label's accent has a fifth of the text in it**, so it clears 4.5:1 in every theme and scheme,
 where the accent alone fell under it. **The flash mixes a fifth of the danger into the fill** rather

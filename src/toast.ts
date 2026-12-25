@@ -266,14 +266,12 @@ export class UiToaster extends LitElement {
  *
  * **It answers the pointer and a focus in it as a card does**, RFC 0004's: a surface's effects,
  * from `surfaceEffects()` in `src/effects.ts`, drawn on layers its shadow root renders empty, from
- * a mark `held()` puts on it while a focus the reader can see is in it. Where a card's go the other
- * way its lights are a button's: the pointer's darkens it in the light scheme, and its raise is a
- * light under it in the dark. What moves it goes on its transform, since its own rise from below
- * holds its translate. It slides in and out, comes and goes
- * on a wind, or comes into focus and goes out of it, where the taste says so, its own rise and sink
- * standing down — a wind's pieces drawn by `enter()` and `exit()` from `src/passage.ts`, as a card's
- * are — and while it leaves it is in the custom state `leaving`, which a host's sheet reads as
- * `ui-toast:state(leaving)`.
+ * a mark `held()` puts on it while a focus the reader can see is in it. The light under the pointer is
+ * the button's whole, where a card takes less of it. What moves it goes on its transform, since its own
+ * rise from below holds its translate. It slides in and out, comes and goes on a wind, or comes into
+ * focus and goes out of it, where the taste says so, its own rise and sink standing down — a wind's
+ * pieces drawn by `enter()` and `exit()` from `src/passage.ts`, as a card's are — and while it leaves
+ * it is in the custom state `leaving`, which a host's sheet reads as `ui-toast:state(leaving)`.
  *
  * **A heading goes in the `heading` slot**, above the message on a line of its own: in the toast as
  * the message is, so it joins the region with the message, before it, as the toast joins it.
@@ -416,7 +414,7 @@ export class UiToast extends LitElement {
             /* The pointer's light gives way to a button the toast holds while the pointer is on it.
                The dismiss button has nothing but the fill it takes there to be read by, which the
                light took from 1.29:1 to 1.06:1 from the toast over the darkest page Glass holds
-               over, and from 1.34:1 to 1.17:1 over the lightest; and the action, the page's own, is
+               over, and from 1.34:1 to 1.12:1 over the lightest; and the action, the page's own, is
                lit as a button is, where the toast's light came through its fill and round it. */
             @container ${unsafeCSS(drawn('hover-fill', 'spotlight'))} {
                 [data-layer='fill'] {
@@ -599,11 +597,9 @@ export class UiToast extends LitElement {
                 }
             }
         `,
-        // Its light darkens it in the light scheme, as a button's does: the tint, a pale fill opaque
-        // enough to show over glass, was not seen over a white page and lit it white over any other.
-        // A card holds text with nothing to spare there, an error's message, and keeps the tint. And
-        // it is raised in a light in the dark scheme, as a button is, where a card's drop is near
-        // black.
+        // Its lights are a button's whole, where a card takes less of them: its message is in the
+        // text's colour, which holds its contrast over them, and the icon's colour above sees to its
+        // own.
         surfaceEffects('toast', true, true),
     ];
 

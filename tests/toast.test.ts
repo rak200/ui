@@ -1323,20 +1323,20 @@ describe("the pointer and a focus in it, under each theme's taste", () => {
         );
     });
 
-    it("darkens a toast under Glass in the button's light in the light scheme, under the pointer and at a focus in it, and not in the dark", async () => {
+    it("lights a toast under Glass in the button's light, under the pointer and at a focus in it, in each scheme", async () => {
         const element = await under(glass);
         const light = (name: string): string =>
             getComputedStyle(layer(element, name)).backgroundImage;
-        element.style.colorScheme = 'light';
 
-        // As strong as a button's, which its tint never is.
-        expect(light('fill'), 'under the pointer').toContain(' / 0.24), rgba(0, 0, 0, 0)), ');
-        expect(light('focus-fill'), 'at a focus in it').toContain(' / 0.24) 50%, ');
+        for (const scheme of ['light', 'dark']) {
+            element.style.colorScheme = scheme;
 
-        element.style.colorScheme = 'dark';
-
-        expect(light('fill'), 'under the pointer, in the dark').not.toContain(' / 0.24)');
-        expect(light('focus-fill'), 'at a focus in it, in the dark').not.toContain(' / 0.24)');
+            // As strong as a button's, which its tint never is and a card's is not.
+            expect(light('fill'), `under the pointer, ${scheme}`).toContain(
+                ' / 0.24), rgba(0, 0, 0, 0))',
+            );
+            expect(light('focus-fill'), `at a focus in it, ${scheme}`).toContain(' / 0.24) 50%, ');
+        }
     });
 
     /**

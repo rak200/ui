@@ -280,8 +280,8 @@ export const matrix: Theme = {
  * danger round it and flashes its fill. Under the pointer it takes its sheen where the pointer is, a
  * switch's excepted again, and a band along its boundary nearest it. A
  * card takes a band along its boundary nearest the pointer, its shadow as it rests and its fill
- * as it is, so what it holds keeps the light it takes there; at a focus it holds, its tint sweeps
- * across it and a light holds inside its boundary; and it comes out of a fine grain as it arrives,
+ * as it is, so what it holds keeps the light it takes there; at a focus it holds, a light sweeps
+ * across it and another holds inside its boundary; and it comes out of a fine grain as it arrives,
  * and dissolves into one as it leaves. A toast takes a field's light where the pointer is, its
  * shadow and its edge as they rest; at a focus in it, that light sweeps across it and another holds
  * inside its boundary; and it comes into focus as it

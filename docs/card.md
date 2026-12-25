@@ -176,8 +176,8 @@ While it leaves the card is in the custom state `leaving`, which your stylesheet
 **A card answers the pointer and a focus on something it holds**, in RFC 0004's motion, and where you
 choose nothing the theme's taste runs. Under the default theme's:
 
-- under the pointer it rises: the theme's lift drawn again, with a drop under it, faded in over
-  `--ui-duration-effect`;
+- under the pointer it rises as a button does, on a drop in the light scheme and on a light of the
+  accent in the dark, faded in over `--ui-duration-effect`;
 - while a focus the reader can see is on something it holds — a button in its footer — it rises the
   same way and lifts a quarter rem, and the pointer resting on it changes nothing;
 - it fades in as it is put on the page, over `--ui-duration-enter` on `--ui-easing-enter`, and out as
@@ -232,15 +232,17 @@ fill stay as they are. **The card takes no light where the pointer is**: the poi
 over a control the card holds is over the card too, and a spotlight on the card lit the card round
 the control as the control lit, 1.17:1 to 1.19:1 from its rest in the light scheme where the
 control moved 1.11:1 to 1.21:1, so the control's light was no longer its own.
-`--ui-motion-card-hover-fill: spotlight` gives the cards theirs back. At a focus it holds, its tint
+`--ui-motion-card-hover-fill: spotlight` gives the cards theirs back. At a focus it holds, a light
 sweeps across it, `--ui-iteration-settle` rounds of `--ui-duration-loop`, and a light of the accent
-holds along its inside; it does not lift. **The sweep is the card's tint rather than a button's
-sheen**: the accent a button sweeps took the card's muted text to 1.97:1 at its peak, and a field's
-answer, a halo round its text, would be inherited by everything the card holds and ring a light
-label on a fill of its own in the card's colour. Over the tint the card's text and muted text hold
-4.5:1 in every shipped palette. **The tint is a field's**, the accent in a control's fill rather
-than in the card's: Glass raises the card in a dark glass that is black, and mixed into that the
-card's lights were a grey that barely lit it beside the fields it holds.
+holds along its inside; it does not lift. **The card takes less of a light than a button**, where the
+pointer is and in the sweep: as strong as a button sweeps it, the light took the card's muted text to
+2.12:1, and a field's answer, a halo round its text, would be inherited by everything the card holds
+and ring a light label on a fill of its own in the card's colour. So in the dark scheme the card
+takes two thirds of the light a button takes under the pointer. In the light scheme that light
+darkens the card, where the muted text has nothing to spare, and the card takes its tint. Over each
+the card's text and muted text hold 4.5:1 in every shipped palette. **The tint is a field's**, the
+accent in a control's fill rather than in the card's: Glass raises the card in a dark glass that is
+black, and mixed into that the tint was a grey that barely lit it beside the fields it holds.
 
 Under Glass a card also comes out of a fine grain as it is put on the page, and dissolves into one as
 `leave()` takes it away, its glass and its glow with it: noise made the card's alpha, eaten grain by

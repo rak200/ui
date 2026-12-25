@@ -62,8 +62,9 @@ A terminal's green on near-black in the dark scheme, and the same idea on white 
 **The raised surfaces glow**, through `--ui-elevation-100` — the step the card, the menu, the toast
 and the tip already read, so no name is added for it. A glow is a shadow at no offset, and the part
 of it that follows the scheme is its colour, which `light-dark()` can carry inside a shadow. It is
-written in `currentColor`: the card and the open menu light it in the accent's green, a toast in its
-edge's colour, and the tip, which is your own element, in its text.
+written in `currentColor`: the card, the open menu and a select's list light it in the accent's
+green, a toast in its edge's colour, and a popover's panel and the tip, which is your own element, in
+their text.
 
 **The controls wear the same ring and glow**, through `--ui-elevation-control`, at the same
 strengths. It is written in `currentColor`, so a control is lit in its own colour: the green of the
@@ -224,9 +225,9 @@ switch's excepted, whose thumb a sheen could only pass over — and its ring com
 blur; in error it holds a light of the danger round it and flashes its fill. Under the pointer it
 takes its sheen where the pointer is, a switch's excepted again, and a
 band along its boundary nearest it. A card takes a band along its boundary nearest the pointer, its
-shadow as it rests and its fill as it is; at a focus it holds, its tint
-sweeps across it — the card's own light, which keeps its muted text at 4.5:1 where a button's sheen
-did not — and a light holds along its inside; and it comes out of a fine grain as it arrives, and
+shadow as it rests and its fill as it is; at a focus it holds, a light
+sweeps across it — weaker than a button's, which did not keep its muted text at 4.5:1 — and another
+holds along its inside; and it comes out of a fine grain as it arrives, and
 dissolves into one as it leaves. A toast takes a field's light where the pointer is, its shadow as
 it rests and its edge too, which RFC 0004 chose for it apart from the page; at a focus in it, the
 same light sweeps across it and another holds along its inside.
