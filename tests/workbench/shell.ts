@@ -357,36 +357,58 @@ interface Offer {
 /**
  * For each moment a consumer can choose an effect for, each component that draws one, the effects
  * it draws and its own name for the moment: read off every component the barrel exports, and off
- * the rules the table adopts into the document, where its rows are drawn. Each query asks for the
- * component's own choice and then for the one every component reads, so the pair names both, and
- * the own name is the query's rather than the tag's: the radio group draws its radios under
- * `radio`, and a toast reads its toaster's stack under `toaster`.
+ * the rules the table adopts into the document, where its rows are drawn.
+ *
+ * `src/motion.ts` writes the condition an effect is drawn under in two ways, and both are read. One
+ * drawn on the component's host asks for the component's own choice and then for the one every
+ * component reads, so the pair names both. One drawn inside it asks what the host read, by the own
+ * name alone, and the host's declaration names the moment. The own name is the sheet's rather than
+ * the tag's: the radio group draws its radios under `radio`, and a toast reads its toaster's stack
+ * under `toaster`.
  */
 function catalogue(): ReadonlyMap<string, ReadonlyMap<string, Offer>> {
-    const found = new Map<string, Map<string, Offer>>();
-    const read = (component: string, sheet: string): void => {
-        for (const match of sheet.matchAll(
-            /style\(--ui-motion-([a-z0-9-]+): ([a-z0-9-]+)\) or \(\(not style\(--ui-motion-\1\)\) and \(style\(--ui-motion-([a-z0-9-]+):/g,
-        )) {
-            const [, own = '', effect = '', moment = ''] = match;
-            const components = found.get(moment) ?? new Map<string, Offer>();
-            const offer = components.get(component) ?? { own, effects: new Set<string>() };
-
-            offer.effects.add(effect);
-            components.set(component, offer);
-            found.set(moment, components);
-        }
-    };
-
-    for (const value of Object.values(ui)) {
+    const sheets = Object.values(ui).flatMap((value) => {
         const tag = isElement(value) ? customElements.getName(value) : null;
 
-        if (tag !== null && isElement(value)) {
-            read(tag, text(value.styles));
+        return tag !== null && isElement(value) ? [[tag, text(value.styles)] as const] : [];
+    });
+
+    sheets.push(['ui-table', rules.cssText]);
+
+    /** The moment each own name is read for. */
+    const moments = new Map(
+        sheets.flatMap(([, sheet]) =>
+            [
+                ...sheet.matchAll(
+                    /--ui-fx-choice-([a-z0-9-]+): var\(--ui-motion-\1, var\(--ui-motion-([a-z0-9-]+),/g,
+                ),
+            ].map(([, own = '', moment = '']) => [own, moment] as const),
+        ),
+    );
+
+    const found = new Map<string, Map<string, Offer>>();
+    const add = (component: string, own: string, effect: string, moment: string): void => {
+        const components = found.get(moment) ?? new Map<string, Offer>();
+        const offer = components.get(component) ?? { own, effects: new Set<string>() };
+
+        offer.effects.add(effect);
+        components.set(component, offer);
+        found.set(moment, components);
+    };
+
+    for (const [component, sheet] of sheets) {
+        for (const [, own = '', effect = '', moment = ''] of sheet.matchAll(
+            /style\(--ui-motion-([a-z0-9-]+): ([a-z0-9-]+)\) or \(\(not style\(--ui-motion-\1\)\) and \(style\(--ui-motion-([a-z0-9-]+):/g,
+        )) {
+            add(component, own, effect, moment);
+        }
+
+        for (const [, own = '', effect = ''] of sheet.matchAll(
+            /style\(--ui-fx-choice-([a-z0-9-]+): ([a-z0-9-]+)\)/g,
+        )) {
+            add(component, own, effect, moments.get(own) ?? own);
         }
     }
-
-    read('ui-table', rules.cssText);
 
     return found;
 }
