@@ -101,8 +101,10 @@ const sheet = css`
     }
 
     /* Read off the control's own aria-invalid, the source a screen reader uses, as every field's
-       boundary is. The thumb's ring moves, and the glow with it; the run keeps the accent. */
-    input[aria-invalid='true'] {
+       boundary is. The thumb's ring moves, and the glow with it; the run keeps the accent. Named
+       under the pointer too, whose colour above outweighs the first. */
+    input[aria-invalid='true'],
+    input[aria-invalid='true']:hover:not(:disabled) {
         --ui-fx-thumb: ${reference('--ui-color-danger')};
     }
 

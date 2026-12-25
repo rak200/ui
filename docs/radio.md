@@ -172,8 +172,8 @@ row, each as wide as the next, the first at the start: the left, or the right wh
 - **Under the pointer an unchosen card's edge goes to the text**, as a control's does, and a card
   under the pointer or chosen is drawn over its neighbours, so its whole edge shows. The set is a
   stacking context of its own, so it is drawn over them alone and never over what follows the set.
-- **An error edges every card in the danger**, as it edges every control, and a disabled card is
-  muted and takes no pointer's edge.
+- **An error edges every card in the danger**, as it edges every control, the chosen one and the one
+  under the pointer among them, and a disabled card is muted and takes no pointer's edge.
 - **Under forced colours**, which take the chosen card's fill back to a card's, its edge is the
   system's highlight, as the control's fill is.
 

@@ -1124,6 +1124,19 @@ describe('the interaction states', () => {
         expect(hovered.borderTopColor).toBe(hovered.backgroundColor);
     });
 
+    it.each([
+        ['an empty checkbox', '<ui-checkbox label="A" error="Wrong."></ui-checkbox>'],
+        ['a full one', '<ui-checkbox label="A" checked error="Wrong."></ui-checkbox>'],
+        ['a switch that is on', '<ui-switch label="A" checked error="Wrong."></ui-switch>'],
+    ])("keeps an error's red round %s under the pointer", async (_what, markup) => {
+        const form = await mount(markup);
+        withoutMotion(toggle(form));
+
+        await userEvent.hover(box(toggle(form)));
+
+        expect(getComputedStyle(box(toggle(form))).borderTopColor).toBe('rgb(185, 28, 28)');
+    });
+
     it('ignores a pointer while disabled', async () => {
         const form = await mount('<ui-checkbox label="Send a receipt" disabled></ui-checkbox>');
         withoutMotion(toggle(form));

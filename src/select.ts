@@ -356,8 +356,10 @@ export class UiSelect extends LitElement {
             /* Read off the control's own aria-invalid, which this element now writes: it is
            the same source a screen reader uses. Not :host([error]) — a reflected string
            property whose default is empty puts an empty attribute on the host, and an
-           attribute-presence selector matches every element. Measured on ui-checkbox. */
-            select[aria-invalid='true'] {
+           attribute-presence selector matches every element. Measured on ui-checkbox. Named
+           under the pointer too, where the darkening above outweighs the first. */
+            select[aria-invalid='true'],
+            select[aria-invalid='true']:hover:not(:disabled) {
                 border-color: ${reference('--ui-color-danger')};
                 color: ${reference('--ui-color-text-invalid')};
             }

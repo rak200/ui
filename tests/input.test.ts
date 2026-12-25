@@ -1734,6 +1734,18 @@ describe('the interaction states', () => {
         expect(getComputedStyle(box(field(form))).borderColor).not.toBe(resting);
     });
 
+    it.each(['ui-input', 'ui-textarea'])(
+        "keeps an error's red round a %s under the pointer",
+        async (tag) => {
+            const form = await mount(`<${tag} label="A" name="a" error="Wrong."></${tag}>`);
+            withoutMotion(field(form));
+
+            await userEvent.hover(box(field(form)));
+
+            expect(getComputedStyle(box(field(form))).borderTopColor).toBe('rgb(185, 28, 28)');
+        },
+    );
+
     it('ignores a pointer while disabled', async () => {
         const form = await mount('<ui-input label="A" name="a" disabled></ui-input>');
         withoutMotion(field(form));

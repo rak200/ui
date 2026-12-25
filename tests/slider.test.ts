@@ -725,7 +725,7 @@ describe('the drawing', () => {
         expect(held(element, '--ui-fx-filled'), 'the run keeps the accent').toBe('rgb(1, 2, 3)');
     });
 
-    it('rings the thumb in the danger in error, and keeps the run', async () => {
+    it('rings the thumb in the danger in error, under the pointer too, and keeps the run', async () => {
         const form = await mountTuned(
             '<ui-slider label="Treble" value="90" error="Too sharp."></ui-slider>',
         );
@@ -733,6 +733,10 @@ describe('the drawing', () => {
 
         expect(held(element, '--ui-fx-thumb')).toBe('rgb(22, 23, 24)');
         expect(held(element, '--ui-fx-filled')).toBe('rgb(1, 2, 3)');
+
+        await userEvent.hover(range(element));
+
+        expect(held(element, '--ui-fx-thumb'), 'under the pointer').toBe('rgb(22, 23, 24)');
     });
 
     it('dims one that cannot be used, lights it with nothing, and leaves it alone under the pointer', async () => {
