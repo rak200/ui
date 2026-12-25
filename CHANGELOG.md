@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.9.12](https://github.com/rak200/ui/compare/0.9.11...0.9.12) (2026-12-25)
+
+
+### Bug Fixes
+
+* an error keeps its red under the pointer ([#597](https://github.com/rak200/ui/issues/597)) ([1ebc1de](https://github.com/rak200/ui/commit/1ebc1de480557f61707cdf179da9abbd382cbbcb))
+* **effects:** an effect takes one colour on a button, a field, a card and a toast ([#596](https://github.com/rak200/ui/issues/596)) ([7b5b0a7](https://github.com/rak200/ui/commit/7b5b0a7c7aa11551aec203cd0f5c20d41a8aff63))
+* **effects:** the light under the pointer shows on a field and a toast in the light scheme ([#595](https://github.com/rak200/ui/issues/595)) ([7284454](https://github.com/rak200/ui/commit/7284454c9b5bec8e465b37facc0dcb8d5e11e1db))
+* **menu:** a context menu says which side of its point it opened on, and folds toward it ([#587](https://github.com/rak200/ui/issues/587)) ([71dbb6a](https://github.com/rak200/ui/commit/71dbb6acfa3cab63eb4b1c108f427539fc2f7712))
+* **menu:** data-side names the side a scroll turned the panel to, at that scroll and not the next ([#586](https://github.com/rak200/ui/issues/586)) ([34be843](https://github.com/rak200/ui/commit/34be8437fd5337ddca39f0f2af917e112931bf09))
+* nothing a menu, popover, tip, toast or select's list covers lights as the pointer nears it ([#582](https://github.com/rak200/ui/issues/582)) ([9cfcb96](https://github.com/rak200/ui/commit/9cfcb96991459a35a2c672a7d58784d23776d650))
+* **theme:** under Glass a toast's shadow stays as it rests under the pointer ([#591](https://github.com/rak200/ui/issues/591)) ([27555d1](https://github.com/rak200/ui/commit/27555d18ffdd6ed2414722c0593dde36dd85682f))
+* **toast:** a raised toast is lit from under it in the dark scheme, as a button is ([#592](https://github.com/rak200/ui/issues/592)) ([85fd6b4](https://github.com/rak200/ui/commit/85fd6b4b407eeada7c1f062efbc58564c43974c3))
+
 ## [0.9.11](https://github.com/rak200/ui/compare/0.9.10...0.9.11) (2026-12-22)
 
 
