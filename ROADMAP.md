@@ -3,6 +3,18 @@
 Pending work, ordered. Released history lives in [CHANGELOG.md](CHANGELOG.md); a delivered entry
 is **removed** by the pull request that delivers it, not annotated as done.
 
+## RFC 0004's whole catalogue (#598)
+
+RFC 0004 shipped the effects the three themes' tastes name and left the rest of its catalogue in
+the prototypes until a consumer asked for an effect. That leaves a consumer's own theme nothing
+past what the shipped themes chose: a taste can only name an effect a component draws, and a name
+none draws runs nothing, with nothing said. Most of the catalogue is still only in the prototypes.
+
+**It arrives a sheet and a moment at a time**, each pull request inside the mutation job's budget,
+which the catalogue's size makes many pull requests. The decision it reverses is amended where it
+is written, in the RFC's _Decision_ and _Rollout_ and in [ARCHITECTURE.md](ARCHITECTURE.md), and
+the issue holds the inventory, component by component, and an order.
+
 ## Design tokens beyond the web (#24)
 
 Tokens exist as CSS custom properties today. RFC 0016 keeps a native shell (M4) reachable by
