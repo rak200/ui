@@ -279,14 +279,14 @@ Every colour is a [token](tokens.md); nothing here is hardcoded, including the c
 | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
 | surface                           | `--ui-color-surface-control`, the surface unless set                                                                                                |
 | text and the label                | `--ui-color-text`, and `--ui-color-text-muted` when disabled                                                                                        |
-| boundary                          | `--ui-color-border`, and `--ui-color-text` on hover                                                                                                 |
+| boundary                          | `--ui-color-border`, `--ui-color-text` on hover, and `--ui-color-danger` in error, on hover too                                                     |
 | the caret                         | `--ui-color-text-muted`                                                                                                                             |
 | the list                          | `--ui-color-surface-raised` under `--ui-backdrop-raised`, edged in `--ui-color-border-overlay`, lifted by `--ui-elevation-raised` lit in the accent |
 | a choice in it                    | `--ui-color-text`, `--ui-color-hover` under the pointer, `--ui-color-text-muted` when it cannot be made                                             |
 | the choice made                   | `--ui-color-selected`, its text and its check `--ui-color-selected-contrast`, and `--ui-color-selected-hover` under the pointer                     |
 | a group's line                    | `--ui-color-border`                                                                                                                                 |
 | each choice, in the system's list | `--ui-color-surface`                                                                                                                                |
-| in error                          | `--ui-color-danger`, at `--ui-text-supporting`                                                                                                      |
+| message in error                  | `--ui-color-danger`, at `--ui-text-supporting`                                                                                                      |
 | help text                         | `--ui-color-text`, at `--ui-text-supporting`                                                                                                        |
 | focus ring                        | `--ui-color-focus`                                                                                                                                  |
 | glow                              | `--ui-elevation-control`, around the box, lit in the accent, or the danger in error; none when disabled                                             |

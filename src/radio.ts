@@ -325,8 +325,12 @@ export class UiRadioGroup extends LitElement {
                 border-color: ${reference('--ui-color-accent')};
             }
 
-            /* The set's error edges every card in the danger, as it edges every control. */
-            :host([variant='cards']) .options[aria-invalid='true'] .option {
+            /* The set's error edges every card in the danger, as it edges every control, under the
+               pointer and chosen alike. */
+            :host([variant='cards']) .options[aria-invalid='true'] .option,
+            :host([variant='cards'])
+                .options[aria-invalid='true']
+                .option:hover:has(input:not(:disabled)) {
                 border-color: ${reference('--ui-color-danger')};
             }
 
@@ -429,8 +433,10 @@ export class UiRadioGroup extends LitElement {
 
            This used to retarget --ui-color-border over the whole subtree, because no
            selector in this sheet could reach a control two elements down in the host's
-           tree. The controls are in here now, so the rule names them. */
-            .options[aria-invalid='true'] input {
+           tree. The controls are in here now, so the rule names them, under the pointer too,
+           where the answers above outweigh the first. */
+            .options[aria-invalid='true'] input,
+            .options[aria-invalid='true'] input:hover:not(:disabled) {
                 border-color: ${reference('--ui-color-danger')};
                 color: ${reference('--ui-color-danger')};
             }

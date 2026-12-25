@@ -391,7 +391,8 @@ runs:
 | `--ui-motion-invalid-fill`   | `flash`     | a field in error tinted from the danger, and back         |
 
 **The default theme's taste raises a field under the pointer and at the focus, lifts it at the
-focus and glides its ring over**, and the boundary still darkens under the pointer, as it did. **A
+focus and glides its ring over**, and the boundary still darkens under the pointer, as it did,
+except in error, where it keeps its red. **A
 field is a form's control, so it answers what a form's control does**: its label takes the accent
 at the focus, and in error it sends a band of the danger out four times and flashes its fill four
 times, each round a `--ui-duration-flourish`, and rests — an error stands for as long as you leave
@@ -456,8 +457,8 @@ Every colour is a [token](tokens.md); nothing here is hardcoded.
 | surface            | `--ui-color-surface-control`, the surface unless set                                                        |
 | text and the label | `--ui-color-text`, and `--ui-color-text-muted` when disabled                                                |
 | placeholder        | `--ui-color-text-muted`, at full opacity                                                                    |
-| boundary           | `--ui-color-border`, and `--ui-color-text` on hover                                                         |
-| in error           | `--ui-color-danger`, at `--ui-text-supporting`                                                              |
+| boundary           | `--ui-color-border`, `--ui-color-text` on hover, and `--ui-color-danger` in error, on hover too             |
+| message in error   | `--ui-color-danger`, at `--ui-text-supporting`                                                              |
 | help text          | `--ui-color-text`, at `--ui-text-supporting`                                                                |
 | focus ring         | `--ui-color-focus`                                                                                          |
 | glow               | `--ui-elevation-control`, around the control, lit in the accent, or the danger in error; none when disabled |
