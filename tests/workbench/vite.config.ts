@@ -112,8 +112,8 @@ export default defineConfig({
     root: inside(''),
     plugins: [workbench],
     resolve: {
-        // The fourth reader of the mapping CLAUDE.md lists, and in the order its icons bullet
-        // gives: an alias matches by prefix, so the glyphs' entry comes first.
+        // The mapping `.storybook/main.ts` carries, in its order and for the reason beside it there:
+        // an alias matches by prefix, so the glyphs' entry comes first.
         alias: [
             { find: /^@rak200\/ui\/icons\/(.*)\.js$/, replacement: `${inside('src/icons/')}$1.ts` },
             { find: '@rak200/ui/diagnose.js', replacement: inside('src/diagnose.ts') },

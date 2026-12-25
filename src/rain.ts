@@ -16,7 +16,9 @@
  *
  * **The sheet decides, and this only draws.** The dialog asks for the rain where its sheet chose
  * it and forced colours have not taken it away, and the sheet decides how it falls. Nothing here is
- * remembered: the dialog keeps what it has drawn.
+ * remembered: the dialog keeps what it has drawn. A cache in this module would last as long as the
+ * page, which the mutation runner keeps from one mutant to the next, so a tile drawn before a
+ * mutant would hide it.
  *
  * Internal — it is not re-exported from `src/index.ts`.
  */

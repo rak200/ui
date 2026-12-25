@@ -1,4 +1,8 @@
 {
+  // The first of the build's two passes, and the order matters. It emits what a glyph imports as
+  // well, `icon.ts` and the modules under it, with no map and no comment, and the second pass
+  // writes those over whole. Run last, this one would leave them with no source map and strip
+  // from their `.d.ts` the doc comments a consumer's editor shows.
   "extends": "./tsconfig.build.json",
   "compilerOptions": {
     // The one difference, and the whole reason this file exists. A glyph module is

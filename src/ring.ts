@@ -44,6 +44,12 @@
  * a quarter again the time handed over, the blur sized to a line. The ring is whole from the first
  * frame as it arrives, and fades only over the second half as it goes.
  *
+ * **No guard here can be turned into a throw no test hears**: the watch runs from the page's
+ * listeners, where a throw reaches no test and is graded as an error. So what the focus went to is
+ * a target on no arrival's path, {@link nowhere}, until a ring the reader saw loses the focus, and
+ * whether an arrival is the one it went to is read off the arrival's own composed path, rather than
+ * by a walk up the tree that ends at `null`.
+ *
  * Internal — it is not re-exported from `src/index.ts`.
  */
 

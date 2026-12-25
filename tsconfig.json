@@ -18,9 +18,8 @@
     // under it — so a story can only use what a consumer can import.
     "paths": {
       "@rak200/ui": ["./src/index.ts"],
-      // The fourth reader of this mapping, and the same rule CLAUDE.md states for the
-      // first three: a tool that resolves module names itself needs its own line, or it
-      // silently loads `dist/`.
+      // The two subpaths, mapped as `.storybook/main.ts` maps them for the bundler: a tool that
+      // resolves module names itself needs its own line for each, or it silently loads `dist/`.
       "@rak200/ui/icons/*.js": ["./src/icons/*.ts"],
       "@rak200/ui/diagnose.js": ["./src/diagnose.ts"]
     }
