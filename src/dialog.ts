@@ -851,6 +851,8 @@ export class UiDialog extends LitElement {
     /**
      * The rain the dialog's sheet chooses now: one, in the accent the scrim resolves to, where it
      * chose the rain, and none elsewhere — a list, so nothing that reads it has a case to guard.
+     * {@link UiDialog.#ahead} reads it in an idle moment, where a guard a mutant turned could
+     * throw, and a throw there reaches no test.
      */
     #falling(): Drops[] {
         const dialog = this.#dialog;
@@ -909,7 +911,13 @@ export class UiDialog extends LitElement {
         return layers;
     }
 
-    /** Lays the rain drawn for `drops` on the dialog for the scrim to read. */
+    /**
+     * Lays the rain drawn for `drops` on the dialog for the scrim to read.
+     *
+     * **Awaited rather than handed to a `then`.** This runs from a timer, where a throw reaches no
+     * test and is graded as an error, and a drawing a mutant emptied hands back `undefined`, which
+     * can be awaited and has no `then`.
+     */
     async #lay(drops: Drops): Promise<void> {
         this.#dialog.style.setProperty(`${kinds.animated}rain`, await this.#drawing(drops));
     }

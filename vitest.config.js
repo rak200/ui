@@ -20,9 +20,9 @@ export default mergeConfig(
             // the tag the test's own `src/` import already registered. It would also mean
             // testing the build output while Stryker mutates the source.
             //
-            // The same mapping is in `.storybook/main.ts` for the bundler and in
-            // `tsconfig.json` for the compiler. Three readers, because the three resolve
-            // module names themselves; one meaning.
+            // The same mapping is in `.storybook/main.ts` for the bundler, in `tsconfig.json`
+            // for the compiler and in `tests/workbench/vite.config.ts` for the workbench. Four
+            // readers, because the four resolve module names themselves; one meaning.
             // The array form, and the order is the rule: an alias matches by prefix, so a
             // lone `@rak200/ui` entry rewrites `@rak200/ui/icons/x.js` into
             // `src/index.ts/icons/x.js`. `.storybook/main.ts` carries the same pair for

@@ -1,3 +1,12 @@
+/**
+ * The state itself, as `src/state.ts` writes it and reads it back.
+ *
+ * **Each field's own tests stand in for the browser**: the suite cannot reload its own page, and
+ * Chromium, which it runs in, restores no form as a page reloads. So they call
+ * `formStateRestoreCallback` themselves, with a state another element would have saved among them,
+ * and read what the field saved off a spy on `ElementInternals.prototype.setFormValue`.
+ */
+
 import { describe, expect, it } from 'vitest';
 import { kept, keptFiles, restored, restoredFiles } from '../src/state.js';
 
