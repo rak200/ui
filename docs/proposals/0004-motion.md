@@ -181,6 +181,30 @@ belongs in the proposal before the catalogue is designed, not after.
 > that draws it, and a component's own module could write it otherwise.
 > `tests/manual/catalogue-cost.mjs` is the step.
 
+### What a catalogue costs the page, measured
+
+The gate's cost is paid here, as each effect ships. This one is paid by every page, whatever it
+chooses: a component carries every effect it offers, each under a style query on its moment, and the
+engine answers each query for each component it styles.
+
+> **Measured in Chromium 153, Firefox 155 and WebKit 26.6, for the amendment of 2026-12-25**, on a
+> hundred of one component shown at once: the button, the input, the checkbox and the card, one for
+> each kind of sheet. With the whole catalogue its prototype draws, Chromium takes one and a half to
+> four times as long to style and lay them out as with the effects that ship, WebKit one and a half
+> to six, and Firefox one and a half at most. The sheet of its effects goes from two or three
+> kilobytes, compressed, to between five and eleven.
+>
+> **Most of that is one question asked again and again.** A condition names a choice or a taste
+> seven times, and every effect of a moment asks all of it. Where the host takes each moment's
+> choice into one property, through the fallback of `var()`, and each effect asks for that one name,
+> the same effect runs, on all 5,880 choices tried in each engine, and the catalogue takes Chromium
+> and WebKit from a quarter less to half as long again as what ships takes them now, but for a drawn
+> control in WebKit, at two and a half times. Asked so, what ships takes up to half less time too. A
+> rule on the host itself still asks the long way, since a query asks an element's ancestors (S8),
+> and a card's are mostly that.
+>
+> `tests/manual/choice-cost.mjs` is the step.
+
 ### The visual reference, and why this file does not link it
 
 The reference animations live in a repository that is **private**, and public documentation here
@@ -604,7 +628,9 @@ once, and most of it has no consumer yet. The package ships the mechanism — th
 the tokens and the script the effects share — and the effects the three themes' tastes name in the
 table above, on the components they name them for. The rest of the catalogue stays in the
 prototypes, described and measured, and an effect arrives when a consumer asks for it, with its
-tests: _a category arrives with the component that consumes it_, applied to an effect.
+tests: _a category arrives with the component that consumes it_, applied to an effect. **The rest
+ships as well since the amendment of 2026-12-25**, in the Decision; what this section settles is
+what came first.
 
 **Set aside:**
 
@@ -667,11 +693,12 @@ components do when nothing is chosen, which the Decision names as a cost.
 
 **Accepted** on 2026-10-30, with the recommendations above taken as written. The prototypes stay
 the catalogue's reference: what each settled is in the Study, and an effect leaves them for `src/`
-when a consumer asks for it.
+as it ships.
 
 - **Question 1 — shape D**, with A inside it and B falling out of it; S8 stays marked.
 - **Question 2 — the mechanism and the themes' tastes ship first**, and the rest of the catalogue
-  arrives with a consumer that asks for an effect.
+  after them: with a consumer that asks for an effect, until the amendment of 2026-12-25 took all of
+  it in.
 - **Question 3 — an engine without container style queries keeps today's motion**, and the script
   an effect needs asks for the same support first.
 - **Questions 4 to 6** — the tokens as steps, purposes over them and a count; script only where CSS
@@ -711,8 +738,34 @@ the next possible; none is scheduled here.
 
 **Implemented on 2026-11-04**, when [#369](https://github.com/rak200/ui/pull/369) gave the table its
 rows' motion and so finished step 4: every component draws the effects the three themes' tastes
-name. The [Built](#built) table under _Rollout_ links each pull request. Step 5 has no last effect,
-so it holds nothing open: an effect a consumer asks for is an issue of its own.
+name. The [Built](#built) table under _Rollout_ links each pull request. Step 5 had no last effect
+then, so it held nothing open.
+
+**Amended on 2026-12-25, for [#598](https://github.com/rak200/ui/issues/598): the rest of the
+catalogue ships as well**, every effect the prototypes draw, on every component they draw it for and
+under the name they give it, whatever the shipped themes' tastes name. Question 2 had each wait for
+a consumer to ask for it. **The consumer it waits for is a theme's author, who can only choose from
+what is there**: a theme is data a consumer writes, and its taste can only name an effect a
+component draws. So a theme written outside the package could recombine what the three shipped ones
+chose, and any other name from the prototypes ran nothing, with nothing said.
+
+- **An effect nobody names changes no page**, so it may come before whoever names it, as a theme may
+  bring a category whose default is the identity (RFC 0003). The tokens and the script an effect
+  reads still arrive with the first that reads them.
+- **Two things stay out**: the 106 entries the prototypes refuse, each with its reason on its page,
+  and what each component did before effects existed, which no query draws. A host has that back by
+  the name the prototypes give it, since a name nothing draws leaves it in place.
+- **Each name is settled as its effect ships**: the prototypes', unless its pull request says why
+  not. Renaming one after that is a break.
+- **Each choice is read once before any of it arrives**, so a page that chooses nothing pays about
+  what it pays now. The Study measured both ways, under _What a catalogue costs the page_.
+- **The gate pays what the Study counted**, about 2,400 mutants to a pull request at most, so the
+  catalogue is many of them.
+- **Set aside: the rest in an entry of its own**, which a page would import for the theme that names
+  it. It keeps the cost off every other page, but a taste naming an effect nobody imported would run
+  nothing and say nothing, which is what this amends.
+
+**The index marks this proposal `Accepted` again**, since step 5 has a last effect now.
 
 ## Rollout
 
@@ -740,9 +793,13 @@ cannot see — another engine, a frame — is measured as the Study's steps meas
    widening to it with the first loop, and each theme's taste for the moments the component draws.
    And each brings the script its effects run where the script is not there yet, with the
    properties it animates, registered (question 5).
-5. **The rest of the catalogue, on demand**: an effect from the prototypes when a consumer asks for
-   it, with its tests. It has no last effect, so the index marks this proposal `Implemented` with
-   the pull request that finishes step 4, which closes #318.
+5. **The rest of the catalogue**, every effect the prototypes draw that step 4 did not bring,
+   tracked in [#598](https://github.com/rak200/ui/issues/598), which holds the inventory: 930 of
+   1,212 when it was written. **Each moment's choice read once comes first**, on the host, as the
+   Study measured it. Then a sheet and a moment at a time, inside step 4's budget, each pull request
+   with what step 4's brought and a floor for each colour over every palette. An effect several
+   sheets draw arrives in the button's first, as in step 4, and brings what the others take. The
+   pull request that brings the last marks this proposal `Implemented` again.
 
 **One dependency is met.** [RFC 0003](0003-themes.md) made a theme data the package ships, rendered
 into a block of its own, so a taste is a value a theme carries as it carries its palette. Its other

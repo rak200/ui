@@ -34,7 +34,8 @@ rest stays RFC 0009's.
   engine is held by its component**: a popover's plays in Chromium alone.
 - **A theme names the pointer, the focus, a press and an error once, for the page**, and leaves a
   component's own taste for a moment of its own.
-- **What ships is what the three tastes name**, and the rest of the catalogue waits for a consumer.
+- **Every effect the prototypes draw ships**, what the three tastes name first and the rest after
+  it, since the amendment of 2026-12-25.
 
 ### What the sheets give, and what an item takes
 

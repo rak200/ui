@@ -866,8 +866,11 @@ moment by moment, and names `none` where it wants nothing in place of an effect;
 entry outweighs a page's in either, so a theme replaces one the default theme names for a component
 by naming that component's. An effect enters the catalogue with the first component that draws it,
 bringing the tokens and the script it needs:
-_a category arrives with the component that consumes it_, applied to an effect. The rest waits in
-the proposal's prototypes until someone asks for it.
+_a category arrives with the component that consumes it_, applied to an effect. **Every effect the
+proposal's prototypes draw is to enter it, not only what the shipped tastes name** (#598), on every
+component they draw it for and under the name they give it: a theme of a consumer's own can only
+name an effect a component draws, and what the three shipped themes chose would leave it nothing
+else to choose. One nobody names runs nowhere and changes no page.
 
 **Each component draws its effects in its own shadow root, under a container style query** on the
 moment. An engine without style queries matches none of them and keeps the component's own motion

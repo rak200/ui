@@ -376,10 +376,11 @@ it, as [`taste`](tokens.md#taste), and a theme's own replaces it moment by momen
 names one. So a theme that wants nothing where the default theme has an effect names `none` there,
 which is nothing. **A component's own entry outweighs a page's**, whichever taste it is in, so where
 the default theme names a moment for one component, a theme replaces it by naming that component's
-too. [Matrix](#matrix) and [Glass](#glass) carry tastes of their own. RFC 0004's
-rollout draws the effects the three themes' tastes name a component at a time,
-[the button](button.md#motion) first, so a taste written today changes nothing until the component it
-names offers that effect.
+too. [Matrix](#matrix) and [Glass](#glass) carry tastes of their own.
+
+**A taste can name any effect a component offers**, and each component's page lists them under
+_Motion_, as [the button's](button.md#motion) does. A name a component does not offer runs nothing
+there, as a choice's does.
 
 Components read the names through one internal helper, `query()` in `src/motion.ts`, which writes
 the condition a component draws each effect under. The same module keeps `kinds`, the prefixes of
