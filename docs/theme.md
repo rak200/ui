@@ -382,13 +382,16 @@ too. [Matrix](#matrix) and [Glass](#glass) carry tastes of their own.
 _Motion_, as [the button's](button.md#motion) does. A name a component does not offer runs nothing
 there, as a choice's does.
 
-Components read the names through one internal helper, `query()` in `src/motion.ts`, which writes
-the condition a component draws each effect under. The same module keeps `kinds`, the prefixes of
-the three kinds of `--ui-` name that are not tokens: `--ui-motion-` for a choice, `--ui-taste-` for
-a taste, and `--ui-fx-` for a property an effect animates, which only this package writes and a host
-never sets. It keeps `tasteBlock()`, which writes a taste as CSS for `themeStyleSheet()` and
-`tokenStyleSheet()` alike, and `milliseconds()`, which reads a duration a sheet hands a script in
-either unit CSS has, for the focus ring's flights and the shatter.
+Components read the names through two internal helpers in `src/motion.ts`. `choices()` has a
+component read each moment's choice once, into a property of its own, and writes the condition each
+effect inside it is drawn under, which asks for that property alone. `query()` writes the condition
+that asks for all four names, for an effect drawn on the component itself, since a query asks what
+is round an element and never the element. The same module keeps `kinds`, the prefixes of the three
+kinds of `--ui-` name that are not tokens: `--ui-motion-` for a choice, `--ui-taste-` for a taste,
+and `--ui-fx-` for a property an effect animates or a component reads a choice into, which only this
+package writes and a host never sets. It keeps `tasteBlock()`, which writes a taste as CSS for
+`themeStyleSheet()` and `tokenStyleSheet()` alike, and `milliseconds()`, which reads a duration a
+sheet hands a script in either unit CSS has, for the focus ring's flights and the shatter.
 
 ## `themeStyleSheet`
 

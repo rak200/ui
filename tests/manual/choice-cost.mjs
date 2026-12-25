@@ -1,6 +1,6 @@
 /**
  * What a catalogue of effects costs a page to style, and what reading each choice once takes off
- * it — RFC 0004's _What a catalogue costs the page_, run.
+ * it, as the components do — RFC 0004's _What a catalogue costs the page_, run.
  *
  * **A step, not a test**, for the reasons `interaction-states.mjs` gives beside it.
  *
@@ -16,12 +16,13 @@
  *
  * One component for each kind of sheet, a hundred of it laid out hidden and then shown at once,
  * under five sheets in turn: none, the effects it ships, and the whole catalogue its prototype
- * draws, each of the last two both ways of asking. **Asked** is the condition as `query()` writes
- * it, which names a choice or a taste seven times for each effect. **Read once** has the host take
- * each moment's choice as one property, through the fallback of `var()`, and each effect ask for
- * that name alone; a block with a rule on the host itself is still asked, since a query asks an
- * element's ancestors — S8. Each number is the time to style and lay out the hundred, in
- * milliseconds, the median of five rounds run in turn, every other one backwards.
+ * draws, each of the last two both ways of asking. **Read once** is as `choices()` writes it and as
+ * the effects ship: the host takes each moment's choice as one property, through the fallback of
+ * `var()`, and each effect asks for that name alone. **Asked** is the condition as `query()` writes
+ * it, which names a choice or a taste seven times for each effect; a block with a rule on the host
+ * itself is asked in both, since a query asks an element's ancestors — S8. Each number is the time
+ * to style and lay out the hundred, in milliseconds, the median of five rounds run in turn, every
+ * other one backwards.
  *
  * The lines above them say how many conditions each sheet holds; what the sheet of its effects
  * comes to compressed, each choice read once and its comments out; and whether both ways agree:
@@ -60,7 +61,7 @@ const compressed = (text) =>
 
 /** Runs in the page: the readings of one component, whose whole catalogue is `drawn`. */
 async function read({ name, markup, drawn, count, rounds }) {
-    const [{ tokenStyleSheet }, { query }] = await Promise.all([
+    const [{ tokenStyleSheet }, { choices, query }] = await Promise.all([
         import('/src/index.ts'),
         import('/src/motion.ts'),
     ]);
@@ -71,6 +72,7 @@ async function read({ name, markup, drawn, count, rounds }) {
     const element = customElements.get(`ui-${name}`);
     const styles = element.elementStyles;
     const effects = styles.filter((style) => style.cssText.includes('--ui-motion-'));
+    const inFull = query(name);
     const plain = styles.filter((style) => !effects.includes(style));
 
     /** `text` with each condition on a choice written again, from its moment and its effect. */
@@ -95,10 +97,13 @@ async function read({ name, markup, drawn, count, rounds }) {
         return out + text.slice(at);
     };
 
-    /** The property the host reads a moment's choice into, and the choice it reads. */
-    const chosen = (moment) => `--ui-fx-choice-${name}-${moment}`;
-    const reading = (moment) =>
-        `${chosen(moment)}: var(--ui-motion-${name}-${moment}, var(--ui-motion-${moment}, var(--ui-taste-${name}-${moment}, var(--ui-taste-${moment}))));`;
+    /** The sheet a component ships with each choice asked in full, and none read on the host. */
+    const asked = (text) =>
+        text
+            .replace(/--ui-fx-choice-[a-z-]+: var\([^;]*;/g, '')
+            .replace(/style\(--ui-fx-choice-([a-z-]+): ([a-z-]+)\)/g, (condition, own, effect) =>
+                inFull(own.replace(`${name}-`, ''), effect),
+            );
 
     /** Whether a selector in the list has the host itself for its subject. */
     const onHost = (selectors) => {
@@ -120,7 +125,7 @@ async function read({ name, markup, drawn, count, rounds }) {
             rewritten(part, (moment, effect) => {
                 moments.add(moment);
 
-                return `style(${chosen(moment)}: ${effect})`;
+                return choices(name, [moment]).drawn(moment, effect);
             });
         const hosted = (rule) =>
             rule.selectorText === undefined
@@ -139,7 +144,7 @@ async function read({ name, markup, drawn, count, rounds }) {
         sheet.replaceSync(text);
         const rules = [...sheet.cssRules].map(written);
 
-        return `:host { ${[...moments].map(reading).join(' ')} }\n${rules.join('\n')}`;
+        return `:host { ${choices(name, [...moments]).reads} }\n${rules.join('\n')}`;
     };
 
     const sheet = (text) => {
@@ -149,11 +154,11 @@ async function read({ name, markup, drawn, count, rounds }) {
         return made;
     };
     const shipped = effects.map((style) => style.cssText).join('\n');
-    const whole = rewritten(drawn, query(name));
+    const whole = rewritten(drawn, inFull);
     const variants = {
         none: plain,
-        'shipped, asked': [...plain, sheet(shipped)],
-        'shipped, read once': [...plain, sheet(once(shipped))],
+        'shipped, asked': [...plain, sheet(asked(shipped))],
+        'shipped, read once': [...plain, sheet(shipped)],
         'catalogue, asked': [...plain, sheet(whole)],
         'catalogue, read once': [...plain, sheet(once(whole))],
     };
@@ -190,7 +195,7 @@ async function read({ name, markup, drawn, count, rounds }) {
     // Both ways of asking, on an element in one instance's shadow root, for every choice.
     const pairs = new Map();
     const counted = { shipped: 0, catalogue: 0 };
-    rewritten(shipped, (moment, effect) => {
+    rewritten(asked(shipped), (moment, effect) => {
         counted.shipped += 1;
         pairs.set(`${moment}: ${effect}`, [moment, effect]);
 
@@ -211,12 +216,14 @@ async function read({ name, markup, drawn, count, rounds }) {
     host.shadowRoot.adoptedStyleSheets.push(
         sheet(
             [...pairs.values()]
-                .map(
-                    ([moment, effect], index) => `
-:host { ${reading(moment)} }
-@container ${query(name)(moment, effect)} { i { --asked-${index}: yes; } }
-@container style(${chosen(moment)}: ${effect}) { i { --once-${index}: yes; } }`,
-                )
+                .map(([moment, effect], index) => {
+                    const { drawn: condition, reads } = choices(name, [moment]);
+
+                    return `
+:host { ${reads} }
+@container ${inFull(moment, effect)} { i { --asked-${index}: yes; } }
+@container ${condition(moment, effect)} { i { --once-${index}: yes; } }`;
+                })
                 .join('\n'),
         ),
     );
@@ -249,7 +256,7 @@ async function read({ name, markup, drawn, count, rounds }) {
     });
     region.remove();
 
-    return { counted, agreed, times, sheets: { shipped: once(shipped), catalogue: once(whole) } };
+    return { counted, agreed, times, sheets: { shipped, catalogue: once(whole) } };
 }
 
 const cache = mkdtempSync(join(tmpdir(), 'choice-cost-'));

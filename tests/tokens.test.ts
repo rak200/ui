@@ -1664,9 +1664,14 @@ describe('the references components write', () => {
         ];
     }
 
-    /** Whether some component draws `effect` for `moment`, which is what a taste is read through. */
+    /**
+     * Whether some component draws `effect` for `moment`, which is what a taste is read through:
+     * inside it, over what its host reads, or on the host itself, over the choice.
+     */
     function drawn(moment: string, effect: string): boolean {
-        return styles.includes(`style(${kinds.choice}${moment}: ${effect})`);
+        return new RegExp(
+            `style\\((${kinds.animated}choice-[a-z]+-|${kinds.choice})${moment}: ${effect}\\)`,
+        ).test(styles);
     }
 
     it('names in a taste only effects some component draws', () => {

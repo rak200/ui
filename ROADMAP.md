@@ -10,12 +10,10 @@ the prototypes until a consumer asked for an effect. That leaves a consumer's ow
 past what the shipped themes chose: a taste can only name an effect a component draws, and a name
 none draws runs nothing, with nothing said. Most of the catalogue is still only in the prototypes.
 
-**Each component reads a moment's choice once before any of it arrives**, so carrying the catalogue
-costs a page about what today's effects cost it. Then it arrives a sheet and a moment at a time,
-each pull request inside the mutation job's budget, which the catalogue's size makes many pull
-requests. The decision it reverses is amended where it is written, in the RFC's _Decision_ and
-_Rollout_ and in [ARCHITECTURE.md](ARCHITECTURE.md), and the issue holds the inventory, component by
-component, and an order.
+It arrives a sheet and a moment at a time, each pull request inside the mutation job's budget, which
+the catalogue's size makes many pull requests. The decision it reverses is amended where it is
+written, in the RFC's _Decision_ and _Rollout_ and in [ARCHITECTURE.md](ARCHITECTURE.md), and the
+issue holds the inventory, component by component, and an order.
 
 ## Design tokens beyond the web (#24)
 

@@ -26,7 +26,7 @@
  */
 
 import { css, unsafeCSS, type CSSResult } from 'lit';
-import { query } from './motion.js';
+import { choices, query } from './motion.js';
 import { reference } from './reference.js';
 import { spread } from './ripple.js';
 import { press } from './shatter.js';
@@ -267,14 +267,26 @@ export function buttonEffects(
     control: CSSResult = unsafeCSS('button'),
 ): CSSResult {
     /**
-     * The condition one of the effects is drawn under, by moment and effect.
+     * The condition one of the effects is drawn under, by moment and effect, and what the host
+     * reads each moment's choice in, once for all of them.
      *
-     * Each rule below wraps it in `unsafeCSS` where it uses it, rather than through a helper of
-     * its own: a helper whose body a mutant empties hands the `css` tag an undefined, which it
-     * refuses, and the import goes down with it, which the runner grades as a survivor — measured,
-     * on `src/button.ts`'s first run.
+     * Each rule below wraps a condition in `unsafeCSS` where it uses it, rather than through a
+     * helper of its own: a helper whose body a mutant empties hands the `css` tag an undefined,
+     * which it refuses, and the import goes down with it, which the runner grades as a survivor —
+     * measured, on `src/button.ts`'s first run.
      */
-    const drawn = query(component);
+    const { drawn, reads } = choices(component, [
+        'hover-fill',
+        'hover-shadow',
+        'hover-border',
+        'focus-ring',
+        'focus-fill',
+        'focus-shadow',
+        'focus-move',
+        'press-fill',
+        'press-move',
+        'press-shadow',
+    ]);
 
     /** True wherever any of those is chosen, by a consumer or a taste. */
     const moving = unsafeCSS(moves.map(([moment, effect]) => drawn(moment, effect)).join(' or '));
@@ -339,6 +351,10 @@ export function buttonEffects(
     );
 
     return css`
+        :host {
+            ${unsafeCSS(reads)}
+        }
+
         /* RFC 0004's effects. Which one runs is a consumer's choice, or a theme's taste where
            nobody chose: src/motion.ts says how, and the button draws each under its query. All
            of them are drawn on the real button, where the pointer, the focus and the press are
@@ -786,8 +802,19 @@ export function buttonEffects(
  * `aria-invalid="true"`, which is what a screen reader reads too. The message comes as it did.
  */
 export function fieldEffects(component: string, able: string): CSSResult {
-    /** The condition one of the effects is drawn under, by moment and effect — see `drawn` above. */
-    const drawn = query(component);
+    /** The condition of each effect, and what the host reads the choices in — see `drawn` above. */
+    const { drawn, reads } = choices(component, [
+        'hover-fill',
+        'hover-shadow',
+        'hover-border',
+        'focus-ring',
+        'focus-label',
+        'focus-fill',
+        'focus-shadow',
+        'focus-move',
+        'invalid-border',
+        'invalid-fill',
+    ]);
 
     /** The control, the element the component's name names. */
     const control = unsafeCSS(component);
@@ -818,6 +845,10 @@ export function fieldEffects(component: string, able: string): CSSResult {
     );
 
     return css`
+        :host {
+            ${unsafeCSS(reads)}
+        }
+
         /* What they move transitions only once one of them is chosen, so with none the boundary
            is still the only thing that moves: the shadow and the fill on the control's own, and
            the place on the box round it, each over an effect's time on the curve an arrival
@@ -1413,8 +1444,20 @@ const bounce = css`linear(0, 0.45 7%, 0.98 15%, 1.18 22%, 1.22 26%, 1.15 32%, 0.
  * {@link buttonEffects} gives.
  */
 export function controlEffects(component: string): CSSResult {
-    /** The condition one of the effects is drawn under, by moment and effect — see `drawn` above. */
-    const drawn = query(component);
+    /** The condition of each effect, and what the host reads the choices in — see `drawn` above. */
+    const { drawn, reads } = choices(component, [
+        'hover-fill',
+        'hover-shadow',
+        'hover-border',
+        'focus-ring',
+        'focus-label',
+        'focus-fill',
+        'focus-shadow',
+        'focus-move',
+        'check',
+        'invalid-border',
+        'invalid-fill',
+    ]);
 
     /** True wherever any of the lights round the control is chosen. */
     const lit = unsafeCSS(
@@ -1442,6 +1485,10 @@ export function controlEffects(component: string): CSSResult {
     );
 
     return css`
+        :host {
+            ${unsafeCSS(reads)}
+        }
+
         /* lift moves the control's place, so its place transitions once it is chosen, beside what
            the control already moves: its colours on the state's time, and the switch's thumb with
            them, and its place on an effect's, on the curve an arrival takes. Ahead of the check's
@@ -2064,6 +2111,18 @@ const surfaceMoves = [
 ] as const;
 
 /**
+ * The moments a surface answers on its layers, each choice of which its sheet has the host read: for
+ * that sheet, and for what a component draws under the same lights, as the toast's icon does.
+ */
+export const surfaceMoments = [
+    'hover-fill',
+    'hover-shadow',
+    'hover-border',
+    'focus-fill',
+    'focus-shadow',
+] as const;
+
+/**
  * The sheet of a surface's effects, for the component whose tag less `ui-` is `component`: what the
  * pointer and a focus on something the surface holds do to it, and how it arrives and leaves, each
  * drawn under that component's query — the card's and the toast's.
@@ -2128,12 +2187,15 @@ const surfaceMoves = [
  * and its tint in the light scheme and over glass.
  */
 export function surfaceEffects(component: string, transformed = false, whole = false): CSSResult {
-    /** The condition one of the effects is drawn under, by moment and effect — see `drawn` above. */
-    const drawn = query(component);
+    /** The condition of each effect drawn on a layer, and what the host reads the choices in. */
+    const { drawn, reads } = choices(component, surfaceMoments);
 
-    /** True wherever one of `effects` is chosen, by a consumer or a taste. */
+    /** The condition of an effect drawn on the host itself, which asks what is round the host. */
+    const around = query(component);
+
+    /** True wherever one of `effects` is chosen round the host, by a consumer or a taste. */
     const chosen = (effects: readonly (readonly [string, string])[]): CSSResult =>
-        unsafeCSS(effects.map(([moment, effect]) => drawn(moment, effect)).join(' or '));
+        unsafeCSS(effects.map(([moment, effect]) => around(moment, effect)).join(' or '));
 
     /** The button's spotlight over a surface, whole: the layer it is drawn on fades it in. */
     const lit = css`rgb(from ${sheenOverSurface} r g b / 0.24)`;
@@ -2214,6 +2276,10 @@ export function surfaceEffects(component: string, transformed = false, whole = f
           `;
 
     return css`
+        :host {
+            ${unsafeCSS(reads)}
+        }
+
         /* A layer per moment and kind that draws, over the boundary, taking no pointer, and
            invisible until an effect gives it something to fade in. */
         [data-layer] {
@@ -2470,7 +2536,7 @@ export function surfaceEffects(component: string, transformed = false, whole = f
         /* lift: the whole surface a quarter rem up, the button's two pixels at a surface's give,
            for as long as a focus the reader can see is in it — on the host, which S8 leaves out of
            reach of a choice made on the one surface. */
-        @container ${unsafeCSS(drawn('focus-move', 'lift'))} {
+        @container ${unsafeCSS(around('focus-move', 'lift'))} {
             :host([data-focus-visible]) {
                 ${lifted}
             }
@@ -2481,7 +2547,7 @@ export function surfaceEffects(component: string, transformed = false, whole = f
            the host, as the lift is, and only where the pointer can hover. The focus wins, and the
            surface turns back flat. */
         @media (hover: hover) {
-            @container ${unsafeCSS(drawn('hover-move', 'tilt'))} {
+            @container ${unsafeCSS(around('hover-move', 'tilt'))} {
                 :host(:not([data-focus-visible])) {
                     transform: perspective(60rem)
                         rotateX(
@@ -2509,7 +2575,7 @@ export function surfaceEffects(component: string, transformed = false, whole = f
 
         /* fade: the surface comes up from nothing as it is put on the page, over an entrance's time
            on the curve an arrival takes, held at its start until it begins. */
-        @container ${unsafeCSS(drawn('enter', 'fade'))} {
+        @container ${unsafeCSS(around('enter', 'fade'))} {
             :host {
                 --ui-fx-passage: ui-enter-fade ${reference('--ui-duration-enter')}
                     ${reference('--ui-easing-enter')} backwards;
@@ -2523,7 +2589,7 @@ export function surfaceEffects(component: string, transformed = false, whole = f
 
         /* fade: the surface goes down to nothing as it leaves, over an exit's time on the curve a
            departure takes, held at its end until it has gone. */
-        @container ${unsafeCSS(drawn('exit', 'fade'))} {
+        @container ${unsafeCSS(around('exit', 'fade'))} {
             :host(:state(leaving)) {
                 --ui-fx-passage: ui-exit-fade ${reference('--ui-duration-exit')}
                     ${reference('--ui-easing-exit')} forwards;
@@ -2545,7 +2611,7 @@ export function surfaceEffects(component: string, transformed = false, whole = f
            by a rem and pulled back either side of it, each swing under half the last — its swing
            is its curve, which no curve replaces — over five quarters of an entrance's time and a
            little more, the review's 520ms at its default. */
-        @container ${unsafeCSS(drawn('enter', 'slide-elastic'))} {
+        @container ${unsafeCSS(around('enter', 'slide-elastic'))} {
             :host {
                 --ui-fx-passage: ui-enter-slide-elastic
                     calc(${reference('--ui-duration-enter')} * 13 / 9) linear backwards;
@@ -2554,7 +2620,7 @@ export function surfaceEffects(component: string, transformed = false, whole = f
 
         /* slide: out its own width past the end of the line, whole for three fifths of the way and
            gone with the last of it, over an exit's time on the curve a departure takes. */
-        @container ${unsafeCSS(drawn('exit', 'slide'))} {
+        @container ${unsafeCSS(around('exit', 'slide'))} {
             :host(:state(leaving)) {
                 --ui-fx-passage: ui-exit-slide ${reference('--ui-duration-exit')}
                     ${reference('--ui-easing-exit')} forwards;
@@ -2611,7 +2677,7 @@ export function surfaceEffects(component: string, transformed = false, whole = f
         /* materialize: the surface put together from pieces appearing where they belong, at random,
            as it is put on the page — drawn in script, src/passage.ts, handed the entrance's time
            and curve, on which each piece fades in. */
-        @container ${unsafeCSS(drawn('enter', 'materialize'))} {
+        @container ${unsafeCSS(around('enter', 'materialize'))} {
             :host {
                 --ui-fx-enter: materialize;
                 --ui-fx-enter-time: ${reference('--ui-duration-enter')};
@@ -2621,7 +2687,7 @@ export function surfaceEffects(component: string, transformed = false, whole = f
 
         /* erode: the surface broken into pieces vanishing where they are, at random, as it leaves —
            handed the exit's time and curve. */
-        @container ${unsafeCSS(drawn('exit', 'erode'))} {
+        @container ${unsafeCSS(around('exit', 'erode'))} {
             :host {
                 --ui-fx-exit: erode;
                 --ui-fx-exit-time: ${reference('--ui-duration-exit')};
@@ -2634,7 +2700,7 @@ export function surfaceEffects(component: string, transformed = false, whole = f
            sparse at both ends of its span already, and the moment's curve on top eased it twice,
            the first hundredth of a dialog's panel gone 149ms into 780 under the exit's and 45ms in
            on a straight one, measured for RFC 0004. */
-        @container ${unsafeCSS(drawn('enter', 'dissolve'))} {
+        @container ${unsafeCSS(around('enter', 'dissolve'))} {
             :host {
                 --ui-fx-enter: dissolve;
                 --ui-fx-enter-time: ${reference('--ui-duration-enter')};
@@ -2642,7 +2708,7 @@ export function surfaceEffects(component: string, transformed = false, whole = f
             }
         }
 
-        @container ${unsafeCSS(drawn('exit', 'dissolve'))} {
+        @container ${unsafeCSS(around('exit', 'dissolve'))} {
             :host {
                 --ui-fx-exit: dissolve;
                 --ui-fx-exit-time: ${reference('--ui-duration-exit')};
@@ -2653,7 +2719,7 @@ export function surfaceEffects(component: string, transformed = false, whole = f
         /* wind: the surface blown together from pieces sliding in from the end of the line as it is
            put on the page, and away into them toward it as it leaves — handed each moment's time
            and curve. */
-        @container ${unsafeCSS(drawn('enter', 'wind'))} {
+        @container ${unsafeCSS(around('enter', 'wind'))} {
             :host {
                 --ui-fx-enter: wind;
                 --ui-fx-enter-time: ${reference('--ui-duration-enter')};
@@ -2661,7 +2727,7 @@ export function surfaceEffects(component: string, transformed = false, whole = f
             }
         }
 
-        @container ${unsafeCSS(drawn('exit', 'wind'))} {
+        @container ${unsafeCSS(around('exit', 'wind'))} {
             :host {
                 --ui-fx-exit: wind;
                 --ui-fx-exit-time: ${reference('--ui-duration-exit')};
@@ -2673,14 +2739,14 @@ export function surfaceEffects(component: string, transformed = false, whole = f
            and faint, whole by half the way, over an entrance and a quarter again; and defocus, going
            out of it as it leaves, over an exit and a quarter again — the times the review judged,
            450ms and 300ms at their defaults. */
-        @container ${unsafeCSS(drawn('enter', 'refocus'))} {
+        @container ${unsafeCSS(around('enter', 'refocus'))} {
             :host {
                 --ui-fx-passage: ui-enter-refocus calc(${reference('--ui-duration-enter')} * 1.25)
                     ${reference('--ui-easing-enter')} backwards;
             }
         }
 
-        @container ${unsafeCSS(drawn('exit', 'defocus'))} {
+        @container ${unsafeCSS(around('exit', 'defocus'))} {
             :host(:state(leaving)) {
                 --ui-fx-passage: ui-exit-defocus calc(${reference('--ui-duration-exit')} * 1.25)
                     ${reference('--ui-easing-exit')} forwards;
@@ -2769,8 +2835,8 @@ export interface Panel {
  * thirty-seconds more for each item before it, and the caret turns over in a step and a half.
  */
 export function panelEffects(component: string, where: Panel): CSSResult {
-    /** The condition each effect is drawn under, wrapped where it is used, for buttonEffects()'s reason. */
-    const drawn = query(component);
+    /** The condition of each effect, and what the host reads the choices in — see buttonEffects()'s. */
+    const { drawn, reads } = choices(component, ['enter', 'exit', 'caret']);
     const overlay = String(reference('--ui-duration-overlay'));
     // Each of the first six items a wait of its own, and every one from the seventh on the
     // seventh's: a panel of many items is not held open waiting on the last. Each rule ends its
@@ -2784,6 +2850,10 @@ export function panelEffects(component: string, where: Panel): CSSResult {
     const last = `${where.rest} { transition-delay: calc(${overlay} * 5 / 32 * 7), calc(${overlay} * 5 / 32 * 7), 0s; }`;
 
     return css`
+        :host {
+            ${unsafeCSS(reads)}
+        }
+
         /* Which way the trigger is from the panel, as a sign on the block axis: below it, and
            above it where the panel hangs there. */
         ${unsafeCSS(where.panel)} {

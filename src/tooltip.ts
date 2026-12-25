@@ -2,7 +2,7 @@ import { LitElement, css, html, unsafeCSS, type TemplateResult } from 'lit';
 import { warn } from './console.js';
 import { stranded } from './description.js';
 import * as lines from './lines.js';
-import { query } from './motion.js';
+import { choices } from './motion.js';
 import { arrived, left } from './next.js';
 import { cover } from './pointer.js';
 import { unreachable } from './reach.js';
@@ -21,8 +21,8 @@ const landed = 'data-side';
  */
 export type TooltipSide = 'block-start' | 'block-end' | 'inline-start' | 'inline-end';
 
-/** The query each of the tip's effects is drawn under: the consumer's choice, else a taste. */
-const drawn = query('tooltip');
+/** The query each of the tip's effects is drawn under, and what its host reads the choices in. */
+const { drawn, reads } = choices('tooltip', ['enter', 'exit', 'next']);
 
 /**
  * What a tooltip written inside one describes: the button or the link it lies in, which is what
@@ -481,6 +481,10 @@ export class UiTooltip extends LitElement {
            before it has arrived turns back from where it is, and one pointed at again as it
            leaves comes back from where it got to. Each moves, blurs or fades the tip. Nothing is
            drawn where nothing is chosen, as a tooltip drew nothing before. */
+
+        :host {
+            ${unsafeCSS(reads)}
+        }
 
         /* rise: from a quarter rem nearer its trigger, toward where it sits, as it fades in. */
         @container ${unsafeCSS(drawn('enter', 'rise'))} {

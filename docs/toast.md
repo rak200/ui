@@ -264,17 +264,18 @@ there, which the light hid, and an action of yours answers as itself.
 
 Each is drawn on a layer of its own in the toast's shadow root, an empty span that means nothing, by
 the same internal sheet as the card's, `surfaceEffects()` in `src/effects.ts`, and the layers cover
-the toast's edge, the wider stripe at its start included. **What moves a toast goes on its
-`transform`**, since its own rise holds its `translate`, and the toast transitions it beside its rise.
-A focus a click left is not one the reader sees, and changes nothing; a focus that moves from one
-thing in the toast to another, from a link in its message to its dismiss button, stays the toast's,
-so nothing it does at a focus plays again; and the pointer resting on a toast with a focus in it
-changes nothing either. Each effect drawn on the toast itself — the lift — reads
-its choice from round the toast, never from the toast: **a choice written on one toast alone does not
-reach it**, where one written on the toaster or anything round it does — RFC 0004's S8. Under
-`prefers-reduced-motion: reduce` each lands at once. A choice for toasts alone goes under the
-toast's own name, `--ui-motion-toast-<moment>`, which nothing a toast holds reads, where a rule on
-`ui-toast` reaches any component in it too — [Theme](theme.md#taste).
+the toast's edge, the wider stripe at its start included. That sheet has the toast read the choice
+of each of `surfaceMoments` once, for its layers and for the icon and the button that answer their
+light. **What moves a toast goes on its `transform`**, since its own rise holds its `translate`, and
+the toast transitions it beside its rise. A focus a click left is not one the reader sees, and
+changes nothing; a focus that moves from one thing in the toast to another, from a link in its
+message to its dismiss button, stays the toast's, so nothing it does at a focus plays again; and the
+pointer resting on a toast with a focus in it changes nothing either. Each effect drawn on the toast
+itself — the lift — reads its choice from round the toast, never from the toast: **a choice written
+on one toast alone does not reach it**, where one written on the toaster or anything round it does —
+RFC 0004's S8. Under `prefers-reduced-motion: reduce` each lands at once. A choice for toasts alone
+goes under the toast's own name, `--ui-motion-toast-<moment>`, which nothing a toast holds reads,
+where a rule on `ui-toast` reaches any component in it too — [Theme](theme.md#taste).
 
 **A toast slides in and slides out.** Under the default theme's taste it comes in from its own width
 past the page's edge, the one the toaster stands at, flung a rem past where it lands and pulled back

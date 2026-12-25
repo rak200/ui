@@ -1,11 +1,11 @@
 import { LitElement, css, html, unsafeCSS, type SVGTemplateResult, type TemplateResult } from 'lit';
 import { warn } from './console.js';
 import * as lines from './lines.js';
-import { query } from './motion.js';
+import { choices, query } from './motion.js';
 import { reference } from './reference.js';
 
-/** The query each of the icon's effects is drawn under: the consumer's choice, else a taste. */
-const drawn = query('icon');
+/** The query each of the icon's effects is drawn under, and what its host reads the choices in. */
+const { drawn, reads } = choices('icon', ['enter', 'hover']);
 
 /** Where an effect is chosen that the svg eases: its scale, its opacity or its blur. */
 const eased = [drawn('enter', 'pop'), drawn('enter', 'refocus'), drawn('hover', 'pop')].join(
@@ -183,6 +183,10 @@ export class UiIcon extends LitElement {
            which carries it past and back, over an effect's step, and its opacity and its blur on
            the way in, over an entrance's — only where something is chosen that moves them, so an
            icon nobody chose for is as it was. */
+        :host {
+            ${unsafeCSS(reads)}
+        }
+
         @container ${unsafeCSS(eased)} {
             svg,
             ::slotted(svg) {
@@ -248,7 +252,7 @@ export class UiIcon extends LitElement {
            held it had lit 44% — measured for RFC 0004. On the host, which leaves the svg's filter
            to the entrance, and so out of reach of a choice written on the icon alone, RFC 0004's
            S8. */
-        @container ${unsafeCSS(drawn('hover', 'glow'))} {
+        @container ${unsafeCSS(query('icon')('hover', 'glow'))} {
             :host {
                 filter: drop-shadow(
                     0 0 calc(${reference('--ui-icon-size')} / 8)
