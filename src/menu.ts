@@ -256,8 +256,8 @@ function caret(): SVGSVGElement {
 }
 
 /**
- * The span the edge's band is drawn on, which the button's effects ask of a button: a layer of the
- * trigger's own, since the band is cut to the edge. Hidden, as the caret is: it says nothing.
+ * The span the button's effects ask of a button: the edge's band hangs from it, and what a press
+ * that draws the trigger smaller goes on answering over. Hidden, as the caret is: it says nothing.
  */
 function band(): HTMLSpanElement {
     const edge = document.createElement('span');

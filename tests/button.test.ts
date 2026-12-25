@@ -3224,6 +3224,77 @@ describe("the effects Glass's taste names", () => {
         );
     });
 
+    it.each(['squish', 'spring'])(
+        'goes on answering over its box at rest while the %s holds it smaller, and no further',
+        async (effect) => {
+            const style = document.createElement('style');
+            style.textContent =
+                'ui-button::part(button) { box-sizing: border-box; width: 300px; height: 100px; }';
+            document.body.append(style);
+            const element = await still();
+            element.style.setProperty('--ui-motion-press-move', effect);
+
+            const button = inner(element);
+            const edge = element.shadowRoot?.querySelector('.edge');
+            const box = button.getBoundingClientRect();
+            const [across, down] = [box.left + box.width / 2, box.top + box.height / 2];
+            /** Whether the frame answers that far in from the button's left, right, top and bottom. */
+            const answers = (inset: number): readonly boolean[] =>
+                [
+                    [box.left + inset, down] as const,
+                    [box.right - inset, down] as const,
+                    [across, box.top + inset] as const,
+                    [across, box.bottom - inset] as const,
+                ].map(([x, y]) => element.shadowRoot?.elementFromPoint(x, y) === edge);
+
+            // Before the press too, which WebKit ends when it puts something new under the pointer.
+            expect(answers(1), 'at rest').toEqual([true, true, true, true]);
+
+            await press(button, true);
+
+            expect(button.getBoundingClientRect().left, 'held smaller').toBeGreaterThan(
+                box.left + 1,
+            );
+            expect(answers(1), 'a pixel in').toEqual([true, true, true, true]);
+            expect(answers(-1), 'a pixel out').toEqual([false, false, false, false]);
+        },
+    );
+
+    it('leaves the pointer to what it holds, and answers nowhere once the page takes it away', async () => {
+        const element = await still(
+            '<ui-button><span style="position: relative">Save</span></ui-button>',
+        );
+        element.style.setProperty('--ui-motion-press-move', 'spring');
+
+        const box = inner(element).getBoundingClientRect();
+        /** What the pointer hits that far across the button, half-way down it. */
+        const hit = (across: number): Element | null =>
+            document.elementFromPoint(box.left + across, box.top + box.height / 2);
+
+        expect(hit(box.width / 2), 'in the middle').toBe(element.firstElementChild);
+        expect(hit(1), 'at its edge').toBe(element);
+
+        element.style.pointerEvents = 'none';
+
+        expect(hit(1), 'taken away').not.toBe(element);
+    });
+
+    it('follows a link pressed at its edge, which the press takes from under the pointer', async () => {
+        const element = await mount('<ui-button href="#there">Go to the next page</ui-button>');
+        element.style.setProperty('--ui-motion-press-move', 'spring');
+
+        const link = element.shadowRoot?.querySelector('a');
+        const followed: Event[] = [];
+        link?.addEventListener('click', (event) => {
+            event.preventDefault();
+            followed.push(event);
+        });
+
+        await userEvent.click(link ?? element, { position: { x: 2, y: 10 } });
+
+        expect(followed).toHaveLength(1);
+    });
+
     it("hands the ring the refocus, an effect's time and the curves it comes and goes on", async () => {
         const element = await mount('<ui-button>Save</ui-button>');
         element.style.setProperty('--ui-motion-focus-ring', 'refocus');
@@ -3366,15 +3437,15 @@ describe("the effects Glass's taste names", () => {
         return element;
     }
 
-    /** The edge's band, on a layer of its own. */
-    function band(element: UiButton): HTMLElement {
+    /** The edge's band as it is painted, on a layer of its own over the button's boundary. */
+    function band(element: UiButton): CSSStyleDeclaration {
         const edge = element.shadowRoot?.querySelector<HTMLElement>('.edge');
 
         if (edge === null || edge === undefined) {
             throw new Error('the button rendered no band');
         }
 
-        return edge;
+        return getComputedStyle(edge, '::before');
     }
 
     it.each(['hover-fill: spotlight', 'hover-shadow: cast', 'hover-border: edge'])(
@@ -3428,11 +3499,12 @@ describe("the effects Glass's taste names", () => {
 
     it('lights a band on the edge where the pointer is nearest, as strong as the pointer is near', async () => {
         const element = await followed({ 'hover-border': 'edge' }, 30, 10);
-        const style = getComputedStyle(band(element));
+        const style = band(element);
 
         expect(style.opacity).toBe('1');
         expect(style.backgroundImage).toMatch(/^radial-gradient\(100% 100% at 30px 10px, /);
-        expect([style.top, style.paddingTop, style.position]).toEqual(['-1px', '2px', 'absolute']);
+        // The button 100px by 40, its border taken in, less 2px of band at each side.
+        expect([style.width, style.height, style.paddingTop]).toEqual(['96px', '36px', '2px']);
     });
 
     it.each([
@@ -3469,7 +3541,7 @@ describe("the effects Glass's taste names", () => {
 
         await userEvent.tab();
 
-        expect(getComputedStyle(band(element)).opacity, 'band').toBe('0');
+        expect(band(element).opacity, 'band').toBe('0');
         expect(moved(element)[0], 'cast').toBe('none');
         expect(getComputedStyle(inner(element), '::after').backgroundImage, 'spotlight').toBe(
             'none',
@@ -3506,7 +3578,7 @@ describe("the effects Glass's taste names", () => {
         // again as the pointer comes over the button.
         await pointTo(inner(element), 30, 10);
 
-        expect(getComputedStyle(band(element)).opacity, 'band').toBe('1');
+        expect(band(element).opacity, 'band').toBe('1');
         expect(getComputedStyle(inner(element), '::after').backgroundImage, 'spotlight').toMatch(
             /^radial-gradient/,
         );
