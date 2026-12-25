@@ -4365,7 +4365,7 @@ describe("the button's effects, which the trigger answers as a secondary button 
 
         try {
             expect(target.style.getPropertyValue('--ui-fx-pointer-near')).toBe('1');
-            expect(getComputedStyle(inner(menu(host), '.edge')).opacity).toBe('1');
+            expect(getComputedStyle(inner(menu(host), '.edge'), '::before').opacity).toBe('1');
         } finally {
             // Far off, so the engine lets go of the trigger before the next test.
             document.dispatchEvent(
@@ -4373,6 +4373,14 @@ describe("the button's effects, which the trigger answers as a secondary button 
             );
             await settle();
         }
+    });
+
+    it('opens from a press at the edge of its trigger, which the press takes from under the pointer', async () => {
+        const host = await chosen(fixture, { 'press-move': 'spring' });
+
+        await userEvent.click(control(host), { position: { x: 1, y: 10 } });
+
+        expect(menu(host).open).toBe(true);
     });
 
     it('spreads a ripple from where the pointer pressed the trigger, and from the middle for a key', async () => {
