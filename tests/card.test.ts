@@ -360,6 +360,25 @@ describe("the pointer and a focus it holds, under the default theme's taste", ()
         expect(getComputedStyle(layer(card(host), 'shadow')).opacity).toBe('1');
     });
 
+    it('raises a card in a light of the accent in the dark scheme, as a button is raised, and on a drop in the light one', async () => {
+        const host = await under(fixture);
+        const element = card(host);
+        element.style.setProperty('--ui-color-accent', 'rgb(1, 2, 3)');
+        const drops = (scheme: string): string[] => {
+            element.style.colorScheme = scheme;
+
+            return ['shadow', 'focus-shadow'].map(
+                (name) => getComputedStyle(layer(element, name)).boxShadow,
+            );
+        };
+        const dark =
+            'rgba(0, 0, 0, 0) 0px 4px 8px -2px, color(srgb 0.00392157 0.00784314 0.0117647 / 0.45) 0px 12px 28px -8px';
+        const light = 'rgba(0, 0, 0, 0.1) 0px 4px 8px -2px, rgba(0, 0, 0, 0.35) 0px 12px 28px -8px';
+
+        expect(drops('dark'), 'in the dark').toEqual([dark, dark]);
+        expect(drops('light'), 'in the light').toEqual([light, light]);
+    });
+
     it('takes the mark off as the focus leaves the card', async () => {
         const host = await under(`
             <ui-card><div slot="footer"><button>Choose</button></div></ui-card>
@@ -511,7 +530,7 @@ describe("the pointer and a focus it holds, under the default theme's taste", ()
         expect(getComputedStyle(element).transform, 'leaning where chosen').not.toBe('none');
     });
 
-    it("sweeps a card's tint across it and holds a light inside it at a focus it holds under Glass", async () => {
+    it('sweeps a light across a card and holds another inside it at a focus it holds under Glass', async () => {
         const host = await under(
             `
             <ui-card>

@@ -256,8 +256,8 @@ you choose nothing the theme's taste runs:
   the light scheme and lighter in the dark, its shadow and its edge as they rest; at a focus in it
   the same light sweeps across it and another holds along its inside.
 
-**In the light scheme that light is the button's, and the toast's own parts keep their contrast over
-it**: the icon takes a tenth of the text's colour in as the light comes, and holds 3:1. A colour of
+**That light is the button's, and the toast's own parts keep their contrast over it**: in the light
+scheme the icon takes a tenth of the text's colour in as the light comes, and holds 3:1. A colour of
 your own in the message, a link's or a word's, has the light to clear too. And the light gives way
 to a button in the toast while the pointer is on it: the dismiss button is read by the fill it takes
 there, which the light hid, and an action of yours answers as itself.

@@ -801,19 +801,18 @@ explains. This file restates none of them.
   choice made on the one card. **Why a card is isolated only where something under its content is
   chosen** — the same docblock: a fill or a light held inside the boundary, under the content, needs
   a stacking context, which keeps what a card holds with a `z-index` from stacking over what follows
-  it, so the default theme, which puts nothing there, leaves the card as it was. **Why a card's sheen
-  is its tint rather than a button's** — the docblock on `surfaceSheen` there, ARCHITECTURE.md's
-  _Which effect runs is the consumer's_, and the floor in `tests/tokens.test.ts`: the accent's sheen
-  took the muted text to 1.97:1, and the halo a field's text takes would be inherited by everything a
-  card holds. **How the lights that follow the pointer reach a card** — the same docblock: the card
-  is handed to `follow()` and its time on the host, so S8 reaches them as it reaches the lift and
-  the tilt. **Why a card leaves through `leave()` and removes itself** — the docblock on
-  `UiCard` in `src/card.ts`, and `docs/card.md`'s _Taking a card away_: no element can hold off a
-  removal it did not ask for, so the exit is the card's own way out, as `close()` is the dialog's,
-  and `ui-leave` fires while the card is still in the tree, as the toast's `ui-dismiss` does. **Why
-  a surface sets its passage to none before any entrance writes one** — the comment beside it in
-  `src/effects.ts`: a custom property is inherited, and a card held in a leaving card played its
-  exit.
+  it, so the default theme, which puts nothing there, leaves the card as it was. **Why a card takes
+  less of a light than a button, and its tint in the light scheme** — the docblocks on `spared` and
+  `surfaceSheen` there, ARCHITECTURE.md's _Which effect runs is the consumer's_, and the floors in
+  `tests/tokens.test.ts`. **How the lights that follow the pointer reach a card** — the docblock on
+  `surfaceEffects()`: the card is handed to `follow()` and its time on the host, so S8 reaches them
+  as it reaches the lift and the tilt. **Why a card leaves through `leave()` and removes itself** —
+  the docblock on `UiCard` in `src/card.ts`, and `docs/card.md`'s _Taking a card away_: no element
+  can hold off a removal it did not ask for, so the exit is the card's own way out, as `close()` is
+  the dialog's, and `ui-leave` fires while the card is still in the tree, as the toast's
+  `ui-dismiss` does. **Why a surface sets its passage to none before any entrance writes one** — the
+  comment beside it in `src/effects.ts`: a custom property is inherited, and a card held in a
+  leaving card played its exit.
 - **Why a toast answers the pointer and a focus as a card does, and why what moves it goes on its
   transform** — the docblocks on `UiToast` in `src/toast.ts` and on `surfaceEffects()` in
   `src/effects.ts`: its own rise holds its translate, so the sheet lifts it on its transform and

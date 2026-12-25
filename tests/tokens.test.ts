@@ -380,12 +380,12 @@ async function under<T>(
     document.body.append(style, host);
 
     try {
-        const field = host.querySelector<UiInput | UiCheckbox | UiCard | UiToast>(
-            'ui-input, ui-checkbox, ui-card, ui-toast',
+        const field = host.querySelector<UiButton | UiInput | UiCheckbox | UiCard | UiToast>(
+            'ui-button, ui-input, ui-checkbox, ui-card, ui-toast',
         );
 
         if (field === null) {
-            throw new Error('no field, drawn control, card or toast in the markup');
+            throw new Error('no button, field, drawn control, card or toast in the markup');
         }
 
         await field.updateComplete;
@@ -449,23 +449,39 @@ async function cardTint(scheme: Scheme, palette: Palette): Promise<string> {
     );
 }
 
-/**
- * The middle of the light the pointer brings, out of `picture`, which a field's control or a toast's
- * fill draws it as: the button's light in the light scheme and the tint in the dark, each a picture of
- * its own that is clear in the other.
- */
-function middle(picture: string, scheme: Scheme): string {
-    const found =
-        /^radial-gradient\(64px [^,]+, (.+?), rgba\(0, 0, 0, 0\)\), radial-gradient\(256px [^,]+, (.+), rgba\(0, 0, 0, 0\) 70%\)/.exec(
-            picture,
-        );
-    const light = found?.[scheme === 'light' ? 1 : 2];
+/** The middle of the light the pointer brings, out of the `picture` a component draws it as. */
+function middle(picture: string): string {
+    const light = /^radial-gradient\(64px [^,]+, (.+?), rgba\(0, 0, 0, 0\)\)/.exec(picture)?.[1];
 
     if (light === undefined) {
         throw new Error(`no light where the pointer is: ${picture}`);
     }
 
     return light;
+}
+
+/**
+ * The middle of the light the pointer brings to a secondary button, where the spotlight is chosen,
+ * resolved in `scheme` under `palette`: read off the layer under its label, as a field's is off its
+ * control.
+ */
+async function buttonLit(scheme: Scheme, palette: Palette): Promise<string> {
+    return under(
+        scheme,
+        palette,
+        `<ui-button variant="secondary" style="${kinds.choice}hover-fill: spotlight">Save</ui-button>`,
+        (button) => {
+            const control = button.shadowRoot?.querySelector('button') ?? null;
+
+            if (control === null) {
+                throw new Error('the button rendered no control');
+            }
+
+            control.style.setProperty(`${kinds.animated}pointer-near`, '1');
+
+            return Promise.resolve(middle(getComputedStyle(control, '::after').backgroundImage));
+        },
+    );
 }
 
 /**
@@ -493,7 +509,7 @@ async function fieldLit(
             box.style.setProperty(`${kinds.animated}pointer-near`, '1');
 
             return Promise.resolve({
-                light: middle(getComputedStyle(control).backgroundImage, scheme),
+                light: middle(getComputedStyle(control).backgroundImage),
                 placeholder: sRGB(getComputedStyle(control, '::placeholder').color),
                 prefix: sRGB(getComputedStyle(prefix).color),
             });
@@ -526,7 +542,7 @@ async function toastLit(
             toast.style.setProperty(`${kinds.animated}pointer-near`, '1');
 
             return Promise.resolve({
-                light: middle(getComputedStyle(fill).backgroundImage, scheme),
+                light: middle(getComputedStyle(fill).backgroundImage),
                 icon: sRGB(getComputedStyle(icon).color),
             });
         },
@@ -2139,10 +2155,11 @@ describe('the contrast floors', () => {
                 ] as const)(
                     'keeps a card legible where its sheen passes under it, %s',
                     async (_what, token) => {
-                        // The shimmer sweeps the card's tint across it, where a button sweeps the
-                        // accent: at its peak the accent's sheen took the muted text to 1.97:1, and a
-                        // halo round the text would ring everything the card holds. Laid over the
-                        // card's own surface, laid over whatever the card rests on.
+                        // The shimmer sweeps the light a spotlight brings the card: its tint in the
+                        // light scheme and over glass, and otherwise part of a button's, which as
+                        // strong as a button sweeps it took the muted text to 2.12:1. A halo round the
+                        // text would ring everything the card holds. Laid over the card's own surface,
+                        // laid over whatever the card rests on.
                         const swept = await cardSheen(scheme, palette);
 
                         for (const beside of outside(palette, scheme)) {
@@ -2794,9 +2811,9 @@ describe('the contrast floors', () => {
                 });
 
                 it('keeps what is written in a field legible under the light the pointer brings', async () => {
-                    // It darkens the ground in the light scheme, where the muted text has nothing
-                    // to spare: the placeholder and the prefix are read as they are drawn there,
-                    // with some of the text taken in.
+                    // It brings the ground nearer the muted text, which has little to spare: the
+                    // placeholder and the prefix are read as they are drawn there, with some of the
+                    // text taken in.
                     const { light, placeholder, prefix } = await fieldLit(scheme, palette);
 
                     for (const fill of over('--ui-color-surface-control', palette, scheme)) {
@@ -2841,34 +2858,65 @@ describe('the contrast floors', () => {
                     },
                 );
 
-                it.runIf(scheme === 'light')(
-                    'moves a field and a toast visibly where the pointer is, and darkens them as a button',
+                it("lights a field and a toast where the pointer is in a button's own light, visibly", async () => {
+                    // One effect in one colour: a light of their own, the tint, moved a field by
+                    // 1.04:1 over a white page and lit it white over any other, where a button
+                    // darkens. In the light scheme it owes the 1.25 a neutral state does, on the
+                    // side a button takes; in the dark a button's own comes to 1.24 over black.
+                    const light = await buttonLit(scheme, palette);
+                    const field = await fieldLit(scheme, palette);
+                    const toast = await toastLit(scheme, palette);
+                    const [pole, least] = scheme === 'light' ? ['#ffffff', 1.25] : ['#000000', 1.2];
+
+                    expect([field.light, toast.light]).toEqual([light, light]);
+
+                    for (const ground of [
+                        ...over('--ui-color-surface-control', palette, scheme),
+                        raised(palette, scheme),
+                    ]) {
+                        const lit = layered(light, ground, scheme, palette);
+
+                        expect(contrastRatio(lit, ground), ground).toBeGreaterThanOrEqual(least);
+                        expect(contrastRatio(lit, pole), ground).toBeGreaterThan(
+                            contrastRatio(ground, pole),
+                        );
+                    }
+                });
+
+                it.runIf(scheme === 'dark')(
+                    "sweeps a card in two thirds of a button's light, and in its tint over glass",
                     async () => {
-                        // Their tint is all but white in this scheme. Over a white page it moved a
-                        // field by 1.04:1, and over any other it lit a toast white, where the light
-                        // owes the 1.25 a neutral state does, on the side a button takes it to.
-                        const field = await fieldLit(scheme, palette);
-                        const toast = await toastLit(scheme, palette);
+                        // Whole, it took the muted text under its floor; in the light scheme no part
+                        // of it that shows leaves that text legible, so a card takes its tint there.
+                        const light = await buttonLit(scheme, palette);
+                        const glassy = palette.page !== undefined && !more;
 
-                        for (const [what, light, grounds] of [
-                            [
-                                'a field',
-                                field.light,
-                                over('--ui-color-surface-control', palette, scheme),
-                            ],
-                            ['a toast', toast.light, [raised(palette, scheme)]],
-                        ] as const) {
-                            for (const ground of grounds) {
-                                const lit = layered(light, ground, scheme, palette);
+                        expect(light).toContain(' / 0.24)');
+                        expect(await cardSheen(scheme, palette)).toBe(
+                            glassy
+                                ? await cardTint(scheme, palette)
+                                : light.replace(' / 0.24)', ' / 0.16)'),
+                        );
+                    },
+                );
 
-                                expect(contrastRatio(lit, ground), what).toBeGreaterThanOrEqual(
-                                    1.25,
-                                );
-                                expect(contrastRatio(lit, '#ffffff'), what).toBeGreaterThan(
-                                    contrastRatio(ground, '#ffffff'),
-                                );
-                            }
-                        }
+                it.runIf(scheme === 'dark' && palette.page !== undefined && !more)(
+                    "lights a card on glass over a dark page as far as a button's light whole would",
+                    async () => {
+                        // Two thirds of the light moved it by 1.12:1 over black, the darkest page a
+                        // glass can lie on, where the light whole comes to 1.21:1 and a field takes it.
+                        const surface = laid(
+                            '--ui-color-surface-raised',
+                            '#000000',
+                            scheme,
+                            palette,
+                        );
+                        const moved = (light: string): number =>
+                            contrastRatio(layered(light, surface, scheme, palette), surface);
+
+                        expect(moved(await cardSheen(scheme, palette))).toBeGreaterThanOrEqual(
+                            moved(await buttonLit(scheme, palette)),
+                        );
                     },
                 );
             });

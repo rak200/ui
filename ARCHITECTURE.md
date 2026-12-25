@@ -788,27 +788,41 @@ all but lost against the tint, 1.05:1 at the least, and an off switch's thumb fa
 and RFC 0004's one flash was chosen over it. **A drawn control's sheen lies under its mark**, as
 a button's under its label, which holds the mark at 5.82:1 or more where over it the mark fell to
 2.47:1; a switch sweeps none, since its thumb is a layer of the background a sheen could only pass
-over, and an off thumb fell from 3:1 to 1.06:1 under any band. **A card's sheen is its tint**, where
-a button sweeps the accent: the accent's took the card's muted text to 1.97:1 at its peak, and the
+over, and an off thumb fell from 3:1 to 1.06:1 under any band.
+
+**An effect is one colour on every component**, within a theme and a scheme: a shadow, a light under
+the pointer or a glow is on a field, a card and a toast what it is on the button beside them, and how
+far it reaches is what follows the size of what draws it. `tests/effects.test.ts` reads each off every
+sheet that draws it, so one that drifts fails there. A component departs from that where its contrast
+asks it to, or what it is does. A fill that is the accent or the danger takes a hover colour of its
+own, and a light moved off it. A table's row takes a veil of the text, since the hover colour was too
+near a stripe. And **a card takes less of the button's light**, since what is written on it is its
+host's: as strong as a button sweeps it, the light took the card's muted text to 2.12:1, and the
 halo, which everything a card holds inherits, would ring a light label on a fill of its own in the
-card's colour. So the card sweeps the light its other lights are drawn in, over which every shipped
-palette's text and muted text hold 4.5:1. **A toast is raised as a button is, and not as a card.**
-RFC 0004's prototype raised both surfaces on a near black drop on a dark page, so a toast darkened
-the page there, where every control that rises lights it in the accent. The theme's lift, which a
-card draws a second time as it rises, is left out of a toast's: Glass's is a shadow on a dark page,
-over which the light came to 1.12:1 off the page where a button's is 1.24:1, and its highlight
-turned the toast's edge white along the top.
-**In the light scheme a field and a toast take the button's light under the pointer**, which darkens
-them. Theirs was a card's light, the tint, which that scheme holds all but white to keep the text's
-contrast: over a white page it moved a field by 1.04:1, which nobody saw, and over any other it lit
-a toast white where a button darkens. The button's light left a field's placeholder at 3.73:1 at the
-least and a toast's icon at 2.68:1, so each takes some of the text's colour in as the light comes, a
-quarter for the placeholder and for what the box holds beside the control, and a tenth for the icon.
-The halo is for a light that passes, where this one stays for as long as the pointer does, and over
-a fill a theme lets the page through a halo held that long is a white line round every letter. The
-light gives way to a button in the field or in the toast while the pointer is on it: it hid the fill
-their own buttons are read by there, and came through the page's. A card may hold an error's
-message, with no contrast to spare, and keeps the tint, as all three do in the dark.
+card's colour. Two thirds of what a button takes under the pointer leaves every shipped palette's
+text and muted text at 4.5:1 in the dark. In the light scheme the light darkens the ground, where the
+muted text has nothing to spare, so the card takes its tint there. It takes its tint over glass too:
+on Glass's own dark page two thirds of the light moved a card by 1.16:1, and the tint, at least 0.6
+opaque over a glass that lets the page through, moves it by 1.34:1 in the light's own colour.
+
+**A surface is raised as a button is**, on a button's drop at twice its size. RFC 0004's prototype
+raised the card and the toast on a near black drop on a dark page, so they darkened the page there,
+where every control that rises lights it in the accent. The theme's lift, which each drew a second
+time as it rose, is left out: Glass's is a shadow on a dark page, over which the light came to 1.12:1
+off the page where a button's is 1.24:1, and its highlight turned the toast's edge white along the
+top.
+
+**A field and a toast take the button's light whole**, and see to what they write under it. Theirs
+was the card's tint: over a white page it moved a field by 1.04:1, which nobody saw, over any other
+it lit a toast white where a button darkens, and in the dark it was wider and fainter than the light
+on the button beside it. The button's left a field's placeholder at 3.73:1 at the least and a toast's
+icon at 2.68:1, so each takes some of the text's colour in as the light comes, a quarter for the
+placeholder and for what the box holds beside the control, and a tenth for the icon, in the light
+scheme alone. The halo is for a light that passes, where this one stays for as long as the pointer
+does, and over a fill a theme lets the page through a halo held that long is a white line round every
+letter. The light gives way to a button in the field or in the toast while the pointer is on it: it
+hid the fill their own buttons are read by there, and came through the page's.
+
 **A card's pieces are a filter over it, not copies of
 it**: the prototypes cut a card from thirty-six copies, and a copy of what a host put in a card is
 that content again — an iframe loaded and a video played once a copy, a field in a form round the
@@ -940,9 +954,12 @@ where the card glows in the accent. Each draws its lift on a layer of its own, b
 colour is its text: the card and the open menu's layer is in the accent, the toast's in
 `--ui-color-toast-edge`, the variant's colour until the answer to more contrast sets it to the text.
 A positioned layer is painted over the content it covers, so each takes no pointer — measured, a
-click inside a card otherwise lands on the card. **The tooltip is the exception**: its tip is the
-host's element, reached through `::slotted()`, and nothing of the component's sits around it, so its
-lift is lit in its text.
+click inside a card otherwise lands on the card. **A popover's panel and a tooltip's tip are the
+exceptions**, lit in their text, since a layer would take something the host was given. The panel
+scrolls what it holds, which would cut what a layer draws outside it, and its own colour is its
+text's, which a host may write through its part. The tip is the host's element, reached through
+`::slotted()`, and of its two pseudo-elements one is the arrow and the other is left to an arrow of
+the host's own.
 
 **A raised surface has a colour of its own, and a filter, rather than an alpha on the surface.**
 Every derivation mixes `--ui-color-surface`, so a translucent surface would take the border, the

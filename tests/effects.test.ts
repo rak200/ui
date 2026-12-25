@@ -912,72 +912,49 @@ describe("a field's effects", () => {
         return drawn;
     }
 
-    it("lights the field in the button's light where the pointer is, as strong as it is near, in the light scheme", async () => {
-        const { box, control } = lit('light');
-        const { host, control: button } = mount('test');
-        host.style.colorScheme = 'light';
-        host.style.setProperty('--ui-motion-hover-fill', 'spotlight');
+    it.each(['light', 'dark'] as const)(
+        "lights the field in the button's light where the pointer is, as strong as it is near, in the %s scheme",
+        async (scheme) => {
+            const { box, control } = lit(scheme);
+            const { host, control: button } = mount('test');
+            host.style.colorScheme = scheme;
+            host.style.setProperty('--ui-motion-hover-fill', 'spotlight');
 
-        for (const [name, value] of Object.entries(lights)) {
-            host.style.setProperty(name, value);
-        }
+            for (const [name, value] of Object.entries(lights)) {
+                host.style.setProperty(name, value);
+            }
 
-        const pictures: string[] = [];
+            const pictures: string[] = [];
 
-        for (const near of [1, 0.5, 0]) {
-            pointed(box, near, 30, 10);
-            pointed(button, near, 30, 10);
+            for (const near of [1, 0.5, 0]) {
+                pointed(box, near, 30, 10);
+                pointed(button, near, 30, 10);
 
-            const light = getComputedStyle(button, '::after').backgroundImage;
+                const light = getComputedStyle(button, '::after').backgroundImage;
 
-            expect(light, 'the button has one').toMatch(/^radial-gradient\(64px at 30px 10px, /);
-            expect(getComputedStyle(control).backgroundImage, `at ${String(near)}`).toBe(
-                `${light}, radial-gradient(256px at 30px 10px, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0) 70%), none`,
-            );
-            pictures.push(light);
-        }
+                expect(light, 'the button has one').toMatch(
+                    /^radial-gradient\(64px at 30px 10px, /,
+                );
+                expect(getComputedStyle(control).backgroundImage, `at ${String(near)}`).toBe(
+                    `${light}, none`,
+                );
+                pictures.push(light);
+            }
 
-        expect(new Set(pictures).size, 'a strength for each').toBe(3);
-        expect(
-            [getComputedStyle(control).backgroundSize, getComputedStyle(control).backgroundRepeat],
-            'and each whole',
-        ).toEqual(['auto, auto, auto', 'no-repeat, no-repeat, no-repeat']);
+            expect(new Set(pictures).size, 'a strength for each').toBe(3);
+            expect(
+                [
+                    getComputedStyle(control).backgroundSize,
+                    getComputedStyle(control).backgroundRepeat,
+                ],
+                'and each whole',
+            ).toEqual(['auto, auto', 'no-repeat, no-repeat']);
 
-        await userEvent.tab();
+            await userEvent.tab();
 
-        expect(getComputedStyle(control).backgroundImage, 'the focus wins').toBe('none');
-    });
-
-    it('lights the field with its own tint where the pointer is, as strong as it is near, in the dark', async () => {
-        const { box, control } = lit('dark');
-        const tinted = field('input', typed, { 'hover-fill': 'tint' });
-        tinted.host.style.colorScheme = 'dark';
-
-        for (const [name, value] of Object.entries(lights)) {
-            tinted.host.style.setProperty(name, value);
-        }
-
-        const tint = (): string | undefined =>
-            /^radial-gradient\(64px at 30px 10px, rgba\(0, 0, 0, 0\), rgba\(0, 0, 0, 0\)\), radial-gradient\(256px at 30px 10px, (.+), rgba\(0, 0, 0, 0\) 70%\), none$/.exec(
-                getComputedStyle(control).backgroundImage,
-            )?.[1];
-
-        pointed(box, 1, 30, 10);
-        await userEvent.hover(tinted.control);
-
-        expect(tint(), "the field's tint, where the pointer is nearest").toBe(
-            getComputedStyle(tinted.control).backgroundColor,
-        );
-
-        pointed(box, 0.5, 30, 10);
-
-        // The tint is as opaque as the fill, so half as near is half of it.
-        expect(tint(), 'half as near').toMatch(/^oklch\([\d. ]+ \/ 0\.5\)$/);
-
-        pointed(box, 0, 30, 10);
-
-        expect(tint(), 'gone with the pointer').toMatch(/^oklch\([\d. ]+ \/ 0\)$/);
-    });
+            expect(getComputedStyle(control).backgroundImage, 'the focus wins').toBe('none');
+        },
+    );
 
     it('lights the field in front of what a component hands over as behind it, each at its own size and place', () => {
         const { box, control } = lit('light');
@@ -994,11 +971,11 @@ describe("a field's effects", () => {
         expect(styles.backgroundImage, 'the light, then what was behind').toMatch(
             /^radial-gradient\(.+, linear-gradient\(rgb\(255, 0, 0\), rgb\(255, 0, 0\)\)$/,
         );
-        expect(styles.backgroundSize).toBe('auto, auto, 10px 10px');
-        expect(styles.backgroundPosition).toBe('0px 0px, 0px 0px, calc(100% - 4px) 50%');
+        expect(styles.backgroundSize).toBe('auto, 10px 10px');
+        expect(styles.backgroundPosition).toBe('0px 0px, calc(100% - 4px) 50%');
     });
 
-    it('takes a quarter of the text into the placeholder and into what the box holds beside the control, as strong as the light is, in the light scheme alone', async () => {
+    it('takes a quarter of the text into the placeholder and into what the box holds beside the control, as strong as the light is, in each scheme', async () => {
         const affix = '<span class="side"><span class="affix">R$</span></span>';
         const light = lit('light', 'placeholder="0,00"', affix);
         const dark = lit('dark', 'placeholder="0,00"', affix);
@@ -1012,9 +989,11 @@ describe("a field's effects", () => {
                 getComputedStyle(box.querySelector('.affix') ?? box).color,
             ];
         };
-        const mixed = (share: number): string[] => {
+        const mixed = (share: number, muted = 100, text = 0): string[] => {
+            const grey = (level: number): string =>
+                `rgb(${[level, level, level].map(String).join(', ')})`;
             const each = colour(
-                `color-mix(in oklab, rgb(100, 100, 100), rgb(0, 0, 0) ${String(share)}%)`,
+                `color-mix(in oklab, ${grey(muted)}, ${grey(text)} ${String(share)}%)`,
             );
 
             return [each, each];
@@ -1024,9 +1003,8 @@ describe("a field's effects", () => {
         expect(muted(light, 0.5), 'half as near').toEqual(mixed(12.5));
         expect(muted(light, 1), 'on the field').toEqual(mixed(25));
 
-        const kept = colour('color-mix(in oklab, rgb(160, 160, 160), rgb(160, 160, 160) 0%)');
-
-        expect(muted(dark, 1), 'in the dark, as it is').toEqual([kept, kept]);
+        expect(muted(dark, 0), 'the pointer away, in the dark').toEqual(mixed(0, 160, 255));
+        expect(muted(dark, 1), 'on the field, in the dark').toEqual(mixed(25, 160, 255));
         // Neither is this sheet's where the light is not: the component's own say what they are.
         const [placeholder, beside] = muted(readonly, 1);
 
@@ -2312,7 +2290,7 @@ customElements.define('effects-surface', SurfaceHost);
 function surface(
     component: string,
     choices: Readonly<Record<string, string>>,
-    ...how: [transformed?: boolean, asButton?: boolean]
+    ...how: [transformed?: boolean, whole?: boolean]
 ): {
     region: HTMLElement;
     host: SurfaceHost;
@@ -2366,11 +2344,10 @@ function surface(
 }
 
 describe("a surface's effects", () => {
-    /** The raise, as the engine computes it on a light page over a lift written as one ring. */
-    const raisedOver =
-        'rgb(1, 2, 3) 0px 0px 0px 3px, rgba(0, 0, 0, 0) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0) 0px 0px 0px 1px inset, rgba(0, 0, 0, 0.35) 0px 12px 28px -8px, rgba(0, 0, 0, 0) 0px 16px 40px -4px, rgba(0, 0, 0, 0) 0px 4px 12px 0px';
+    /** The raise on a light page, as the engine computes it: a button's drop at twice its size. */
+    const drop = 'rgba(0, 0, 0, 0.1) 0px 4px 8px -2px, rgba(0, 0, 0, 0.35) 0px 12px 28px -8px';
 
-    /** Each token the raise draws in, each its own, on the region round a surface. */
+    /** The accent the raise lights a dark page in, and a lift of the theme's, which it draws none of. */
     function lifted(region: HTMLElement): void {
         region.style.setProperty('--ui-elevation-raised', '0 0 0 3px rgb(1, 2, 3)');
         region.style.setProperty('--ui-color-accent', 'rgb(4, 5, 6)');
@@ -2390,7 +2367,7 @@ describe("a surface's effects", () => {
         }
     });
 
-    it("raises a surface under the pointer, the theme's lift drawn again with a drop, on its layer", async () => {
+    it("raises a surface under the pointer on a button's drop, on its layer", async () => {
         const { region, host, layer } = surface('test', { 'hover-shadow': 'raise' });
         lifted(region);
 
@@ -2398,11 +2375,7 @@ describe("a surface's effects", () => {
 
         const styles = getComputedStyle(layer);
 
-        expect([styles.opacity, styles.color, styles.boxShadow]).toEqual([
-            '1',
-            'rgb(4, 5, 6)',
-            raisedOver,
-        ]);
+        expect([styles.opacity, styles.boxShadow]).toEqual(['1', drop]);
     });
 
     it("fades each raise in and out on its layer, over an effect's time on the curve an arrival takes", () => {
@@ -2435,32 +2408,31 @@ describe("a surface's effects", () => {
 
         expect([getComputedStyle(focus).opacity, getComputedStyle(focus).boxShadow]).toEqual([
             '1',
-            raisedOver,
+            drop,
         ]);
-        expect(getComputedStyle(focus).color, 'in the accent').toBe('rgb(4, 5, 6)');
         expect(getComputedStyle(layer).opacity, "the pointer's layer").toBe('0');
     });
 
     it.each([
-        ['light', 'rgba(0, 0, 0, 0.1) 0px 4px 8px -2px, rgba(0, 0, 0, 0.35) 0px 12px 28px -8px'],
-        [
-            'dark',
-            'rgba(0, 0, 0, 0) 0px 4px 8px -2px, color(srgb 0.0156863 0.0196078 0.0235294 / 0.45) 0px 12px 28px -8px',
-        ],
+        ['a card', false],
+        ['a toast', true],
     ])(
-        "raises a surface that answers as a button does on a button's drop at twice its size, without the theme's lift, in the %s scheme",
-        (scheme, drop) => {
+        "raises %s in a light of the accent on a dark page, without the theme's lift",
+        (_what, whole) => {
             const { region, layer, focus } = surface(
                 'test',
                 { 'hover-shadow': 'raise', 'focus-shadow': 'raise' },
                 false,
-                true,
+                whole,
             );
             lifted(region);
-            region.style.colorScheme = scheme;
+            region.style.colorScheme = 'dark';
 
-            expect(getComputedStyle(layer).boxShadow, 'under the pointer').toBe(drop);
-            expect(getComputedStyle(focus).boxShadow, 'at the focus').toBe(drop);
+            for (const each of [layer, focus]) {
+                expect(getComputedStyle(each).boxShadow, each.dataset['layer']).toBe(
+                    'rgba(0, 0, 0, 0) 0px 4px 8px -2px, color(srgb 0.0156863 0.0196078 0.0235294 / 0.45) 0px 12px 28px -8px',
+                );
+            }
         },
     );
 
@@ -2752,18 +2724,34 @@ describe("a surface's effects", () => {
         ]);
     });
 
-    it('lights the surface with its tint where the pointer is, as strong as it is near, on its fill', async () => {
-        const { region, host, fill } = surface('test', { 'hover-fill': 'spotlight' });
-        // The tint is a control's fill's, and a raised surface of another colour is not read.
+    /**
+     * What the lights over a surface are drawn from, each a value of its own in each scheme. The tint
+     * is a control's fill's, and a raised surface of another colour is not read.
+     */
+    function toned(region: HTMLElement): void {
         region.style.setProperty('--ui-color-surface-raised', 'rgb(0, 0, 0)');
-        region.style.setProperty('--ui-color-surface-control', 'rgb(240, 240, 240)');
+        region.style.setProperty(
+            '--ui-color-surface-control',
+            'light-dark(rgb(240, 240, 240), rgb(40, 40, 40))',
+        );
         region.style.setProperty('--ui-color-accent', 'rgb(0, 0, 200)');
+        region.style.setProperty('--ui-color-text', 'light-dark(rgb(0, 0, 0), rgb(255, 255, 255))');
+    }
 
+    /** The button's light: the accent a fifth of the way to the pole the text is far from. */
+    const light = (scheme: 'light' | 'dark', strength: number): string =>
+        `rgb(from color-mix(in oklab, rgb(0, 0, 200), ${
+            scheme === 'light' ? 'rgb(255, 255, 255)' : 'rgb(0, 0, 0)'
+        } 20%) r g b / ${String(strength)})`;
+
+    it('lights the surface where the pointer is, as strong as it is near, on its fill, with its tint in the light scheme', async () => {
+        const { region, host, fill } = surface('test', { 'hover-fill': 'spotlight' });
+        toned(region);
         pointed(host, 0.5, 30, 10);
 
         expect(getComputedStyle(fill).backgroundImage, 'at the pointer, 16rem out').toBe(
             picture(
-                `radial-gradient(16rem circle at 30px 10px, ${tinted('rgb(240, 240, 240)', 'rgb(0, 0, 200)')}, transparent 70%)`,
+                `radial-gradient(circle 4rem at 30px 10px, transparent, transparent), radial-gradient(16rem circle at 30px 10px, ${tinted('rgb(240, 240, 240)', 'rgb(0, 0, 200)')}, transparent 70%)`,
             ),
         );
         expect(getComputedStyle(fill).opacity, 'as near as the pointer').toBe('0.5');
@@ -2773,45 +2761,84 @@ describe("a surface's effects", () => {
         expect(getComputedStyle(fill).opacity, 'the focus wins').toBe('0');
     });
 
-    it("darkens a surface in the button's light in the light scheme, where the component asks, and lights it with its tint in the dark", () => {
-        const { region, host, fill, focusFill } = surface(
-            'test',
-            { 'hover-fill': 'spotlight', 'focus-fill': 'shimmer' },
-            false,
-            true,
-        );
-        region.style.setProperty('--ui-color-surface-control', 'rgb(40, 40, 40)');
-        region.style.setProperty('--ui-color-accent', 'rgb(0, 0, 200)');
-        region.style.setProperty('--ui-color-text', 'light-dark(rgb(0, 0, 0), rgb(255, 255, 255))');
+    it("lights the surface in two thirds of the button's light in the dark, under the pointer and swept across it at a focus", () => {
+        const { region, host, fill, focusFill } = surface('test', {
+            'hover-fill': 'spotlight',
+            'focus-fill': 'shimmer',
+        });
+        toned(region);
+        region.style.colorScheme = 'dark';
         pointed(host, 1, 30, 10);
 
-        const drawn = (each: HTMLElement): string => getComputedStyle(each).backgroundImage;
-        const tint =
-            'oklch(from color-mix(in oklab, rgb(40, 40, 40) 90%, rgb(0, 0, 200)) l c h / max(alpha, 0.6))';
-        // The accent a fifth of the way to the pole the text is far from, as strong as a button's.
-        const dark =
-            'rgb(from color-mix(in oklab, rgb(0, 0, 200), rgb(255, 255, 255) 20%) r g b / 0.24)';
-
-        expect(drawn(fill), "the button's, 4rem out").toBe(
+        expect(getComputedStyle(fill).backgroundImage, 'at the pointer, 4rem out').toBe(
             picture(
-                `radial-gradient(circle 4rem at 30px 10px, ${dark}, transparent), radial-gradient(16rem circle at 30px 10px, transparent, transparent 70%)`,
+                `radial-gradient(circle 4rem at 30px 10px, ${light('dark', 0.16)}, transparent), radial-gradient(16rem circle at 30px 10px, transparent, transparent 70%)`,
             ),
         );
-        expect(drawn(focusFill), 'and swept across it at a focus').toBe(
-            picture(`linear-gradient(100deg, transparent 35%, ${dark} 50%, transparent 65%)`),
-        );
-
-        region.style.colorScheme = 'dark';
-
-        expect(drawn(fill), 'the tint, 16rem out').toBe(
+        expect(getComputedStyle(focusFill).backgroundImage, 'and swept').toBe(
             picture(
-                `radial-gradient(circle 4rem at 30px 10px, transparent, transparent), radial-gradient(16rem circle at 30px 10px, ${tint}, transparent 70%)`,
+                `linear-gradient(100deg, transparent 35%, ${light('dark', 0.16)} 50%, transparent 65%)`,
             ),
-        );
-        expect(drawn(focusFill), 'and swept across it at a focus').toBe(
-            picture(`linear-gradient(100deg, transparent 35%, ${tint} 50%, transparent 65%)`),
         );
     });
+
+    it.each([
+        [
+            'its tint where the theme raises its surfaces as glass',
+            'blur(4px)',
+            'oklch(from color-mix(in oklab, rgb(40, 40, 40) 90%, rgb(0, 0, 200)) l c h / max(alpha, 0.6))',
+        ],
+        [
+            "two thirds of the button's light where that glass stands down",
+            'initial',
+            light('dark', 0.16),
+        ],
+    ])('lights the surface in the dark in %s', (_what, glass, lit) => {
+        const { region, host, fill, focusFill } = surface('test', {
+            'hover-fill': 'spotlight',
+            'focus-fill': 'shimmer',
+        });
+        toned(region);
+        region.style.colorScheme = 'dark';
+        region.style.setProperty('--ui-backdrop-raised', glass);
+        pointed(host, 1, 30, 10);
+
+        expect(getComputedStyle(fill).backgroundImage, 'at the pointer, 4rem out').toBe(
+            picture(
+                `radial-gradient(circle 4rem at 30px 10px, ${lit}, transparent), radial-gradient(16rem circle at 30px 10px, transparent, transparent 70%)`,
+            ),
+        );
+        expect(getComputedStyle(focusFill).backgroundImage, 'and swept').toBe(
+            picture(`linear-gradient(100deg, transparent 35%, ${lit} 50%, transparent 65%)`),
+        );
+    });
+
+    it.each(['light', 'dark'] as const)(
+        "lights a surface that asks for the button's light whole in all of it, on glass too, in the %s scheme",
+        (scheme) => {
+            const { region, host, fill, focusFill } = surface(
+                'test',
+                { 'hover-fill': 'spotlight', 'focus-fill': 'shimmer' },
+                false,
+                true,
+            );
+            toned(region);
+            region.style.colorScheme = scheme;
+            region.style.setProperty('--ui-backdrop-raised', 'blur(4px)');
+            pointed(host, 1, 30, 10);
+
+            expect(getComputedStyle(fill).backgroundImage, 'at the pointer, 4rem out').toBe(
+                picture(
+                    `radial-gradient(circle 4rem at 30px 10px, ${light(scheme, 0.24)}, transparent)`,
+                ),
+            );
+            expect(getComputedStyle(focusFill).backgroundImage, 'and swept').toBe(
+                picture(
+                    `linear-gradient(100deg, transparent 35%, ${light(scheme, 0.24)} 50%, transparent 65%)`,
+                ),
+            );
+        },
+    );
 
     it("casts the surface's shadow away from the pointer at the card's own size, as strong as it is near", async () => {
         const { region, host, layer } = surface('test', { 'hover-shadow': 'cast' });
@@ -2873,12 +2900,9 @@ describe("a surface's effects", () => {
         expect(getComputedStyle(host).transform, 'the focus wins').toBe('none');
     });
 
-    it("sweeps the surface's tint across it at a focus the reader can see in it, four rounds of the loop and then at rest", async () => {
+    it("sweeps the surface's light across it at a focus the reader can see in it, its tint in the light scheme, four rounds of the loop and then at rest", async () => {
         const { region, focusFill } = surface('test', { 'focus-fill': 'shimmer' });
-        // The tint is a control's fill's, and a raised surface of another colour is not read.
-        region.style.setProperty('--ui-color-surface-raised', 'rgb(0, 0, 0)');
-        region.style.setProperty('--ui-color-surface-control', 'rgb(240, 240, 240)');
-        region.style.setProperty('--ui-color-accent', 'rgb(0, 0, 200)');
+        toned(region);
         region.style.setProperty('--ui-duration-loop', '10s');
         region.style.setProperty('--ui-iteration-settle', '3');
 
@@ -3586,4 +3610,158 @@ describe("a panel's effects", () => {
             'none',
         ]);
     });
+});
+
+/**
+ * An effect is one colour on every component, as ARCHITECTURE.md's _Which effect runs is the
+ * consumer's_ has it, and no sheet's own tests can say so: each effect that all of them draw is read
+ * here off every one, how strong it is left out.
+ */
+describe('an effect every component draws', () => {
+    /** Every colour in `value`, whole, and the clear ones left out. */
+    function inks(value: string): readonly string[] {
+        return Array.from(value.matchAll(/\b(?:rgba?|color|oklab|oklch)\([^()]+\)/g), ([ink]) => {
+            const [red = 0, green = 0, blue = 0, alpha = 1] = Array.from(
+                colour(`color(from ${ink} srgb r g b / alpha)`).matchAll(/ (-?[\d.]+(?:e-\d+)?)/g),
+                ([, part]) => Number(part),
+            );
+
+            return alpha === 0
+                ? ''
+                : [red, green, blue]
+                      .map((part) => (Math.round(part * 100) / 100 + 0).toFixed(2))
+                      .join(' ');
+        }).filter((ink) => ink !== '');
+    }
+
+    /**
+     * What the shadows and the pictures that show under `host` are drawn in, one that plays read at its
+     * start: their light, or the black they are cast in where they bring none.
+     */
+    function drawn(host: HTMLElement): readonly string[] {
+        const found = new Set<string>();
+
+        for (const animation of host.shadowRoot?.getAnimations() ?? []) {
+            if (animation instanceof CSSAnimation) {
+                animation.pause();
+                animation.currentTime = 0;
+            } else {
+                animation.finish();
+            }
+        }
+
+        for (const box of host.shadowRoot?.querySelectorAll('*') ?? []) {
+            for (const layer of [undefined, '::before', '::after']) {
+                const { boxShadow, backgroundImage, opacity } = getComputedStyle(box, layer);
+
+                // A layer holds its picture while it is faded out, too.
+                for (const ink of opacity === '0' ? [] : inks(`${boxShadow} ${backgroundImage}`)) {
+                    found.add(ink);
+                }
+            }
+        }
+
+        const lights = [...found].filter((ink) => ink !== '0.00 0.00 0.00');
+
+        return lights.length > 0 ? lights : [...found];
+    }
+
+    it.each(['light', 'dark'] as const)(
+        'is drawn in one colour on all of them in the %s scheme, but where a card takes its tint',
+        async (scheme) => {
+            const button = mount('button');
+            const input = field('input', typed, {});
+            const checkbox = drawnControl(
+                'checkbox',
+                {},
+                '',
+                '<span class="frame" style="display: grid"><input type="checkbox" style="appearance: none; block-size: 20px"></span>',
+            );
+            const toast = surface('toast', {}, true, true);
+            const card = surface('card', {});
+            const held = card.host.querySelector('button');
+            const dismiss = toast.host.querySelector('button');
+
+            if (held === null || dismiss === null) {
+                throw new Error('a surface holds nothing to focus');
+            }
+
+            button.control.insertAdjacentHTML('beforeend', '<span class="edge"></span>');
+            // The time an effect takes is the page's here, so one that plays is there to be read.
+            button.host.removeAttribute('style');
+            input.host.removeAttribute('style');
+
+            const components = [
+                ['button', button.host, button.control],
+                ['input', input.host, input.control],
+                ['checkbox', checkbox.host, checkbox.input],
+                ['toast', toast.host, dismiss],
+                ['card', card.host, held],
+            ] as const;
+            const page = document.createElement('style');
+            document.body.append(page);
+
+            const choose = (moment: string, effect: string): void => {
+                page.textContent = `:root {
+                    color-scheme: ${scheme};
+                    --ui-motion-${moment}: ${effect};
+                    --ui-duration-effect: 10s;
+                    --ui-color-accent: rgb(0, 90, 200);
+                    --ui-color-text: light-dark(rgb(20, 0, 0), rgb(255, 250, 240));
+                    --ui-color-surface-control: light-dark(rgb(250, 240, 250), rgb(40, 30, 40));
+                    --ui-fx-pointer-x: 5px;
+                    --ui-fx-pointer-y: 5px;
+                    --ui-fx-pointer-nx: 1;
+                    --ui-fx-pointer-near: 1;
+                }`;
+            };
+
+            choose('hover-fill', 'tint');
+
+            const tint = inks(getComputedStyle(card.fill).backgroundColor);
+
+            for (const [moment, effect] of [
+                ['hover-shadow', 'raise'],
+                ['hover-shadow', 'glow'],
+                ['hover-shadow', 'cast'],
+                ['hover-border', 'edge'],
+                ['hover-fill', 'spotlight'],
+                ['focus-shadow', 'raise'],
+                ['focus-shadow', 'inner'],
+                ['focus-shadow', 'burst'],
+                ['focus-fill', 'shimmer'],
+            ] as const) {
+                const read: Record<string, readonly string[]> = {};
+
+                for (const [name, host, control] of components) {
+                    choose(moment, effect);
+
+                    if (moment.startsWith('hover')) {
+                        await userEvent.hover(control);
+                    } else {
+                        control.focus({ focusVisible: true });
+                    }
+
+                    read[name] = drawn(host);
+                    control.blur();
+                    choose(moment, 'none');
+
+                    expect(drawn(host), `${name}, where ${effect} is not chosen`).toEqual([]);
+                }
+
+                const one = read['button'];
+                // The light a button takes darkens in the light scheme, which a card's text cannot spare.
+                const spared = scheme === 'light' && ['spotlight', 'shimmer'].includes(effect);
+
+                expect(one, `${moment}: ${effect} on a button`).toHaveLength(1);
+                expect(read, `${moment}: ${effect}`).toEqual({
+                    button: one,
+                    input: one,
+                    checkbox: one,
+                    toast: one,
+                    card: spared ? tint : one,
+                });
+            }
+        },
+    );
 });

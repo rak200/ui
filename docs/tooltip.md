@@ -283,7 +283,8 @@ shadow root does, so `content: none` takes the arrow away:
 ```
 
 An arrow of your own is drawn on the tip's `::after`, with this one taken away, so no declaration of
-the sheet's is left under it.
+the sheet's is left under it. That leaves the tip's lift no layer but the tip itself, so a theme's
+glow is lit in the tip's text, where a card's or a menu's is lit in the accent.
 
 ## On a control you wrote
 
