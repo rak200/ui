@@ -110,6 +110,9 @@ const workbench: Plugin = {
 
 export default defineConfig({
     root: inside(''),
+    // Its own, since every Vite in the repository pre-bundles into one folder by default: a second
+    // server started beside this one replaced what it held, and the shell failed to load.
+    cacheDir: inside('node_modules/.vite/workbench'),
     plugins: [workbench],
     resolve: {
         // The mapping `.storybook/main.ts` carries, in its order and for the reason beside it there:
