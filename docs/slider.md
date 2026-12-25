@@ -167,9 +167,9 @@ at the shadow boundary. Neither fires for a value written from script, as on the
 ## Interaction states
 
 Under the pointer the thumb's ring takes the accent's hover colour, guarded against `:disabled`,
-which still matches `:hover`. **The focus ring is drawn round the thumb**, which is what the keys
-move, as `:focus-visible`, and never removed. One that cannot be used is drawn at half its opacity,
-its label and reading muted, and lights no glow.
+which still matches `:hover`, and in error keeps its red. **The focus ring is drawn round the
+thumb**, which is what the keys move, as `:focus-visible`, and never removed. One that cannot be used
+is drawn at half its opacity, its label and reading muted, and lights no glow.
 
 **The thumb is drawn at 24×24 at least.** WCAG 2.2's _2.5.8 Target Size (Minimum)_ asks that of a
 target the author sized, and drawing the thumb gives up the exception the platform's own has. It is

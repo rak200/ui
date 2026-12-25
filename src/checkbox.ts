@@ -168,8 +168,11 @@ const toggle = css`
        glow with it where a theme lights one; a red fill on a switch would read as *on*.
 
        Not :host([error]): a reflected string property whose default is empty puts an
-       empty attribute on the host, and an attribute-presence selector matches it. */
-    input[aria-invalid='true'] {
+       empty attribute on the host, and an attribute-presence selector matches it.
+
+       Named under the pointer too, where the answers above outweigh the first. */
+    input[aria-invalid='true'],
+    input[aria-invalid='true']:hover:not(:disabled) {
         border-color: ${reference('--ui-color-danger')};
         color: ${reference('--ui-color-danger')};
     }

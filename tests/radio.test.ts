@@ -1193,6 +1193,22 @@ describe('the interaction states', () => {
         );
     });
 
+    it.each([
+        ['unselected', ''],
+        ['selected', 'value="free"'],
+    ])("keeps the set's error round a choice %s under the pointer", async (_what, value) => {
+        const form = await mount(`
+            <ui-radio-group label="Plan" name="plan" error="Choose again." ${value}>
+                <ui-radio value="free">Free</ui-radio>
+            </ui-radio-group>
+        `);
+        withoutMotion(form);
+
+        await userEvent.hover(radio(form));
+
+        expect(getComputedStyle(radio(form)).borderTopColor).toBe('rgb(185, 28, 28)');
+    });
+
     it('ignores a pointer while disabled', async () => {
         const form = await mount(`
             <ui-radio-group label="Plan" name="plan" disabled>
@@ -2139,13 +2155,19 @@ describe('drawn as cards', () => {
         expect(getComputedStyle(pro).zIndex).toBe('auto');
     });
 
-    it('edges every card in the danger in error', async () => {
+    it('edges every card in the danger in error, chosen or not, at rest and under the pointer', async () => {
         const form = await mount(described('variant="cards" value="pro" error="Pick again."'));
 
         withoutMotion(form);
 
         for (const option of cards(form)) {
-            expect(getComputedStyle(option).borderTopColor).toBe(resolved('--ui-color-danger'));
+            const danger = resolved('--ui-color-danger');
+
+            expect(getComputedStyle(option).borderTopColor, 'at rest').toBe(danger);
+
+            await userEvent.hover(option);
+
+            expect(getComputedStyle(option).borderTopColor, 'under the pointer').toBe(danger);
         }
     });
 
