@@ -2696,6 +2696,7 @@ describe('submenus', () => {
             'focus-move',
             'focus-ring',
             'focus-shadow',
+            'press-border',
             'press-fill',
             'press-move',
             'press-shadow',
@@ -4308,6 +4309,8 @@ describe("the button's effects, which the trigger answers as a secondary button 
         ['hover-fill', 'spotlight', ['--ui-fx-follow']],
         ['press-move', 'shatter', ['--ui-fx-press', '--ui-fx-press-time', '--ui-fx-press-curve']],
         ['press-fill', 'ripple', ['--ui-fx-ripple-time', '--ui-fx-ripple-curve']],
+        ['press-shadow', 'burst', ['--ui-fx-play-press']],
+        ['press-move', 'rubber', ['--ui-fx-play-click']],
     ])(
         'hands the scripts what a secondary button hands them, where %s is %s',
         async (moment, effect, names) => {
@@ -4423,6 +4426,32 @@ describe("the button's effects, which the trigger answers as a secondary button 
         } finally {
             window.dispatchEvent(new PointerEvent('pointerup', at));
         }
+    });
+
+    it('plays on the trigger what a press starts as it lands and as it is let go, and opens', async () => {
+        const host = await chosen(fixture, { 'press-border': 'bloom', 'press-move': 'rubber' });
+        const target = control(host);
+        const playing = (): readonly string[] =>
+            [target, ...(menu(host).shadowRoot?.querySelectorAll('.wave') ?? [])]
+                .flatMap((one) => one.getAnimations())
+                .filter((animation) => animation instanceof CSSAnimation)
+                .map(({ animationName }) => animationName);
+
+        target.dispatchEvent(
+            new PointerEvent('pointerdown', { bubbles: true, composed: true, button: 0 }),
+        );
+
+        expect(playing(), 'as it lands').toEqual(['ui-bloom']);
+        expect(target.previousElementSibling?.className, 'under the trigger').toBe('wave');
+
+        target.click();
+
+        expect(playing(), 'as it is let go').toEqual(['ui-rubber', 'ui-bloom']);
+
+        await settle();
+
+        expect(menu(host).open).toBe(true);
+        await expectAccessible(host);
     });
 
     it.each([

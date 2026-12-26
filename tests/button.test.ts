@@ -1807,6 +1807,8 @@ describe("the button's effects, which a link takes as the button does", () => {
         ['hover-fill', 'spotlight', ['--ui-fx-follow']],
         ['press-move', 'shatter', ['--ui-fx-press', '--ui-fx-press-time', '--ui-fx-press-curve']],
         ['press-fill', 'ripple', ['--ui-fx-ripple-time', '--ui-fx-ripple-curve']],
+        ['press-shadow', 'burst', ['--ui-fx-play-press']],
+        ['press-move', 'rubber', ['--ui-fx-play-click']],
     ])(
         'hands the scripts what the button hands them, where %s is %s',
         async (moment, effect, names) => {
@@ -2423,6 +2425,7 @@ describe("the effects the default theme's taste names", () => {
         ['focus-move', 'lift'],
         ['press-move', 'squish'],
         ['press-move', 'spring'],
+        ['press-shadow', 'raise'],
         ['press-shadow', 'sink'],
     ] as const)(
         'transitions what the effects move once %s is %s, and only then',
@@ -2762,8 +2765,8 @@ describe("the effects Matrix's taste names", () => {
         },
     );
 
-    // `none` takes the pressed colour away, and the ripple takes its place.
-    describe.each(['none', 'ripple'])('a press whose fill is %s', (fill) => {
+    // `none` takes the pressed colour away, and the ripple and the scan take its place.
+    describe.each(['none', 'ripple', 'scan'])('a press whose fill is %s', (fill) => {
         it.each([
             ['primary', 'nothing', '<ui-button>Save</ui-button>', {}],
             ['secondary', 'nothing', '<ui-button variant="secondary">Cancel</ui-button>', {}],
@@ -3779,6 +3782,721 @@ describe("the effects Glass's taste names", () => {
         element.parentElement?.setAttribute('data-ui-theme', glass.name);
 
         expect(moved(element)[0], "Glass's").toBe('none');
+    });
+});
+
+/**
+ * The effects a press plays once, to their own end: started as it lands, or on its click for what
+ * takes the button from under the pointer. `src/play.ts` starts them, and its own tests say how.
+ */
+describe('the effects a press plays once', () => {
+    /** What those effects are timed and coloured by, each its own value, so none reads another's. */
+    const own = {
+        '--ui-duration-effect': '100ms',
+        '--ui-duration-flourish': '200ms',
+        '--ui-easing-state': 'cubic-bezier(0.1, 0, 1, 1)',
+        '--ui-easing-enter': 'cubic-bezier(0.2, 0, 1, 1)',
+        '--ui-color-accent': 'rgb(0, 0, 255)',
+        '--ui-color-danger': 'rgb(255, 0, 0)',
+        '--ui-color-info': 'rgb(0, 255, 255)',
+    } as const;
+
+    /** Mounts `markup` with those values and the effects `choices` names. */
+    async function chosen(
+        choices: Readonly<Record<string, string>>,
+        markup = '<ui-button>Save</ui-button>',
+        values: Readonly<Record<string, string>> = own,
+    ): Promise<UiButton> {
+        const element = await mount(markup);
+
+        for (const [name, value] of Object.entries(values)) {
+            element.style.setProperty(name, value);
+        }
+
+        for (const [moment, effect] of Object.entries(choices)) {
+            element.style.setProperty(`--ui-motion-${moment}`, effect);
+        }
+
+        return element;
+    }
+
+    /** The control a button renders: its button, or its link. */
+    function control(element: UiButton): HTMLElement {
+        return element.shadowRoot?.querySelector<HTMLElement>('button, a') ?? inner(element);
+    }
+
+    /** The one part of the button's own tree `selector` finds, which is there to be found. */
+    function piece(element: UiButton, selector: string): HTMLElement {
+        const found = element.shadowRoot?.querySelector<HTMLElement>(selector);
+
+        if (found === null || found === undefined) {
+            throw new Error(`no ${selector} in the button`);
+        }
+
+        return found;
+    }
+
+    /** A press landing on the button, by the pointer's primary button or another. */
+    function strike(element: UiButton, button = 0): void {
+        control(element).dispatchEvent(
+            new PointerEvent('pointerdown', { bubbles: true, composed: true, button }),
+        );
+    }
+
+    /** What is playing on the button, on its layers and on what is laid under it. */
+    function playing(element: UiButton): readonly CSSAnimation[] {
+        return [
+            control(element),
+            ...(element.shadowRoot?.querySelectorAll<HTMLElement>('.wave') ?? []),
+        ].flatMap((one) =>
+            one
+                .getAnimations({ subtree: true })
+                .filter((animation) => animation instanceof CSSAnimation),
+        );
+    }
+
+    /** Presses the button and lets it go, and holds what `name` plays at `part` of its way. */
+    function held(element: UiButton, name: string, part: number): CSSAnimation {
+        if (!playing(element).some((animation) => animation.animationName === name)) {
+            strike(element);
+            control(element).click();
+        }
+
+        const found = playing(element).find((animation) => animation.animationName === name);
+
+        if (found === undefined) {
+            throw new Error(`no ${name} is playing`);
+        }
+
+        found.pause();
+        found.currentTime = part * Number(found.effect?.getComputedTiming().duration);
+
+        return found;
+    }
+
+    /** What the browser computes `value` to for `property`, on an element of the page. */
+    function resolved(property: string, value: string): string {
+        const probe = document.createElement('div');
+        probe.style.setProperty(property, value);
+        document.body.append(probe);
+
+        try {
+            return getComputedStyle(probe).getPropertyValue(property);
+        } finally {
+            probe.remove();
+        }
+    }
+
+    /** The numbers in a computed value, for one that no two ways of reaching it write alike. */
+    function numbers(value: string): readonly number[] {
+        return [...value.replace('matrix3d', '').matchAll(/-?\d+(?:\.\d+)?(?:e-?\d+)?/g)].map(
+            ([figure]) => Number(figure),
+        );
+    }
+
+    /** Holds one list of numbers to another, each to a thousandth. */
+    function close(found: readonly number[], wanted: readonly number[], what: string): void {
+        expect(found, what).toHaveLength(wanted.length);
+
+        for (const [index, value] of wanted.entries()) {
+            expect(found[index], what).toBeCloseTo(value, 3);
+        }
+    }
+
+    /** What `value`, a length or a part of `whole` pixels, comes to in pixels. */
+    function pixels(value: string, whole: number): number {
+        const room = document.createElement('div');
+        const probe = document.createElement('div');
+        room.style.width = `${String(whole)}px`;
+        probe.style.marginLeft = value;
+        room.append(probe);
+        document.body.append(room);
+
+        try {
+            return Number.parseFloat(getComputedStyle(probe).marginLeft);
+        } finally {
+            room.remove();
+        }
+    }
+
+    /** Every effect: its moment, what starts it, what plays, for how long and on which curve. */
+    const effects = [
+        ['press-move', 'heartbeat', 'press', 'ui-heartbeat', 150, 'cubic-bezier(0.1, 0, 1, 1)'],
+        ['press-move', 'rubber', 'click', 'ui-rubber', 200, 'linear'],
+        [
+            'press-move',
+            'flip-vertical',
+            'click',
+            'ui-flip-vertical',
+            300,
+            'cubic-bezier(0.2, 0, 1, 1)',
+        ],
+        [
+            'press-move',
+            'flip-horizontal',
+            'click',
+            'ui-flip-horizontal',
+            300,
+            'cubic-bezier(0.2, 0, 1, 1)',
+        ],
+        ['press-move', 'glitch', 'click', 'ui-glitch', 100, 'linear'],
+        ['press-fill', 'scan', 'press', 'ui-scan', 200, 'cubic-bezier(0.1, 0, 1, 1)'],
+        ['press-shadow', 'burst', 'press', 'ui-press-burst', 200, 'cubic-bezier(0.2, 0, 1, 1)'],
+        ['press-border', 'pulse', 'press', 'ui-pulse', 200, 'cubic-bezier(0.2, 0, 1, 1)'],
+        ['press-border', 'explode', 'press', 'ui-explode', 200, 'cubic-bezier(0.1, 0, 1, 1)'],
+        ['press-border', 'shockwave', 'press', 'ui-shockwave', 200, 'cubic-bezier(0.2, 0, 1, 1)'],
+        ['press-border', 'bloom', 'press', 'ui-bloom', 200, 'cubic-bezier(0.2, 0, 1, 1)'],
+    ] as const;
+
+    it.each(effects)(
+        'starts the %s %s on the %s, and nothing before or after it',
+        async (moment, effect, start, name, time, curve) => {
+            const element = await chosen({ [moment]: effect });
+            const names = (): readonly string[] =>
+                playing(element).map((animation) => animation.animationName);
+
+            expect(names(), 'at rest').toEqual([]);
+
+            strike(element);
+
+            expect(names(), 'as the press lands').toEqual(start === 'press' ? [name] : []);
+
+            for (const animation of playing(element)) {
+                animation.finish();
+                await animation.finished;
+            }
+
+            control(element).click();
+
+            expect(names(), 'as it is let go').toEqual(start === 'click' ? [name] : []);
+
+            const played = held(element, name, 0).effect as KeyframeEffect;
+
+            expect(played.getComputedTiming().duration).toBeCloseTo(time, 3);
+            expect(played.getKeyframes()[0]?.easing).toBe(curve);
+        },
+    );
+
+    it.each(effects)(
+        'plays the %s %s for no button that cannot be used, nor for less motion',
+        async (moment, effect) => {
+            const refused = await chosen(
+                { [moment]: effect },
+                '<ui-button aria-disabled="true">Save</ui-button>',
+            );
+
+            strike(refused);
+            control(refused).click();
+
+            expect(playing(refused), 'marked aria-disabled').toEqual([]);
+
+            const collapsed = await chosen({ [moment]: effect }, undefined, {
+                '--ui-duration-effect': '0.01ms',
+            });
+
+            strike(collapsed);
+            control(collapsed).click();
+
+            expect(playing(collapsed), "the collapse's time").toEqual([]);
+        },
+    );
+
+    it('plays nothing for a press by another button of the pointer', async () => {
+        const element = await chosen({ 'press-shadow': 'burst' });
+
+        strike(element, 2);
+
+        expect(playing(element)).toEqual([]);
+    });
+
+    it('plays what a press starts by Space and by Enter on a button, and by Enter alone on a link', async () => {
+        for (const [markup, keys] of [
+            ['<ui-button>Save</ui-button>', [' ', 'Enter']],
+            ['<ui-button href="#there">Go</ui-button>', ['Enter']],
+        ] as const) {
+            for (const key of [' ', 'Enter'] as const) {
+                const element = await chosen({ 'press-shadow': 'burst' }, markup);
+
+                control(element).dispatchEvent(
+                    new KeyboardEvent('keydown', { bubbles: true, key }),
+                );
+
+                expect(playing(element).length, `${markup} by ${key}`).toBe(
+                    (keys as readonly string[]).includes(key) ? 1 : 0,
+                );
+
+                element.remove();
+            }
+        }
+    });
+
+    it.each([
+        [
+            'heartbeat',
+            'ui-heartbeat',
+            [
+                [0, [1]],
+                [0.14, [1.24]],
+                [0.28, [1]],
+                [0.42, [1.18]],
+                [0.7, [1]],
+            ],
+        ],
+        [
+            'rubber',
+            'ui-rubber',
+            [
+                [0, [1]],
+                [0.3, [1.25, 0.75]],
+                [0.4, [0.75, 1.25]],
+                [0.5, [1.15, 0.85]],
+                [0.65, [0.95, 1.05]],
+                [0.75, [1.05, 0.95]],
+            ],
+        ],
+    ] as const)('sizes the button along the %s', async (effect, name, frames) => {
+        const element = await chosen({ 'press-move': effect });
+
+        for (const [part, sizes] of frames) {
+            held(element, name, part);
+            close(numbers(getComputedStyle(control(element)).scale), sizes, String(part));
+        }
+    });
+
+    it.each([
+        ['flip-vertical', 'ui-flip-vertical', 'rotateX', 'offsetHeight'],
+        ['flip-horizontal', 'ui-flip-horizontal', 'rotateY', 'offsetWidth'],
+    ] as const)(
+        'turns the button in from edge-on along the %s, as deep as ten of the side that turns',
+        async (effect, name, turn, side) => {
+            const element = await chosen({ 'press-move': effect });
+            const depth = `perspective(${String(control(element)[side] * 10)}px)`;
+
+            for (const [part, angle] of [
+                [0, 90],
+                [0.4, -20],
+                [0.7, 10],
+                [0.9, -5],
+            ] as const) {
+                held(element, name, part);
+                close(
+                    numbers(getComputedStyle(control(element)).transform),
+                    numbers(resolved('transform', `${depth} ${turn}(${String(angle)}deg)`)),
+                    String(part),
+                );
+            }
+        },
+    );
+
+    it('shakes the button and splits its label into the danger and the info along the glitch', async () => {
+        const element = await chosen({ 'press-move': 'glitch' });
+
+        for (const [part, transform, shadow] of [
+            [0, 'translate(0)', undefined],
+            [0.2, 'translate(-4px, 2px) skewX(-5deg)', 'rgb(255, 0, 0) 2px -2px 0px'],
+            [0.4, 'translate(4px, -2px) skewX(5deg)', 'rgb(0, 255, 255) -2px 2px 0px'],
+            [0.6, 'translate(-2px, -2px) skewX(0deg)', undefined],
+            [0.8, 'translate(2px, 2px) skewX(3deg)', undefined],
+        ] as const) {
+            held(element, 'ui-glitch', part);
+
+            const styles = getComputedStyle(control(element));
+
+            close(
+                numbers(styles.transform),
+                numbers(resolved('transform', transform)),
+                String(part),
+            );
+
+            if (shadow !== undefined) {
+                expect(styles.textShadow, String(part)).toBe(shadow);
+            }
+        }
+    });
+
+    it.each([
+        [30, 12],
+        [100, 16],
+    ])(
+        'crosses a button %ipx tall with a band %ipx tall of its sheen, a tenth weaker, from above it to below it',
+        async (tall, band) => {
+            // The spotlight is drawn on the layer the band crosses, and steps aside for it.
+            const element = await chosen({ 'press-fill': 'scan', 'hover-fill': 'spotlight' });
+            element.style.setProperty('--ui-easing-state', 'linear');
+            control(element).style.cssText =
+                `box-sizing: content-box; min-height: 0; padding-block: 0; height: ${String(tall)}px`;
+
+            const layer = getComputedStyle(control(element), '::after');
+            const sheen = getComputedStyle(control(element)).getPropertyValue('--ui-fx-sheen');
+            const light = resolved('color', `rgb(from ${sheen} r g b / 0.45)`);
+            const spotlight = layer.backgroundImage;
+
+            expect(spotlight).toMatch(/^radial-gradient/);
+
+            for (const part of [0, 0.5, 0.9]) {
+                held(element, 'ui-scan', part);
+
+                expect(layer.backgroundImage, String(part)).toBe(
+                    `linear-gradient(rgba(0, 0, 0, 0), ${light}, rgba(0, 0, 0, 0))`,
+                );
+                expect(layer.backgroundRepeat, String(part)).toBe('no-repeat');
+
+                // Interpolated, so each is written as a sum of its two ends.
+                const [, size = ''] = /^100% (.+)$/.exec(layer.backgroundSize) ?? [];
+                const [, place = ''] = /^0px (.+)$/.exec(layer.backgroundPosition) ?? [];
+
+                expect(pixels(size, tall), `${String(part)}, how tall`).toBeCloseTo(band, 1);
+                expect(pixels(place, tall - band), `${String(part)}, how far down`).toBeCloseTo(
+                    -16 + part * (tall - band + 32),
+                    1,
+                );
+            }
+
+            held(element, 'ui-scan', 0).finish();
+
+            expect(layer.backgroundImage, 'there again once it has crossed').toBe(spotlight);
+        },
+    );
+
+    it('crosses over the sweep a shimmer is at, which goes on underneath and is there after it', async () => {
+        const element = await chosen({ 'press-fill': 'scan', 'focus-fill': 'shimmer' }, undefined, {
+            ...own,
+            '--ui-duration-loop': '20s',
+        });
+        const layer = getComputedStyle(control(element), '::after');
+
+        await userEvent.tab();
+
+        const sweeping = playing(element);
+
+        expect(sweeping.map(({ animationName }) => animationName)).toEqual(['ui-shimmer']);
+
+        const scan = held(element, 'ui-scan', 0.5);
+
+        expect(playing(element)[0], 'sweeping on').toBe(sweeping[0]);
+        expect(layer.backgroundSize, 'the band').toMatch(/^100% /);
+
+        scan.finish();
+        await expect.poll(() => control(element).hasAttribute('data-press')).toBe(false);
+
+        expect(playing(element), 'the same sweep').toEqual(sweeping);
+        expect(layer.backgroundSize, "the sweep's own").toBe('250% 100%');
+    });
+
+    it.each([
+        ['press-shadow', 'burst', 'ui-press-burst', 0.8, [15, 10]],
+        ['press-border', 'pulse', 'ui-pulse', 0.5, [0, 6]],
+    ] as const)(
+        'throws the light of the %s %s out round the button, and it fades as it goes',
+        async (moment, effect, name, strength, [blur, spread]) => {
+            const element = await chosen({ [moment]: effect });
+            element.style.setProperty('--ui-easing-enter', 'linear');
+            const shadow = getComputedStyle(control(element));
+            const lit = (alpha: number, soft: number, out: number): readonly number[] => [
+                ...numbers(
+                    resolved(
+                        'color',
+                        `color-mix(in oklab, rgb(0, 0, 255) ${String(alpha * 100)}%, transparent)`,
+                    ),
+                ),
+                0,
+                0,
+                soft,
+                out,
+            ];
+
+            held(element, name, 0);
+            close(numbers(shadow.boxShadow), lit(strength, 0, 0), 'at its start');
+
+            held(element, name, 0.5);
+            close(numbers(shadow.boxShadow), lit(strength / 2, blur, spread), 'halfway');
+        },
+    );
+
+    it('adds both lights to the shadow the button has, and keeps the light the focus threw', async () => {
+        const element = await chosen(
+            {
+                'focus-shadow': 'burst',
+                'press-shadow': 'burst',
+                'press-border': 'pulse',
+                'press-move': 'heartbeat',
+            },
+            undefined,
+            // Longer than the test, which the focus's light is still going through.
+            { ...own, '--ui-duration-flourish': '20s' },
+        );
+
+        await userEvent.tab();
+
+        const thrown = playing(element);
+
+        expect(thrown.map(({ animationName }) => animationName)).toEqual(['ui-burst']);
+
+        strike(element);
+
+        expect(
+            playing(element).map(({ animationName }) => animationName),
+            'one of each kind, the focus first',
+        ).toEqual(['ui-burst', 'ui-heartbeat', 'ui-press-burst', 'ui-pulse']);
+        expect(playing(element)[0], 'the same light, still going').toBe(thrown[0]);
+
+        for (const name of ['ui-burst', 'ui-press-burst', 'ui-pulse']) {
+            held(element, name, 0);
+        }
+
+        // The focus's takes the place of the button's shadow, as it does alone; the press's add.
+        expect(
+            getComputedStyle(control(element)).boxShadow.match(/\/ 0\.\d+\)/g),
+            'three lights, one shadow',
+        ).toEqual(['/ 0.8)', '/ 0.8)', '/ 0.5)']);
+    });
+
+    it('raises the button for as long as it is held, and throws its light over the raise', async () => {
+        const element = await chosen(
+            { 'press-shadow': 'raise', 'press-border': 'pulse' },
+            undefined,
+            {
+                '--ui-duration-state': '0s',
+                '--ui-duration-effect': '1ms',
+                '--ui-duration-flourish': '10s',
+                '--ui-color-accent': 'rgb(0, 0, 255)',
+            },
+        );
+        const raise = 'rgba(0, 0, 0, 0.25) 0px 2px 4px -1px, rgba(0, 0, 0, 0.35) 0px 6px 14px -4px';
+
+        await press(inner(element), true);
+
+        const shadow = (): string => getComputedStyle(inner(element)).boxShadow;
+
+        expect(shadow().startsWith(raise), 'held').toBe(true);
+        expect(shadow().length, 'the ring after it').toBeGreaterThan(raise.length);
+
+        await press(inner(element), false);
+
+        await expect.poll(() => shadow().includes('14px'), { message: 'let go' }).toBe(false);
+    });
+
+    it('flies a soft ring of the accent out from the edge, in the place of the band the pointer lights', async () => {
+        const element = await chosen({ 'press-border': 'explode', 'hover-border': 'edge' });
+        element.style.setProperty('--ui-easing-state', 'linear');
+        const layer = getComputedStyle(piece(element, '.edge'), '::before');
+
+        expect(layer.backgroundImage, 'the band').toMatch(/^radial-gradient/);
+
+        for (const [part, offset, opacity, blur] of [
+            [0, -4, 1, 4],
+            [0.4, 16.8, 0.85, 9.333],
+            [0.9, 42.8, 0, 16],
+        ] as const) {
+            held(element, 'ui-explode', part);
+
+            expect(layer.outlineStyle).toBe('solid');
+            expect(layer.outlineWidth).toBe('8px');
+            expect(layer.outlineColor).toBe('rgb(0, 0, 255)');
+            // Which Chromium keeps to whole pixels.
+            expect(Math.abs(Number.parseFloat(layer.outlineOffset) - offset)).toBeLessThan(1);
+            close(numbers(layer.opacity), [opacity], `${String(part)}, how strong`);
+            close(numbers(layer.filter), [blur], `${String(part)}, how soft`);
+        }
+
+        expect([layer.backgroundImage, layer.maskImage], 'the band put away').toEqual([
+            'none',
+            'none',
+        ]);
+
+        // Over while another effect of the press goes on: nothing of the ring is left.
+        held(element, 'ui-explode', 0).finish();
+
+        expect(layer.opacity).toBe('0');
+    });
+
+    it.each([
+        ['shockwave', 'ui-shockwave', [1, 0.7]],
+        ['bloom', 'ui-bloom', [0.45, 0.225]],
+    ] as const)(
+        'throws a circle of the accent out from under the middle of the button for the %s',
+        async (effect, name, [start, half]) => {
+            // The page stretches the button's host, and the circle keeps to the button it draws.
+            const element = await chosen(
+                { 'press-border': effect },
+                '<ui-button style="display: block; width: 400px">Save</ui-button>',
+            );
+            element.style.setProperty('--ui-easing-enter', 'linear');
+
+            const { offsetWidth: width, offsetHeight: height } = control(element);
+            const near = height / 2;
+            const far = Math.hypot(width, height) / 2 + 72;
+
+            for (const [part, reach, opacity] of [
+                [0, near, start],
+                [0.5, (near + far) / 2, half],
+            ] as const) {
+                held(element, name, part);
+
+                const wave = piece(element, '.wave');
+                const styles = getComputedStyle(wave);
+
+                if (effect === 'shockwave') {
+                    const [side, end] = [`${String(width / 2)}px`, `${String(height / 2)}px`];
+
+                    // Cut out where the button stands, so no fill shows it passing under a label.
+                    expect(styles.clipPath).toBe(
+                        resolved(
+                            'clip-path',
+                            `polygon(evenodd, -100vmax -100vmax, 100vmax -100vmax, 100vmax 100vmax, -100vmax 100vmax, -100vmax -100vmax, calc(50% - ${side}) calc(50% - ${end}), calc(50% + ${side}) calc(50% - ${end}), calc(50% + ${side}) calc(50% + ${end}), calc(50% - ${side}) calc(50% + ${end}), calc(50% - ${side}) calc(50% - ${end}))`,
+                        ),
+                    );
+                    expect(styles.outlineStyle).toBe('solid');
+                    expect(styles.outlineWidth).toBe('2px');
+                    expect(styles.outlineColor).toBe('rgb(0, 0, 255)');
+                    // Which Chromium keeps to whole pixels.
+                    expect(Math.abs(Number.parseFloat(styles.outlineOffset) - reach)).toBeLessThan(
+                        1,
+                    );
+                } else {
+                    const [red, green, blue, ...shape] = numbers(styles.boxShadow);
+
+                    expect([red, green, blue]).toEqual([0, 0, 255]);
+                    close(shape, [0, 0, 0, reach], 'how far');
+                }
+
+                close(numbers(styles.opacity), [opacity], 'how strong');
+
+                const dot = wave.getBoundingClientRect();
+                const box = control(element).getBoundingClientRect();
+
+                // Round a dot of two pixels at the button's middle, before it in the tree, so under it.
+                expect([dot.width, dot.height, styles.borderRadius]).toEqual([2, 2, '1px']);
+                expect(dot.left + 1).toBeCloseTo(box.left + box.width / 2, 1);
+                expect(dot.top + 1).toBeCloseTo(box.top + box.height / 2, 1);
+                expect(wave.nextElementSibling).toBe(control(element));
+                expect(styles.pointerEvents).toBe('none');
+            }
+        },
+    );
+
+    it('gives what is laid under the button no place in a host laid out as a row', async () => {
+        const element = await chosen(
+            { 'press-shadow': 'burst' },
+            '<ui-button style="display: flex; gap: 20px">Save</ui-button>',
+        );
+        const before = control(element).getBoundingClientRect().x;
+
+        strike(element);
+
+        expect(getComputedStyle(piece(element, '.wave')).pointerEvents).toBe('none');
+        expect(control(element).getBoundingClientRect().x).toBe(before);
+
+        await expectAccessible(element.parentElement ?? element);
+    });
+
+    it('throws one circle a press, where the button moves on its click too', async () => {
+        const element = await chosen({ 'press-border': 'bloom', 'press-move': 'flip-vertical' });
+
+        strike(element);
+        control(element).click();
+
+        expect(
+            playing(element)
+                .map(({ animationName }) => animationName)
+                .sort(),
+        ).toEqual(['ui-bloom', 'ui-flip-vertical']);
+    });
+
+    it('plays none of them under reduced motion, which takes the time they are handed', async () => {
+        await cdp().send('Emulation.setEmulatedMedia', {
+            features: [{ name: 'prefers-reduced-motion', value: 'reduce' }],
+        });
+
+        try {
+            sheet();
+
+            const element = await chosen(
+                {
+                    'press-move': 'rubber',
+                    'press-fill': 'scan',
+                    'press-shadow': 'burst',
+                    'press-border': 'bloom',
+                },
+                undefined,
+                {},
+            );
+
+            strike(element);
+            control(element).click();
+
+            expect(playing(element)).toEqual([]);
+            expect(element.shadowRoot?.querySelector('.wave')).toBeNull();
+        } finally {
+            await cdp().send('Emulation.setEmulatedMedia', { features: [] });
+        }
+    });
+
+    it('throws no ring in forced colours, which would draw it in one solid colour', async () => {
+        await cdp().send('Emulation.setEmulatedMedia', {
+            features: [{ name: 'forced-colors', value: 'active' }],
+        });
+
+        try {
+            for (const effect of ['explode', 'shockwave', 'bloom']) {
+                const element = await chosen({ 'press-border': effect });
+
+                strike(element);
+
+                expect(playing(element), effect).toEqual([]);
+            }
+        } finally {
+            await cdp().send('Emulation.setEmulatedMedia', { features: [] });
+        }
+    });
+
+    it.each(['rubber', 'flip-vertical', 'flip-horizontal', 'glitch'])(
+        'follows a link pressed at its edge, which the %s takes from under the pointer',
+        async (effect) => {
+            const element = await chosen(
+                { 'press-move': effect },
+                '<ui-button href="#there">Go to the next page</ui-button>',
+            );
+            const followed: Event[] = [];
+
+            control(element).addEventListener('click', (event) => {
+                event.preventDefault();
+                followed.push(event);
+            });
+
+            await userEvent.click(control(element), { position: { x: 2, y: 3 } });
+
+            expect(followed).toHaveLength(1);
+            expect(playing(element).map(({ animationName }) => animationName)).toEqual([
+                `ui-${effect}`,
+            ]);
+        },
+    );
+
+    it('leaves nothing on the button once what a press played is over', async () => {
+        const element = await chosen({
+            'press-move': 'rubber',
+            'press-fill': 'scan',
+            'press-shadow': 'burst',
+            'press-border': 'bloom',
+        });
+        const resting = getComputedStyle(control(element));
+        const before = [resting.boxShadow, resting.scale, resting.animationName];
+
+        strike(element);
+        control(element).click();
+
+        await expect.poll(() => playing(element).length).toBe(0);
+        await expect
+            .poll(() => [
+                control(element).hasAttribute('data-press'),
+                control(element).hasAttribute('data-click'),
+                element.shadowRoot?.querySelectorAll('.wave').length,
+            ])
+            .toEqual([false, false, 0]);
+
+        expect([resting.boxShadow, resting.scale, resting.animationName]).toEqual(before);
+        await expectAccessible(element.parentElement ?? element);
     });
 });
 
