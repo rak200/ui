@@ -1,8 +1,8 @@
 import { LitElement, css, html, nothing, type TemplateResult } from 'lit';
-import { styleMap } from 'lit/directives/style-map.js';
 import { Description } from './description.js';
 import { reference } from './reference.js';
 import { kept, restored } from './state.js';
+import { styled } from './styled.js';
 import { implicit } from './submit.js';
 
 /**
@@ -519,7 +519,7 @@ export class UiSlider extends LitElement {
                     max=${attribute(this.max)}
                     step=${attribute(this.step)}
                     .value=${this.value}
-                    style=${styleMap({ '--ui-fx-share': String(this.#share) })}
+                    ${styled({ '--ui-fx-share': String(this.#share) })}
                     ?disabled=${this.matches(':disabled')}
                     aria-invalid=${this.error === '' ? nothing : 'true'}
                     aria-describedby=${this.#described()}

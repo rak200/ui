@@ -61,6 +61,7 @@ src/
 ├── stack.ts         # the toaster's stack — internal, how its toasts spring into their place
 ├── start.ts         # where the focus starts — internal, in a dialog or a popover that takes it in
 ├── state.ts         # what a field saves to be restored — internal, marked so it knows its own
+├── styled.ts        # the inline styles a template writes — internal, as the property, not refused
 ├── submit.ts        # a form's implicit submission — internal, Enter handed on from a field's control
 ├── select.ts        # <ui-select>, <ui-option>, <ui-optgroup> — the box, the caret, and choices
 │                   #   the platform could not take slotted
@@ -81,7 +82,9 @@ tests/               # mirrors src/, one test file per unit, and holds what mirr
 ├── contrast.ts      # the WCAG ratio, for the floor axe has no rule for
 ├── docs.test.ts     # every html example in docs/, mounted, and nothing said as it mounts
 ├── escaped.ts       # the errors a listener or a timer threw, which a test turns into a failure
+├── examples.ts      # every html example in docs/, for the checks that mount them all
 ├── pointing.ts      # the pointer where the engine hears it, once its observer has seen the element
+├── policy.test.ts   # those examples on a page whose policy refuses inline styles
 ├── silence.ts       # a console call no test expected, which fails the test it was made in
 ├── stories.ts       # mounts a composed story, which is what puts the playground behind the gate
 ├── manual/          # steps a person runs, collected by nothing — see each file's own header

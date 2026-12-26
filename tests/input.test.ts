@@ -906,6 +906,19 @@ describe('ui-textarea', () => {
         expect(box(field(unread)).hasAttribute('style')).toBe(false);
     });
 
+    it('gives up the least height of its rows once they are taken away', async () => {
+        const form = await mount(
+            '<ui-textarea label="Notes" name="notes" rows="12"></ui-textarea>',
+        );
+        const element = field(form);
+        const tall = box(element).getBoundingClientRect().height;
+
+        element.removeAttribute('rows');
+        await element.updateComplete;
+
+        expect(box(element).getBoundingClientRect().height).toBeLessThan(tall);
+    });
+
     it('stops at a greatest height the host sets on its control, and scrolls past it', async () => {
         const form = await mount(`
             <style>.capped::part(control) { max-block-size: 150px; }</style>

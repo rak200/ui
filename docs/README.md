@@ -33,3 +33,4 @@ One page per unit, sized by what a reader would look up on its own.
 | tokens          | [tokens.md](tokens.md)         | the design tokens, their defaults, and how a host overrides them   |
 | console         | [console.md](console.md)       | every line the package says, its codes, and how a page quiets them |
 | `diagnose`      | [diagnose.md](diagnose.md)     | everything the components can tell is wrong, when a page asks      |
+| a policy        | [policy.md](policy.md)         | what a page's content security policy has to allow, and what not   |
