@@ -93,7 +93,7 @@ describe('kinds', () => {
 
 describe('choices', () => {
     it("has the host read the component's own choice, then the choice, then its own taste, then the page's, and each effect ask for what it read", () => {
-        const { drawn: condition, reads } = choices('card', ['hover-fill', 'enter']);
+        const { drawn: condition, reads, chosen } = choices('card', ['hover-fill', 'enter']);
 
         expect(reads).toBe(
             [
@@ -102,6 +102,7 @@ describe('choices', () => {
             ].join('\n'),
         );
         expect(condition('enter', 'fade')).toBe('style(--ui-fx-choice-card-enter: fade)');
+        expect(chosen('enter'), 'the name itself').toBe('var(--ui-fx-choice-card-enter)');
     });
 
     it('draws nothing where nothing is chosen and no taste is written', () => {

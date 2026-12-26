@@ -378,6 +378,7 @@ the effect's name:
 | `--ui-motion-press-fill`   | `scan`            | a thin band of light crossing it once, top to bottom      |
 | `--ui-motion-press-move`   | `squish`          | squeezed to 96%, springing back once let go               |
 | `--ui-motion-press-move`   | `shatter`         | broken into pieces where it was pressed, until let go     |
+| `--ui-motion-press-move`   | `split`           | snapped in two where it was pressed, until let go         |
 | `--ui-motion-press-move`   | `spring`          | pressed to 90%, let go on a spring past its rest          |
 | `--ui-motion-press-move`   | `heartbeat`       | two beats outward, the second smaller                     |
 | `--ui-motion-press-move`   | `rubber`          | stretched and squashed by turns, once let go              |
@@ -387,6 +388,10 @@ the effect's name:
 | `--ui-motion-press-shadow` | `sink`            | its shadow sunk inside, as if pressed into the page       |
 | `--ui-motion-press-shadow` | `raise`           | the same drop, while the press holds                      |
 | `--ui-motion-press-shadow` | `burst`           | the focus's light, thrown twice as far                    |
+| `--ui-motion-press-shadow` | `sparks`          | points of light thrown out from its edge                  |
+| `--ui-motion-press-shadow` | `beams`           | rays thrown out from its edge, farther than the sparks    |
+| `--ui-motion-press-shadow` | `confetti`        | scraps of five colours thrown up, fluttering down         |
+| `--ui-motion-press-shadow` | `fragments`       | chips of the accent thrown out, spinning                  |
 | `--ui-motion-press-border` | `pulse`           | a ring leaving its edge and fading                        |
 | `--ui-motion-press-border` | `explode`         | a thick, soft ring thrown out from its edge               |
 | `--ui-motion-press-border` | `shockwave`       | a thin circle thrown out from behind it                   |
@@ -493,13 +498,17 @@ and calls `watch()` as it connects, so the ring seen before its first focus is a
 
 **The shatter is a filter over the button**, which no sheet can draw: it cuts the button as it is
 drawn into a dozen or so pieces, smallest where the pointer struck it — the middle, for Space — and
-holds each a couple of pixels off until the press is let go, when they go back together. Only what
-the button draws solid breaks, so a theme's glow stays whole under the pieces, and through the
-cracks shows whatever is under the button. The filter goes in the button's own shadow root and is
-gone once the pieces are together. It answers what the squeeze and the sink answer: a pointer's
-primary button and Space, held until the pointer comes up or Space does or the focus leaves; Enter,
-which makes no `:active`, breaks nothing. The button binds one internal helper, `press()` in
-`src/shatter.ts`, to its `pointerdown` and its `keydown`.
+holds each a couple of pixels off until the press is let go, when they go back together. The button
+breaks whole, its fill too where a theme lets the page through it, and a theme's glow stays as it
+was under the pieces; through the cracks shows whatever is under the button. The filter goes in the
+button's own shadow root and is gone once the pieces are together. It answers what the squeeze and
+the sink answer: a pointer's primary button and Space, held until the pointer comes up or Space does
+or the focus leaves; Enter, which makes no `:active`, breaks nothing. The button binds one internal
+helper, `press()` in `src/shatter.ts`, to its `pointerdown` and its `keydown`.
+
+**The split is the shatter in two**: the same filter cuts the button from top to bottom where the
+pointer struck it, no nearer an end than a quarter of the way, and holds the halves a couple of
+pixels apart, one a little higher than the other, until the press is let go.
 
 **The ripple is a circle spread once from where the button was pressed** — the middle, for Space and
 for Enter — out to its farthest corner, in the shimmer's light at a third of its strength as it
@@ -547,16 +556,29 @@ under the label; the bloom's disc shows through a fill a theme lets the page thr
 label its 4.5:1 there too. In forced colours no light, band or ring is drawn, and the button still
 moves.
 
-Each of the others moves over `--ui-duration-effect`, the shatter's pieces going back along
-`--ui-easing-move`; the glide over `--ui-duration-travel` along `--ui-easing-move`; the focus's
-burst and glitch, the ripple and the spring a press lets go on over `--ui-duration-flourish`, the
-ripple along `--ui-easing-enter` and the spring along a curve of its own; and the shimmer over
-`--ui-duration-loop`, `--ui-iteration-settle` rounds of it. All of them collapse with every other
-duration under `prefers-reduced-motion: reduce`: the button still rises, lifts and sinks, at once,
-the ring does not fly, no burst shows, no circle spreads, nothing breaks, and nothing plays once.
-Nor does the ring fly or the burst show in forced colours. An engine without container style queries
-— Firefox before 151, inside the [browser floor](../ARCHITECTURE.md#the-browser-floor) — matches no
-effect, and the button does what it did before effects existed.
+**What a press throws leaves the button's edge as the press lands**, each particle its own way at
+random, and fades: sixteen sparks, up to 56px out; twelve beams, up to 90px; eighteen fragments of
+every shape, slowing as they spin; and two dozen scraps of confetti, up from the button's top and
+fluttering down past it. Sparks and beams are in the accent, one in three in `--ui-color-info`;
+fragments in the accent, some a little lighter or darker; confetti in the accent, `--ui-color-info`,
+`--ui-color-success`, `--ui-color-warning` and `--ui-color-danger`. They fly in the top layer, so
+they widen no page, no container cuts them, and they cross whatever is beside the button for a
+moment; no pointer finds them and no reader hears them. A flight lasts about
+`--ui-duration-flourish`, and a scrap of confetti's two to three times that. In forced colours
+nothing is thrown. `pressed()` reaches the helper that lays and flies them, `scatter()` in
+`src/particles.ts`.
+
+Each of the others moves over `--ui-duration-effect`, the pieces of a shatter and of a split going
+back along `--ui-easing-move`; the glide over `--ui-duration-travel` along `--ui-easing-move`; the
+focus's burst and glitch, the ripple and the spring a press lets go on over
+`--ui-duration-flourish`, the ripple along `--ui-easing-enter` and the spring along a curve of its
+own; and the shimmer over `--ui-duration-loop`, `--ui-iteration-settle` rounds of it. All of them
+collapse with every other duration under `prefers-reduced-motion: reduce`: the button still rises,
+lifts and sinks, at once, the ring does not fly, no burst shows, no circle spreads, nothing breaks
+or is thrown, and nothing plays once. Nor does the ring fly or the burst show in forced colours. An
+engine without container style queries — Firefox before 151, inside the [browser
+floor](../ARCHITECTURE.md#the-browser-floor) — matches no effect, and the button does what it did
+before effects existed.
 
 **Every effect here is drawn by one internal sheet**, `buttonEffects()` in `src/effects.ts`, which
 the button adopts after its own, built under the button's taste name; the

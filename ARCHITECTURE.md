@@ -942,6 +942,10 @@ and a button turned edge-on, or narrowed, is no longer under the pointer that pr
 edge: started as the press landed, a flip lost the click of a quick press there in the three
 engines, and the rubber in Firefox and WebKit — measured. Capturing the pointer keeps a mouse's
 click and loses a finger's, in all three, and turns a release 160px away into a click.
+**What a press throws flies in the top layer**, as the focus ring does: a particle goes past
+whatever clips the button, and in the page's flow it would widen the page. The sheet says what is
+thrown and draws each particle by its place in the flock, and the script only flies them, since each
+goes its own way at random, which no sheet can say.
 
 **A table's row is the one place a component draws its effects outside its shadow root**, because
 the rows are the host's, in the host's tree, where `ui-table` already adopts the sheet that styles

@@ -78,6 +78,8 @@ interface Choices<Moment extends string> {
     readonly reads: string;
     /** The condition an effect inside the component is drawn under, written inside `@container`. */
     readonly drawn: (moment: Moment, effect: string) => string;
+    /** What the host read for a moment, for a sheet that hands the name itself to a script. */
+    readonly chosen: (moment: Moment) => string;
 }
 
 /**
@@ -118,17 +120,18 @@ export function choices<Moment extends string>(
     moments: readonly Moment[],
 ): Choices<Moment> {
     /** The property the host reads a moment's choice into. */
-    const chosen = (moment: Moment): string => `${kinds.animated}choice-${component}-${moment}`;
+    const name = (moment: Moment): string => `${kinds.animated}choice-${component}-${moment}`;
 
     return {
         reads: moments
             .map((moment) => {
                 const [own, every, taste, page] = names(component, moment);
 
-                return `${chosen(moment)}: var(${own}, var(${every}, var(${taste}, var(${page}))));`;
+                return `${name(moment)}: var(${own}, var(${every}, var(${taste}, var(${page}))));`;
             })
             .join('\n'),
-        drawn: (moment, effect) => `style(${chosen(moment)}: ${effect})`,
+        drawn: (moment, effect) => `style(${name(moment)}: ${effect})`,
+        chosen: (moment) => `var(${name(moment)})`,
     };
 }
 

@@ -29,6 +29,7 @@
 
 import { css, unsafeCSS, type CSSResult } from 'lit';
 import { choices, query } from './motion.js';
+import { scatter } from './particles.js';
 import { landed, play } from './play.js';
 import { reference } from './reference.js';
 import { spread } from './ripple.js';
@@ -235,11 +236,11 @@ const fieldMoves = [
 ] as const;
 
 /**
- * A press on a button: breaks it, spreads its ripple and plays what a press's landing starts,
- * wherever its sheet chose any of them. One listener for the three, bound to the button's
- * `pointerdown` and `keydown`, since a template binds one listener to an event. <kbd>Space</kbd>
- * presses no link the button renders, since the platform follows a link on <kbd>Enter</kbd> alone
- * and scrolls the page on <kbd>Space</kbd>.
+ * A press on a button: breaks it, spreads its ripple, plays what a press's landing starts and
+ * throws what it throws, wherever its sheet chose any of them. One listener for them all, bound to
+ * the button's `pointerdown` and `keydown`, since a template binds one listener to an event.
+ * <kbd>Space</kbd> presses no link the button renders, since the platform follows a link on
+ * <kbd>Enter</kbd> alone and scrolls the page on <kbd>Space</kbd>.
  */
 export function pressed(event: PointerEvent | KeyboardEvent): void {
     if (event.currentTarget instanceof HTMLAnchorElement && (event as KeyboardEvent).key === ' ') {
@@ -250,7 +251,10 @@ export function pressed(event: PointerEvent | KeyboardEvent): void {
     spread(event);
 
     if (landed(event)) {
-        play(event.currentTarget as HTMLElement, 'press');
+        const control = event.currentTarget as HTMLElement;
+
+        play(control, 'press');
+        scatter(control);
     }
 }
 
@@ -299,7 +303,7 @@ export function buttonEffects(
      * which it refuses, and the import goes down with it, which the runner grades as a survivor —
      * measured, on `src/button.ts`'s first run.
      */
-    const { drawn, reads } = choices(component, [
+    const { drawn, reads, chosen } = choices(component, [
         'hover-fill',
         'hover-shadow',
         'hover-border',
@@ -367,6 +371,18 @@ export function buttonEffects(
     /** Where a press throws a circle out from under the button. */
     const circled = unsafeCSS(
         ['shockwave', 'bloom'].map((effect) => drawn('press-border', effect)).join(' or '),
+    );
+
+    /** Where a press breaks the button, and puts it back together once let go. */
+    const broken = unsafeCSS(
+        ['shatter', 'split'].map((effect) => drawn('press-move', effect)).join(' or '),
+    );
+
+    /** Where a press throws particles out from the button's edge. */
+    const thrown = unsafeCSS(
+        ['sparks', 'beams', 'confetti', 'fragments']
+            .map((effect) => drawn('press-shadow', effect))
+            .join(' or '),
     );
 
     /** Where a light that follows the pointer is chosen, which the pointer engine follows it for. */
@@ -1229,19 +1245,131 @@ export function buttonEffects(
             }
         }
 
-        /* The shatter, which a filter draws as the press lands — src/shatter.ts. The sheet decides
-           and the script only reads what it decided: the choice on a button that can be used, and
-           the time and curve its pieces go back together on, so a host's own time reaches them
-           and the collapse takes it to nothing. Before the press, which the script reads as it
-           lands. A move's curve, which does not pass its end: on one that does, the pieces settled
-           a pixel either way of where they came to rest, and the cracks flickered — measured for
-           RFC 0004. */
-        @container ${unsafeCSS(drawn('press-move', 'shatter'))} {
+        /* The shatter and the split, which a filter draws as the press lands — src/shatter.ts. The
+           sheet decides and the script only reads what it decided: the choice on a button that can
+           be used, and the time and curve its pieces go back together on, so a host's own time
+           reaches them and the collapse takes it to nothing. Before the press, which the script
+           reads as it lands. A move's curve, which does not pass its end: on one that does, the
+           pieces settled a pixel either way of where they came to rest, and the cracks flickered —
+           measured for RFC 0004. */
+        @container ${broken} {
             ${control}${usable} {
-                --ui-fx-press: shatter;
+                --ui-fx-press: ${unsafeCSS(chosen('press-move'))};
                 --ui-fx-press-time: ${reference('--ui-duration-effect')};
                 --ui-fx-press-curve: ${reference('--ui-easing-move')};
             }
+        }
+
+        /* sparks, beams, confetti and fragments: what a press throws out from the edge as it lands,
+           flown by src/particles.ts, which reads what is decided here — the choice on a button that
+           can be used, and the time a flight lasts, about, so a host's own time reaches it and the
+           collapse takes it to nothing. Never in forced colours, which would draw every particle in
+           the one colour a surface takes. */
+        @media (forced-colors: none) {
+            @container ${thrown} {
+                ${control} {
+                    anchor-name: --button;
+                }
+
+                ${control}${usable} {
+                    --ui-fx-throw: ${unsafeCSS(chosen('press-shadow'))};
+                    --ui-fx-throw-time: ${reference('--ui-duration-flourish')};
+                }
+            }
+        }
+
+        /* The flock a throw lays in the top layer: a box of nothing held on the button's middle,
+           wherever a scroll takes it, with all the user agent gives a popover undone. */
+        .flock {
+            position: fixed;
+            position-anchor: --button;
+            inset: anchor(50%) auto auto anchor(50%);
+            width: 0;
+            height: 0;
+            margin: 0;
+            padding: 0;
+            overflow: visible;
+            border: 0;
+            background: none;
+            pointer-events: none;
+        }
+
+        /* A particle, of the size it is handed, its middle on the flock's and seen only as it flies. */
+        .flock span {
+            --ui-fx-tone: ${reference('--ui-color-accent')};
+            position: absolute;
+            inset: 0 auto auto 0;
+            width: var(--ui-fx-size);
+            height: var(--ui-fx-size);
+            translate: -50% -50%;
+            background: var(--ui-fx-tone);
+            opacity: 0;
+        }
+
+        /* One in three of the sparks and of the beams is the info's. */
+        :is([data-thrown='sparks'], [data-thrown='beams']) span:nth-child(3n + 1) {
+            --ui-fx-tone: ${reference('--ui-color-info')};
+        }
+
+        [data-thrown='sparks'] span {
+            border-radius: 50%;
+            box-shadow: 0 0 6px 1px var(--ui-fx-tone);
+        }
+
+        /* A ray as long as its size, faded in from its tail, which is the end it turns about. */
+        [data-thrown='beams'] span {
+            height: 2px;
+            translate: 0 -50%;
+            transform-origin: 0 50%;
+            border-radius: 1px;
+            background: linear-gradient(to right, transparent, var(--ui-fx-tone) 40%);
+            box-shadow: 0 0 4px var(--ui-fx-tone);
+        }
+
+        /* Five colours and four cuts — a strip, a square, a disc and a triangle — each taken in its
+           turn, so a flock of two dozen holds every cut in every colour. */
+        [data-thrown='confetti'] span:nth-child(5n + 2) {
+            --ui-fx-tone: ${reference('--ui-color-info')};
+        }
+
+        [data-thrown='confetti'] span:nth-child(5n + 3) {
+            --ui-fx-tone: ${reference('--ui-color-success')};
+        }
+
+        [data-thrown='confetti'] span:nth-child(5n + 4) {
+            --ui-fx-tone: ${reference('--ui-color-warning')};
+        }
+
+        [data-thrown='confetti'] span:nth-child(5n) {
+            --ui-fx-tone: ${reference('--ui-color-danger')};
+        }
+
+        [data-thrown='confetti'] span:nth-child(4n + 1) {
+            width: calc(var(--ui-fx-size) * 1.4);
+            height: calc(var(--ui-fx-size) * 0.6);
+            border-radius: 1px;
+        }
+
+        [data-thrown='confetti'] span:nth-child(4n + 3) {
+            border-radius: 50%;
+        }
+
+        [data-thrown='confetti'] span:nth-child(4n) {
+            clip-path: polygon(50% 0, 100% 100%, 0 100%);
+        }
+
+        /* Cut to the outline it is handed, a little lighter or darker than the one beside it, so
+           chips that cross are told apart. */
+        [data-thrown='fragments'] span {
+            clip-path: var(--ui-fx-outline);
+        }
+
+        [data-thrown='fragments'] span:nth-child(3n + 1) {
+            --ui-fx-tone: oklch(from ${reference('--ui-color-accent')} calc(l + 0.08) c h);
+        }
+
+        [data-thrown='fragments'] span:nth-child(3n + 2) {
+            --ui-fx-tone: oklch(from ${reference('--ui-color-accent')} calc(l - 0.08) c h);
         }
 
         /* The focus ring glided over from the control the reader saw it on last, which the
