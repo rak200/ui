@@ -4616,10 +4616,13 @@ describe('the effects a press plays once', () => {
         }
 
         // The first leaves from the button's right, on its edge, wherever its share of the turn
-        // started, and its middle is what is there.
+        // started, and its middle is what is there. A flight counts from the button's size in whole
+        // pixels, which a word's width is not in every font, so the button is given one.
         vi.spyOn(Math, 'random').mockReturnValue(0);
 
         const other = await chosen({ 'press-shadow': 'sparks' });
+        control(other).style.width = '120px';
+
         const [first] = threw(other);
         const [spark, box] = [first ?? other, control(other)].map((one) =>
             one.getBoundingClientRect(),
