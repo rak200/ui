@@ -123,7 +123,7 @@ describe('under a policy that refuses inline styles', () => {
         expect(sentence?.getBoundingClientRect().width).toBe(1);
     });
 
-    it.each(['shatter'])(
+    it.each(['shatter', 'split'])(
         'breaks a button with %s, and moves nothing in the page',
         async (effect) => {
             await mount('<ui-button>Save</ui-button><p>After</p>');
@@ -139,6 +139,31 @@ describe('under a policy that refuses inline styles', () => {
 
             expect(tree.querySelector('svg'), 'the filter is laid').not.toBeNull();
             expect(page.document.querySelector('p')?.getBoundingClientRect().y).toBe(before);
+            expect(refused).toEqual([]);
+            button.remove();
+        },
+    );
+
+    it.each(['sparks', 'beams', 'confetti', 'fragments'])(
+        'throws %s from a button, each particle the size it is handed',
+        async (effect) => {
+            await mount('<ui-button>Save</ui-button>');
+            page.document.documentElement.style.setProperty('--ui-motion-press-shadow', effect);
+
+            const [button, tree] = first();
+
+            tree.querySelector('button')?.dispatchEvent(
+                new page.PointerEvent('pointerdown', { bubbles: true, composed: true }),
+            );
+
+            const sizes = [...tree.querySelectorAll<HTMLElement>('.flock span')].map(
+                (particle) => particle.offsetWidth,
+            );
+
+            await settled();
+
+            expect(sizes.length).toBeGreaterThan(0);
+            expect(Math.min(...sizes)).toBeGreaterThan(0);
             expect(refused).toEqual([]);
             button.remove();
         },

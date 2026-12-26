@@ -1,6 +1,6 @@
 /**
- * The press's shatter — RFC 0004's: a button broken into pieces where it was pressed, smallest
- * there, held a little apart until it is let go, and put back together.
+ * The press's shatter and its split — RFC 0004's: a button broken where it was pressed, into pieces
+ * smallest there or in two, held a little apart until it is let go, and put back together.
  *
  * **A sheet cannot cut an element, so one filter cuts it as it is drawn**: no copy, an SVG filter
  * over the button that takes each piece's cell of it and moves that alone. So the pieces are the
@@ -8,12 +8,13 @@
  * cracks shows whatever is under it. The filter goes in the button's own tree, where a reference
  * written on the button resolves.
  *
- * **Only what the button draws solid breaks.** Where it draws more than half opaque — its fill, its
- * label, its edge, a ring — goes with the pieces, an outer piece reaching to the filter's edge so a
- * ring there goes with it; what it draws fainter, a theme's glow, stays whole where it is, under
- * them. Cut with the pieces, the glow showed every crack running on across Matrix's halo as a line
- * through the page; cut off at a box round the button, it showed the box — both measured for RFC
- * 0004.
+ * **What breaks is the button's own box, and what it draws solid past it.** Its fill, its label and
+ * its edge go with the pieces, however much of the page a theme lets through them, and so does a
+ * ring, an outer piece reaching to the filter's edge for it; what is fainter out there, a theme's
+ * glow, stays whole where it is, under them. Cut with the pieces, the glow showed every crack
+ * running on across Matrix's halo as a line through the page; cut off at a box round the button, it
+ * showed the box — both measured for RFC 0004. Told apart by how faint it is alone, Glass's fill
+ * stayed where it was as a glow does, and only the label on it broke.
  *
  * **It counts in the button's own pixels, from the corner of its border box.** In fractions it
  * would count in a box that takes in whatever the button draws past its edge, so Matrix's glow,
@@ -25,8 +26,8 @@
  * apart, and go back together on the curve the sheet hands over. Every piece is held on a device
  * pixel, so its edge is cut where its content is drawn.
  *
- * **The sheet decides, and this only reads.** The button declares `--ui-fx-press: shatter` with
- * the time and curve its pieces go back on, under the shatter's query, while it can be used. So it
+ * **The sheet decides, and this only reads.** The button declares which of the two in `--ui-fx-press`,
+ * with the time and curve its pieces go back on, under their query, while it can be used. So it
  * breaks exactly where the sheet chose it, and never in an engine without style queries; under
  * reduced motion the time is the collapse's 0.01ms, and nothing breaks.
  *
@@ -56,6 +57,9 @@ interface Broken {
     readonly part: () => void;
     readonly mend: () => void;
 }
+
+/** How a button of that size is cut, struck at that point. */
+type Cut = (width: number, height: number, x: number, y: number) => Shard[];
 
 /** How far a crack holds its two sides apart, in pixels. */
 const gap = 2;
@@ -122,6 +126,27 @@ function shards(width: number, height: number, x: number, y: number): Shard[] {
     return cells;
 }
 
+/**
+ * Two pieces, cut top to bottom where the button was struck, but no nearer an end than a quarter of
+ * the way, since a sliver is no half. Each is held off by the gap and slid by half of it, one up and
+ * the other down, as something snapped is.
+ */
+function halves(width: number, height: number, x: number): Shard[] {
+    const cut = Math.round(Math.min(Math.max(x, width / 4), (width * 3) / 4));
+    const slide = Math.random() < 0.5 ? -gap / 2 : gap / 2;
+
+    return [
+        { left: 0, top: 0, width: cut, height, dx: -gap, dy: slide },
+        { left: cut, top: 0, width: width - cut, height, dx: gap, dy: -slide },
+    ];
+}
+
+/** How a press breaks a button, by the name it is chosen by. */
+const cuts: ReadonlyMap<string, Cut> = new Map([
+    ['shatter', shards],
+    ['split', halves],
+]);
+
 /** An element of the filter, with the attributes it is drawn by, which it has no properties for. */
 function made<Name extends keyof SVGElementTagNameMap>(
     name: Name,
@@ -137,19 +162,18 @@ function made<Name extends keyof SVGElementTagNameMap>(
 }
 
 /**
- * Cuts the button `width` by `height` where it was struck, at `x` and `y` in its own pixels, and
- * returns it in pieces, which go back together over `time` along `curve` once mended.
+ * Holds the button `width` by `height`, its corners rounded by `radius`, in the pieces of `plan`, all
+ * in its own pixels, and returns it so: they go back together over `time` along `curve` once mended.
  */
 function crack(
     button: HTMLElement,
     width: number,
     height: number,
-    x: number,
-    y: number,
+    radius: number,
+    plan: readonly Shard[],
     time: number,
     curve: string,
 ): Broken {
-    const plan = shards(width, height, x, y);
     // The filter takes in 4rem round the button, past the widest light the button draws — the
     // burst's, 15px of blur on a 10px spread — since nothing outside it is drawn at all; and room
     // for the furthest piece.
@@ -167,18 +191,36 @@ function crack(
         height: String(height + 2 * room),
         'color-interpolation-filters': 'sRGB',
     });
-    // Where the button draws more than half solid, cut sharp: what it draws there goes with the
-    // pieces, and what it draws fainter, its glow, stays where it is, under them.
+    // What goes with the pieces: the button's own box, however faint its fill, and past it whatever
+    // is drawn more than half solid, a ring. What is fainter out there, its glow, stays where it is,
+    // under them. The box is half a pixel wider each way, for an edge that falls inside one, and
+    // rounded as the button is, or the glow is cut to a square at each corner: blurred, a box is at
+    // half its strength along its edges and round its corners, on an arc whose radius is the blur's
+    // deviation over 0.54.
+    const box = made('feFlood', {
+        x: '-0.5',
+        y: '-0.5',
+        width: String(width + 1),
+        height: String(height + 1),
+    });
+    const soft = made('feGaussianBlur', { stdDeviation: String(0.54 * radius) });
+    const rounded = made('feComponentTransfer', { result: 'rounded' });
     const solid = made('feComponentTransfer', { in: 'SourceAlpha', result: 'solid' });
+    const body = made('feComposite', {
+        in: 'rounded',
+        in2: 'solid',
+        operator: 'over',
+        result: 'body',
+    });
     const core = made('feComposite', {
         in: 'SourceGraphic',
-        in2: 'solid',
+        in2: 'body',
         operator: 'in',
         result: 'core',
     });
     const halo = made('feComposite', {
         in: 'SourceGraphic',
-        in2: 'solid',
+        in2: 'body',
         operator: 'out',
         result: 'halo',
     });
@@ -222,7 +264,18 @@ function crack(
     holder.style.cssText = 'position:absolute;width:0;height:0';
     solid.append(made('feFuncA', { type: 'discrete', tableValues: '0 1' }));
     merge.prepend(made('feMergeNode', { in: 'halo' }));
-    filter.append(solid, core, halo, ...pieces.map(({ offset }) => offset), merge);
+    rounded.append(made('feFuncA', { type: 'discrete', tableValues: '0 1' }));
+    filter.append(
+        box,
+        soft,
+        rounded,
+        solid,
+        body,
+        core,
+        halo,
+        ...pieces.map(({ offset }) => offset),
+        merge,
+    );
     holder.append(filter);
     (tree instanceof ShadowRoot ? tree : document.body).append(holder);
     button.style.filter = 'url(#ui-break)';
@@ -277,22 +330,19 @@ function crack(
 }
 
 /**
- * Breaks the button a press reached, where its sheet chose the shatter, and holds it in pieces
- * until the press is let go. Bound to the button's `pointerdown` and `keydown` as it is: a pointer's
- * primary button going down, or Space going down.
+ * Breaks the button a press reached, where its sheet chose the shatter or the split, and holds it in
+ * pieces until the press is let go. Bound to the button's `pointerdown` and `keydown` as it is: a
+ * pointer's primary button going down, or Space going down.
  */
 export function press(event: PointerEvent | KeyboardEvent): void {
     const button = event.currentTarget as HTMLElement;
     const style = getComputedStyle(button);
+    const cut = cuts.get(style.getPropertyValue(`${kinds.animated}press`));
     const time = milliseconds(style.getPropertyValue(`${kinds.animated}press-time`));
     const pointer = event instanceof PointerEvent;
     const pressed = pointer ? event.button === 0 : event.key === ' ';
 
-    if (
-        !pressed ||
-        style.getPropertyValue(`${kinds.animated}press`) !== 'shatter' ||
-        !(time > collapsed)
-    ) {
+    if (!pressed || cut === undefined || !(time > collapsed)) {
         return;
     }
 
@@ -308,8 +358,17 @@ export function press(event: PointerEvent | KeyboardEvent): void {
             button,
             width,
             height,
-            x,
-            y,
+            // The rounder of two corners across from each other, since a button joined to others
+            // keeps its own at one end, and no rounder than its box can be.
+            Math.min(
+                Math.max(
+                    Number.parseFloat(style.borderTopLeftRadius),
+                    Number.parseFloat(style.borderBottomRightRadius),
+                ),
+                width / 2,
+                height / 2,
+            ),
+            cut(width, height, x, y),
             time,
             style.getPropertyValue(`${kinds.animated}press-curve`),
         );

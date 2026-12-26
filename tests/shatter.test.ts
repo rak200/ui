@@ -3,6 +3,7 @@ import { cdp } from 'vitest/browser';
 // The playwright provider is what puts `send` on `CDPSession` — see `tokens.test.ts`.
 import type {} from '@vitest/browser-playwright';
 import { press } from '../src/shatter.js';
+import { escaped } from './escaped.js';
 
 /** A piece as the filter draws it: its region's corner and size, and how far it is moved. */
 type Piece = readonly [x: number, y: number, width: number, height: number, dx: number, dy: number];
@@ -265,6 +266,64 @@ describe('where a press cuts the button', () => {
     );
 });
 
+describe('where a press splits the button', () => {
+    /** A button of 100px by 40px that splits rather than shatters. */
+    async function splitting(): Promise<HTMLButtonElement> {
+        const button = await mount(100, 40);
+        button.style.setProperty('--ui-fx-press', 'split');
+
+        return button;
+    }
+
+    it.each([
+        ['up and the right one down', 0.25, -1],
+        ['down and the right one up', 0.5, 1],
+    ])(
+        'cuts it in two where the pointer struck it, 2px apart, the left half a pixel %s',
+        async (_way, chance, slide) => {
+            vi.spyOn(Math, 'random').mockReturnValue(chance);
+            const button = await splitting();
+
+            pointer(button, 40, 7, true);
+
+            // Each reaches 66px past the button: 4rem, and its own 2px.
+            expect(pieces(button)).toEqual([
+                [-68, -66 + slide, 106, 172, -2, slide],
+                [42, -66 - slide, 126, 172, 2, -slide],
+            ]);
+        },
+    );
+
+    it.each([
+        ['a quarter of the way in, for a press at its start', 3, 25],
+        ['three quarters of the way in, for one at its end', 98, 75],
+        ['on a whole pixel, for one between two', 40.4, 40],
+    ])('cuts it %s', async (_where, x, cut) => {
+        const button = await splitting();
+
+        pointer(button, x, 20, true);
+
+        const [first, second] = pieces(button);
+
+        expect(first?.[2], 'the left half, and what is past it').toBe(66 + cut);
+        expect(second?.[0], 'the right half, pushed off').toBe(cut + 2);
+    });
+
+    it('cuts it in the middle for Space, and puts it back together once Space comes up', async () => {
+        const button = await splitting();
+        button.focus();
+
+        await key(true);
+
+        expect(pieces(button).map(([, , width]) => width)).toEqual([66 + 50, 50 + 66]);
+
+        await key(false);
+
+        clock(button).finish();
+        await expect.poll(() => tree(button).querySelector('svg')).toBeNull();
+    });
+});
+
 describe('the filter that cuts it', () => {
     it('takes in 4rem round the button and the furthest piece, in its own pixels', async () => {
         const button = await mount(40, 20);
@@ -282,33 +341,52 @@ describe('the filter that cuts it', () => {
         expect(button.style.filter).toBe('url("#ui-break")');
     });
 
-    it('breaks only what the button draws solid, and lays the pieces over its glow', async () => {
+    it('breaks the whole of its box and what is solid past it, and lays the pieces over its glow', async () => {
         const button = await mount(40, 20);
 
         pointer(button, 10, 10, true);
 
         const filter = tree(button).querySelector('filter');
-        const [solid, core, halo] = filter?.children ?? [];
+        const [box, soft, rounded, solid, body, core, halo] = filter?.children ?? [];
         const attributes = (element: Element | undefined): Record<string, string> =>
             Object.fromEntries(
                 [...(element?.attributes ?? [])].map(({ name, value }) => [name, value]),
             );
 
-        expect(solid?.localName).toBe('feComponentTransfer');
+        // Its fill breaks however faint a theme draws it: its box, half a pixel wider each way, then
+        // softened and cut where it is at half its strength, which rounds its corners.
+        expect([box, soft, rounded, solid].map((part) => part?.localName)).toEqual([
+            'feFlood',
+            'feGaussianBlur',
+            'feComponentTransfer',
+            'feComponentTransfer',
+        ]);
+        expect(attributes(box)).toEqual({ x: '-0.5', y: '-0.5', width: '41', height: '21' });
+        expect(attributes(rounded)).toEqual({ result: 'rounded' });
         expect(attributes(solid)).toEqual({ in: 'SourceAlpha', result: 'solid' });
-        expect(attributes(solid?.firstElementChild ?? undefined)).toEqual({
-            type: 'discrete',
-            tableValues: '0 1',
+
+        for (const cut of [rounded, solid]) {
+            expect(attributes(cut?.firstElementChild ?? undefined)).toEqual({
+                type: 'discrete',
+                tableValues: '0 1',
+            });
+        }
+
+        expect(attributes(body)).toEqual({
+            in: 'rounded',
+            in2: 'solid',
+            operator: 'over',
+            result: 'body',
         });
         expect(attributes(core)).toEqual({
             in: 'SourceGraphic',
-            in2: 'solid',
+            in2: 'body',
             operator: 'in',
             result: 'core',
         });
         expect(attributes(halo)).toEqual({
             in: 'SourceGraphic',
-            in2: 'solid',
+            in2: 'body',
             operator: 'out',
             result: 'halo',
         });
@@ -321,6 +399,24 @@ describe('the filter that cuts it', () => {
                 node.getAttribute('in'),
             ),
         ).toEqual(['halo', ...Array.from({ length: 8 }, (_, index) => `piece-${String(index)}`)]);
+    });
+
+    it.each([
+        ['the corners it keeps at its start, joined to others', 40, 20, '6px 0 0 6px', 6],
+        ['the corners it keeps at its end, joined to others', 40, 20, '0 6px 6px 0', 6],
+        ['half its height, for a pill', 40, 20, '99px', 10],
+        ['half its width, for a pill on its end', 20, 40, '99px', 10],
+        ['nothing, for a square one', 40, 20, '0', 0],
+    ])('rounds the box it breaks by %s', async (_case, width, height, radius, rounding) => {
+        const button = await mount(width, height);
+
+        button.style.borderRadius = radius;
+        pointer(button, 10, 10, true);
+
+        const soft = tree(button).querySelector('feGaussianBlur');
+
+        expect(soft?.getAttributeNames()).toEqual(['stdDeviation']);
+        expect(Number(soft?.getAttribute('stdDeviation'))).toBeCloseTo(0.54 * rounding, 6);
     });
 
     it('goes in the shadow root the button is in, hidden and taking no room', async () => {
@@ -529,14 +625,18 @@ describe('a press it leaves alone', () => {
 
     it.each([
         ['a sheet that chose no shatter', '--ui-fx-press', 'none'],
+        ['a name it breaks nothing by', '--ui-fx-press', 'squish'],
         ['the collapse, which took the time to 0.01ms', '--ui-fx-press-time', '0.01ms'],
         ['a host who took the time to nothing', '--ui-fx-press-time', '0s'],
     ])('breaks nothing under %s', async (_where, name, value) => {
         const button = await mount(40, 20);
         button.style.setProperty(name, value);
 
-        pointer(button, 10, 10, true);
+        const thrown = await escaped(() => {
+            pointer(button, 10, 10, true);
+        });
 
+        expect(thrown, 'nothing escaped').toEqual([]);
         expect(tree(button).querySelector('svg')).toBeNull();
     });
 });

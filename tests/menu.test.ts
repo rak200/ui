@@ -4308,7 +4308,9 @@ describe("the button's effects, which the trigger answers as a secondary button 
     it.each([
         ['hover-fill', 'spotlight', ['--ui-fx-follow']],
         ['press-move', 'shatter', ['--ui-fx-press', '--ui-fx-press-time', '--ui-fx-press-curve']],
+        ['press-move', 'split', ['--ui-fx-press', '--ui-fx-press-time', '--ui-fx-press-curve']],
         ['press-fill', 'ripple', ['--ui-fx-ripple-time', '--ui-fx-ripple-curve']],
+        ['press-shadow', 'confetti', ['--ui-fx-throw', '--ui-fx-throw-time']],
         ['press-shadow', 'burst', ['--ui-fx-play-press']],
         ['press-move', 'rubber', ['--ui-fx-play-click']],
     ])(
@@ -4426,6 +4428,21 @@ describe("the button's effects, which the trigger answers as a secondary button 
         } finally {
             window.dispatchEvent(new PointerEvent('pointerup', at));
         }
+    });
+
+    it('throws from the trigger what a press throws, over the panel it opens', async () => {
+        const host = await chosen(fixture, { 'press-shadow': 'sparks' });
+
+        await userEvent.click(control(host));
+
+        const flock = inner(menu(host), '.flock');
+        const [at, box] = [flock, control(host)].map((one) => one.getBoundingClientRect());
+
+        expect(menu(host).open, 'and opens').toBe(true);
+        expect(flock.matches(':popover-open'), 'which leaves it flying').toBe(true);
+        expect(flock.nextElementSibling).toBe(control(host));
+        expect(at?.x).toBeCloseTo((box?.x ?? 0) + (box?.width ?? 0) / 2, 1);
+        expect(at?.y).toBeCloseTo((box?.y ?? 0) + (box?.height ?? 0) / 2, 1);
     });
 
     it('plays on the trigger what a press starts as it lands and as it is let go, and opens', async () => {

@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cdp, page, userEvent } from 'vitest/browser';
 // The playwright provider is what puts `send` on `CDPSession` — see `tokens.test.ts`,
 // which needs the same line for the same reason.
@@ -1806,7 +1806,9 @@ describe("the button's effects, which a link takes as the button does", () => {
     it.each([
         ['hover-fill', 'spotlight', ['--ui-fx-follow']],
         ['press-move', 'shatter', ['--ui-fx-press', '--ui-fx-press-time', '--ui-fx-press-curve']],
+        ['press-move', 'split', ['--ui-fx-press', '--ui-fx-press-time', '--ui-fx-press-curve']],
         ['press-fill', 'ripple', ['--ui-fx-ripple-time', '--ui-fx-ripple-curve']],
+        ['press-shadow', 'sparks', ['--ui-fx-throw', '--ui-fx-throw-time']],
         ['press-shadow', 'burst', ['--ui-fx-play-press']],
         ['press-move', 'rubber', ['--ui-fx-play-click']],
     ])(
@@ -4533,6 +4535,279 @@ describe('the effects a press plays once', () => {
             ]);
         },
     );
+
+    /** What a press can throw out from under the button's edge. */
+    const throws = ['sparks', 'beams', 'confetti', 'fragments'] as const;
+
+    /** Less than an eye sees: lengths and places are kept to 64ths of a pixel, and rounded to one. */
+    const hair = 1 / 32;
+
+    /** The flock a press just threw, held where each particle starts from. */
+    function threw(element: UiButton): readonly HTMLElement[] {
+        strike(element);
+
+        const flock = piece(element, '.flock');
+
+        for (const flight of flock.getAnimations({ subtree: true })) {
+            flight.pause();
+        }
+
+        return [...flock.querySelectorAll('span')];
+    }
+
+    it.each(throws)('throws %s as a press lands, over the time of a flourish', async (effect) => {
+        const element = await chosen({ 'press-shadow': effect });
+        const handed = getComputedStyle(control(element));
+
+        expect(handed.getPropertyValue('--ui-fx-throw')).toBe(effect);
+        expect(handed.getPropertyValue('--ui-fx-throw-time')).toBe('200ms');
+
+        strike(element, 2);
+
+        expect(element.shadowRoot?.querySelector('.flock'), 'the other button').toBeNull();
+
+        strike(element);
+
+        expect(piece(element, '.flock').dataset['thrown']).toBe(effect);
+
+        control(element).click();
+
+        expect(element.shadowRoot?.querySelectorAll('.flock'), 'once a press').toHaveLength(1);
+    });
+
+    it.each(throws)('throws no %s from a button that cannot be used', async (effect) => {
+        for (const markup of [
+            '<ui-button disabled>Save</ui-button>',
+            '<ui-button aria-disabled="true">Save</ui-button>',
+        ]) {
+            const element = await chosen({ 'press-shadow': effect }, markup);
+
+            strike(element);
+
+            expect(element.shadowRoot?.querySelector('.flock'), markup).toBeNull();
+        }
+    });
+
+    it('lays what it throws on its own middle, a box of nothing no pointer finds', async () => {
+        const element = await chosen({ 'press-shadow': 'sparks' });
+        const [first] = threw(element);
+        const flock = piece(element, '.flock');
+        const styles = getComputedStyle(flock);
+        /** How far the flock is from the button's middle. */
+        const off = (): number => {
+            const at = flock.getBoundingClientRect();
+            const box = control(element).getBoundingClientRect();
+
+            return Math.hypot(at.x - box.x - box.width / 2, at.y - box.y - box.height / 2);
+        };
+
+        expect([styles.position, styles.pointerEvents, styles.overflow]).toEqual([
+            'fixed',
+            'none',
+            'visible',
+        ]);
+        expect([flock.offsetWidth, flock.offsetHeight], 'with nothing of its own').toEqual([0, 0]);
+        expect(styles.backgroundColor).toBe('rgba(0, 0, 0, 0)');
+        expect(off(), 'on its middle').toBeLessThan(hair);
+        expect(getComputedStyle(first ?? flock).pointerEvents).toBe('none');
+
+        const spacer = document.createElement('div');
+        spacer.style.height = '300vh';
+        document.body.append(spacer);
+        scrollTo(0, 9);
+        await new Promise<void>((resolve) => {
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    resolve();
+                });
+            });
+        });
+
+        expect(scrollY, 'scrolled').toBe(9);
+        expect(off(), 'and stays there').toBeLessThan(hair);
+        scrollTo(0, 0);
+    });
+
+    it('widens no page and is cut by nothing, thrown from its edge', async () => {
+        const element = await chosen({ 'press-shadow': 'beams' });
+        const holder = element.parentElement;
+
+        holder?.style.setProperty('overflow', 'hidden');
+        element.style.setProperty('position', 'fixed');
+        element.style.setProperty('right', '0');
+
+        const wide = document.documentElement.scrollWidth;
+
+        threw(element);
+
+        expect(piece(element, '.flock').matches(':popover-open'), 'in the top layer').toBe(true);
+        expect(document.documentElement.scrollWidth).toBe(wide);
+        await expectAccessible(holder ?? element);
+    });
+
+    /** Four of the tokens confetti is coloured by, beside the accent, each its own. */
+    const colours = {
+        ...own,
+        '--ui-color-success': 'rgb(0, 255, 0)',
+        '--ui-color-warning': 'rgb(255, 255, 0)',
+    } as const;
+    const [accent, info, success, warning, danger] = [
+        'rgb(0, 0, 255)',
+        'rgb(0, 255, 255)',
+        'rgb(0, 255, 0)',
+        'rgb(255, 255, 0)',
+        'rgb(255, 0, 0)',
+    ];
+
+    it('draws a spark as a round light, one in three of them in the info', async () => {
+        const element = await chosen({ 'press-shadow': 'sparks' });
+        const sparks = threw(element);
+        const tones = [info, accent, accent];
+
+        for (const [index, spark] of sparks.entries()) {
+            const styles = getComputedStyle(spark);
+            const [size = 0] = numbers(spark.style.getPropertyValue('--ui-fx-size'));
+            const [width = 0, height = 0] = numbers(`${styles.width} ${styles.height}`);
+            const tone = tones[index % 3];
+
+            expect(Math.hypot(width - size, height - size), 'its size').toBeLessThan(hair);
+            expect([styles.borderRadius, styles.translate]).toEqual(['50%', '-50% -50%']);
+            expect(styles.backgroundColor).toBe(tone);
+            expect(styles.boxShadow).toBe(`${String(tone)} 0px 0px 6px 1px`);
+        }
+
+        // The first leaves from the button's right, on its edge, wherever its share of the turn
+        // started, and its middle is what is there. A flight counts from the button's size in whole
+        // pixels, which a word's width is not in every font, so the button is given one.
+        vi.spyOn(Math, 'random').mockReturnValue(0);
+
+        const other = await chosen({ 'press-shadow': 'sparks' });
+        control(other).style.width = '120px';
+
+        const [first] = threw(other);
+        const [spark, box] = [first ?? other, control(other)].map((one) =>
+            one.getBoundingClientRect(),
+        );
+
+        vi.restoreAllMocks();
+        expect((spark?.x ?? 0) + (spark?.width ?? 0) / 2).toBeCloseTo(box?.right ?? 0, 1);
+        expect((spark?.y ?? 0) + (spark?.height ?? 0) / 2).toBeCloseTo(
+            (box?.y ?? 0) + (box?.height ?? 0) / 2,
+            1,
+        );
+    });
+
+    it('draws a beam as a line faded in from its tail, which it turns about', async () => {
+        const element = await chosen({ 'press-shadow': 'beams' });
+        const tones = [info, accent, accent];
+
+        for (const [index, beam] of threw(element).entries()) {
+            const styles = getComputedStyle(beam);
+            const [size = 0] = numbers(beam.style.getPropertyValue('--ui-fx-size'));
+            const tone = String(tones[index % 3]);
+
+            expect(
+                Math.abs(Number.parseFloat(styles.width) - size),
+                'as long as it goes',
+            ).toBeLessThan(hair);
+            expect([styles.height, styles.translate, styles.borderRadius]).toEqual([
+                '2px',
+                '0px -50%',
+                '1px',
+            ]);
+            expect(styles.transformOrigin).toMatch(/^0px 1px/);
+            expect(styles.backgroundImage).toBe(
+                `linear-gradient(to right, rgba(0, 0, 0, 0), ${tone} 40%)`,
+            );
+            expect(styles.boxShadow).toBe(`${tone} 0px 0px 4px 0px`);
+        }
+    });
+
+    it('cuts confetti four ways and colours it five, so each comes in each', async () => {
+        const element = await chosen({ 'press-shadow': 'confetti' }, undefined, colours);
+        const tones = [accent, info, success, warning, danger];
+        const kinds = new Set<string>();
+
+        for (const [index, scrap] of threw(element).entries()) {
+            const styles = getComputedStyle(scrap);
+            const [size = 0] = numbers(scrap.style.getPropertyValue('--ui-fx-size'));
+            const [width = 0, height = 0] = numbers(`${styles.width} ${styles.height}`);
+            const triangle = resolved('clip-path', 'polygon(50% 0, 100% 100%, 0 100%)');
+            const [shape, across, down, corner, cut] = (
+                [
+                    ['strip', 1.4, 0.6, '1px', 'none'],
+                    ['square', 1, 1, '0px', 'none'],
+                    ['disc', 1, 1, '50%', 'none'],
+                    ['triangle', 1, 1, '0px', triangle],
+                ] as const
+            )[index % 4] ?? ['', 0, 0, '', ''];
+
+            close(
+                [width / size, height / size].map((part) => Number(part.toFixed(2))),
+                [across, down],
+                shape,
+            );
+            expect([styles.borderRadius, styles.clipPath], shape).toEqual([corner, cut]);
+            expect(styles.backgroundColor, String(index)).toBe(tones[index % 5]);
+            kinds.add(`${shape} ${styles.backgroundColor}`);
+        }
+
+        expect(kinds.size, 'every cut in every colour').toBe(20);
+    });
+
+    it('cuts a fragment to its own outline, some a little lighter or darker', async () => {
+        const element = await chosen({ 'press-shadow': 'fragments' });
+        const tones = ['calc(l + 0.08)', 'calc(l - 0.08)'].map((light) =>
+            resolved('background-color', `oklch(from rgb(0, 0, 255) ${light} c h)`),
+        );
+        const outlines = new Set<string>();
+
+        for (const [index, fragment] of threw(element).entries()) {
+            const styles = getComputedStyle(fragment);
+            const outline = fragment.style.getPropertyValue('--ui-fx-outline');
+
+            expect(numbers(styles.clipPath).length).toBe(numbers(outline).length);
+            expect(numbers(styles.clipPath).length).toBeGreaterThanOrEqual(6);
+            expect(styles.backgroundColor).toBe([...tones, accent][index % 3]);
+            outlines.add(styles.clipPath);
+        }
+
+        expect(outlines.size, 'no two alike').toBe(18);
+    });
+
+    it('hides a particle before it flies and after, so none is left on the button', async () => {
+        const element = await chosen({ 'press-shadow': 'sparks' });
+        const [first] = threw(element);
+
+        expect(getComputedStyle(first ?? element).opacity, 'as it leaves').toBe('1');
+
+        for (const flight of first?.getAnimations() ?? []) {
+            flight.cancel();
+        }
+
+        expect(getComputedStyle(first ?? element).opacity).toBe('0');
+    });
+
+    it.each([
+        ['forced-colors', 'active', 'in forced colours, which would draw each in one colour'],
+        ['prefers-reduced-motion', 'reduce', 'under reduced motion, which takes its time'],
+    ])('throws nothing with %s: %s, %s', async (name, value) => {
+        await cdp().send('Emulation.setEmulatedMedia', { features: [{ name, value }] });
+
+        try {
+            sheet();
+
+            for (const effect of throws) {
+                const element = await chosen({ 'press-shadow': effect }, undefined, {});
+
+                strike(element);
+
+                expect(element.shadowRoot?.querySelector('.flock'), effect).toBeNull();
+            }
+        } finally {
+            await cdp().send('Emulation.setEmulatedMedia', { features: [] });
+        }
+    });
 
     it('leaves nothing on the button once what a press played is over', async () => {
         const element = await chosen({
