@@ -264,6 +264,7 @@ function band(): HTMLSpanElement {
 
     edge.className = 'edge';
     edge.setAttribute('aria-hidden', 'true');
+    edge.append(document.createElement('span'));
 
     return edge;
 }
