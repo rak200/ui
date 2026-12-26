@@ -199,6 +199,10 @@ describe('<ui-progress>', () => {
         await element.updateComplete;
 
         expect(element.matches(':state(indeterminate)')).toBe(true);
+        expect(
+            part(container, '.fill').style.getPropertyValue('--ui-fx-fill'),
+            'and its width goes with it',
+        ).toBe('');
         expect(rendered(container).hasAttribute('value')).toBe(false);
     });
 
