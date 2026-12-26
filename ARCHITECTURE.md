@@ -934,6 +934,14 @@ open.
 **So is the ripple**, a circle the sheet draws and the script starts
 as a press lands, on the time and curve the sheet hands it: a click is over before an effect drawn
 under `:active` could play out, and RFC 0004's S7 measured it cut short.
+**So is what a press plays once**, the heartbeat, the scan, the burst and the rings a press throws
+past the button: the script marks the button, the sheet starts the animation under the mark, and the
+mark goes once what it started is over. **What takes the button from under the pointer waits for the
+click**, the rubber, the flips and the glitch. A click is a press and a release over one element,
+and a button turned edge-on, or narrowed, is no longer under the pointer that pressed it near its
+edge: started as the press landed, a flip lost the click of a quick press there in the three
+engines, and the rubber in Firefox and WebKit — measured. Capturing the pointer keeps a mouse's
+click and loses a finger's, in all three, and turns a release 160px away into a click.
 
 **A table's row is the one place a component draws its effects outside its shadow root**, because
 the rows are the host's, in the host's tree, where `ui-table` already adopts the sheet that styles

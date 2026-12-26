@@ -48,6 +48,7 @@ src/
 ├── next.ts          # the next tip — internal, a tip glided over from the one closed just before
 ├── pagination.ts    # <ui-pagination> — the pages as the library's buttons, and the page asked for
 ├── passage.ts       # a surface's passage in script — internal, its pieces and its grain, one filter
+├── play.ts          # what a press plays once — internal, its mark on the button while it runs
 ├── pointer.ts       # the pointer engine — internal, where the pointer is for the lights that follow it
 ├── popover.ts       # <ui-popover> — the menu's arrangement round any content, a disclosure or a dialog
 ├── progress.ts      # <ui-progress> and <ui-meter> — the platform's element, and a fill of their own

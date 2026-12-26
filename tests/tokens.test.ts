@@ -357,6 +357,62 @@ async function sheen(
 }
 
 /**
+ * What a press's `effect` lays under a button's label where the two meet, resolved in `scheme` under
+ * `palette`: the scan's band where it is lit, over the fill, or the bloom's disc as it starts, under
+ * it. Read off the effect as it plays on a `variant` button with any `attributes` besides.
+ */
+async function thrown(
+    scheme: Scheme,
+    palette: Palette,
+    effect: 'scan' | 'bloom',
+    variant: string,
+    attributes = '',
+): Promise<string> {
+    const moment = effect === 'scan' ? 'press-fill' : 'press-border';
+
+    return under(
+        scheme,
+        palette,
+        `<ui-button variant="${variant}" ${attributes} style="${kinds.choice}${moment}: ${effect}">Save</ui-button>`,
+        (button) => {
+            const root = button.shadowRoot;
+            const control = root?.querySelector('button');
+
+            control?.dispatchEvent(
+                new PointerEvent('pointerdown', { bubbles: true, composed: true, button: 0 }),
+            );
+
+            const wave = root?.querySelector('.wave');
+            const [playing] = (effect === 'scan' ? control : wave)?.getAnimations({
+                subtree: true,
+            }) ?? [undefined];
+
+            if (playing === undefined || wave === null || wave === undefined) {
+                throw new Error(`no ${effect} is playing`);
+            }
+
+            playing.pause();
+            playing.currentTime = 0;
+
+            if (effect === 'scan' && control !== null && control !== undefined) {
+                const { backgroundImage } = getComputedStyle(control, '::after');
+                const [, light = ''] =
+                    /^linear-gradient\(rgba\(0, 0, 0, 0\), (.+), rgba\(0, 0, 0, 0\)\)$/.exec(
+                        backgroundImage,
+                    ) ?? [];
+
+                return Promise.resolve(light);
+            }
+
+            const { boxShadow, opacity } = getComputedStyle(wave);
+            const [light = ''] = /^[a-z]+\([^)]*\)/.exec(boxShadow) ?? [];
+
+            return Promise.resolve(`rgb(from ${light} r g b / ${opacity})`);
+        },
+    );
+}
+
+/**
  * Mounts `markup` under `palette` in `scheme`, with the token sheet, hands its one field or drawn
  * control to `read`, and takes it all away again.
  */
@@ -2441,6 +2497,63 @@ describe('the contrast floors', () => {
                             expect(
                                 contrastRatio(paint(label), layered(swept, under, scheme, palette)),
                             ).toBeGreaterThanOrEqual(4.5);
+                        }
+                    },
+                );
+
+                it.each([
+                    [
+                        'a primary button',
+                        'primary',
+                        '',
+                        ['--ui-color-primary', '--ui-color-primary-hover'],
+                        '--ui-color-primary-contrast',
+                    ],
+                    [
+                        'a danger button',
+                        'danger',
+                        '',
+                        ['--ui-color-danger-button', '--ui-color-danger-button-hover'],
+                        '--ui-color-danger-button-contrast',
+                    ],
+                    [
+                        'a secondary button',
+                        'secondary',
+                        '',
+                        ['--ui-color-surface-control', '--ui-color-hover'],
+                        '--ui-color-text',
+                    ],
+                    [
+                        'a pressed toggle',
+                        'secondary',
+                        'toggle pressed',
+                        ['--ui-color-selected', '--ui-color-selected-hover'],
+                        '--ui-color-selected-contrast',
+                    ],
+                ] as const)(
+                    'keeps the label of %s legible under what a press throws past it',
+                    async (_what, variant, attributes, fills, label) => {
+                        // Over the fill at rest and the one under the pointer, which a scan leaves
+                        // as it was: the band laid over it, and the disc under it, which a fill a
+                        // theme lets the page through shows.
+                        const band = await thrown(scheme, palette, 'scan', variant, attributes);
+                        const disc = await thrown(scheme, palette, 'bloom', variant, attributes);
+                        const text = paint(label);
+
+                        for (const beside of outside(palette, scheme)) {
+                            for (const fill of fills) {
+                                const plain = laid(fill, beside, scheme, palette);
+                                const lit = layered(disc, beside, scheme, palette);
+
+                                expect(
+                                    contrastRatio(text, layered(band, plain, scheme, palette)),
+                                    `the scan over ${fill}`,
+                                ).toBeGreaterThanOrEqual(4.5);
+                                expect(
+                                    contrastRatio(text, laid(fill, lit, scheme, palette)),
+                                    `the bloom under ${fill}`,
+                                ).toBeGreaterThanOrEqual(4.5);
+                            }
                         }
                     },
                 );
