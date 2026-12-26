@@ -32,6 +32,9 @@ document.head.append(style);
 </body>
 ```
 
+A page whose content security policy refuses that `<style>` hands the text to a stylesheet it
+constructs, as [policy.md](policy.md#the-tokens-and-a-theme) shows.
+
 **A theme is opt-in.** `tokenStyleSheet()` never emits one, so a page pays for no theme it does not
 select. The attribute can sit on any element — a theme can be a region of a page rather than the
 whole of it — and the scheme stays yours: a shipped theme renders in both, under whatever

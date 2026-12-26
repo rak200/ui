@@ -646,6 +646,22 @@ leaves to axe the names axe reports. `tests/silence.ts` fails any test on a cons
 not expect, and every story and every example in `docs/` is diagnosed with its log on as it
 mounts, so a component written wrong in either fails the test that mounted it.
 
+## A page's policy refuses no style
+
+**No component writes a `style` attribute.** Under a content security policy whose `style-src`
+leaves out `'unsafe-inline'`, which many sites send, the browser ignores every one, whoever writes
+it, and leaves alone what a script writes through the `style` property. Lit writes a template's
+`style=${…}` as the attribute, and a `styleMap()` too as it is first drawn. So on such a page a
+progress was empty and a slider full until the value changed, the sentence a tip hands its control
+was on the page, and a button broken by the shatter pushed the page down. A template writes an inline
+style with `styled()`, from `src/styled.ts`, and a script through the property. #610
+
+**`tests/policy.test.ts` holds it on a page that has one**, a frame in which every example in `docs/`
+is mounted and anything refused fails the test, because no other test could see it: the suite's own
+page has no policy, and what a component tells a screen reader was right all along. What a policy has
+to allow all the same is images, a tick's and the rain's, and
+[docs/policy.md](docs/policy.md) says so to a page that sends one.
+
 ## Every visual decision is a token
 
 Colour, radius, spacing and motion are CSS custom properties with fallbacks, so a host restyles the

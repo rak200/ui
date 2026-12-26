@@ -23,6 +23,7 @@
  */
 
 import { html, nothing, type TemplateResult } from 'lit';
+import { styled } from './styled.js';
 
 /** The host's half of the contract: enough of `LitElement` to take the text and redraw. */
 interface Described extends HTMLElement {
@@ -77,12 +78,12 @@ const id = 'description';
  * No offsets with the absolute, deliberately: an out-of-flow box with none stays at its
  * static position, so it neither travels nor grows the scrollable area.
  */
-const clipped = [
-    'position:absolute',
-    'inline-size:1px',
-    'block-size:1px',
-    'clip-path:inset(50%)',
-].join(';');
+const clipped = {
+    position: 'absolute',
+    'inline-size': '1px',
+    'block-size': '1px',
+    'clip-path': 'inset(50%)',
+};
 
 /**
  * What makes a trigger's shadow root the thing the browser actually focuses.
@@ -209,6 +210,6 @@ export class Description {
     carrier(): TemplateResult | typeof nothing {
         return this.#sentence === ''
             ? nothing
-            : html`<span id=${id} style=${clipped}>${this.#sentence}</span>`;
+            : html`<span id=${id} ${styled(clipped)}>${this.#sentence}</span>`;
     }
 }

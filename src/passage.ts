@@ -196,10 +196,7 @@ function run(
     cuts += 1;
 
     const id = `ui-${name}-${String(cuts)}`;
-    const holder = made('svg', {
-        'aria-hidden': 'true',
-        style: 'position:absolute;width:0;height:0',
-    });
+    const holder = made('svg', { 'aria-hidden': 'true' });
     const clocks = timings.map((timing) => new Animation(timing, document.timeline));
     const tree = surface.getRootNode();
     const drawn = Object.entries({ filter: `url(#${id})`, ...styles });
@@ -237,6 +234,9 @@ function run(
     };
 
     filter.setAttribute('id', id);
+    // The property, which a page's policy leaves alone where it can refuse the attribute, and an svg
+    // with no size of its own takes 300 by 150 — src/styled.ts. #610
+    holder.style.cssText = 'position:absolute;width:0;height:0';
     holder.append(filter);
     (tree instanceof ShadowRoot ? tree : document.body).append(holder);
 

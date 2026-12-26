@@ -1,6 +1,6 @@
 import { LitElement, css, html, nothing, unsafeCSS, type TemplateResult } from 'lit';
-import { styleMap } from 'lit/directives/style-map.js';
 import { reference } from './reference.js';
+import { styled } from './styled.js';
 
 /**
  * How long the indeterminate band takes to cross the track, and the spinner to turn once, in
@@ -102,9 +102,9 @@ function share(value: number, min: number, max: number): number {
     return max > min ? Math.min(1, Math.max(0, (value - min) / (max - min))) : 0;
 }
 
-/** The fill's width for a share, as the fill reads it. */
-function width(part: number): Readonly<Record<string, string>> {
-    return { '--ui-fx-fill': `${String(part * 100)}%` };
+/** The fill's width for a share, as the fill reads it, and none written where there is no share. */
+function width(part: number | null): Readonly<Record<string, string>> {
+    return { '--ui-fx-fill': part === null ? '' : `${String(part * 100)}%` };
 }
 
 /**
@@ -317,7 +317,7 @@ export class UiProgress extends LitElement {
                 <span
                     class="fill"
                     aria-hidden="true"
-                    style=${styleMap(value === null ? {} : width(share(value, 0, max)))}
+                    ${styled(width(value === null ? null : share(value, 0, max)))}
                 ></span>
             </div>
         `;
@@ -460,7 +460,7 @@ export class UiMeter extends LitElement {
                 <span
                     class="fill ${region(value, low, high, optimum)}"
                     aria-hidden="true"
-                    style=${styleMap(width(share(value, min, max)))}
+                    ${styled(width(share(value, min, max)))}
                 ></span>
             </div>
         `;

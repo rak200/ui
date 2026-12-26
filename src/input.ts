@@ -16,6 +16,7 @@ import { Description } from './description.js';
 import { kept, restored } from './state.js';
 import { implicit } from './submit.js';
 import { announcement, UiOption } from './select.js';
+import { styled } from './styled.js';
 
 /**
  * What a styled native control looks like, which both elements share.
@@ -1071,8 +1072,8 @@ export class UiTextarea extends UiTextField {
     rows = '';
 
     /**
-     * The least height the rows ask for, written on the control, or nothing where there are no
-     * rows to read.
+     * The least height the rows ask for, written on the control, or an empty string where there are
+     * no rows to read.
      *
      * Under `field-sizing: content` the platform reads `rows` for nothing: measured in Chromium
      * 153, Firefox 155 and WebKit 26.5, an empty box of four rows was drawn one line tall. So the
@@ -1080,14 +1081,14 @@ export class UiTextarea extends UiTextField {
      * and its border, never below the sheet's. An engine without `field-sizing` reads the
      * attribute as it always has, and draws the same height.
      */
-    #least(): string | typeof nothing {
+    #least(): string {
         const rows = Number.parseInt(this.rows, 10);
         const space = String(reference('--ui-space'));
 
         // The border is the 1px each side the shared sheet draws.
         return Number.isNaN(rows)
-            ? nothing
-            : `min-block-size: max(${String(least)}, calc(${String(rows)}lh + ${space} * 2 + 2px))`;
+            ? ''
+            : `max(${String(least)}, calc(${String(rows)}lh + ${space} * 2 + 2px))`;
     }
 
     /** A native `<textarea>`, in the frame every text control shares. */
@@ -1103,7 +1104,7 @@ export class UiTextarea extends UiTextField {
                 minlength=${attribute(this.minlength)}
                 maxlength=${attribute(this.maxlength)}
                 rows=${attribute(this.rows)}
-                style=${this.#least()}
+                ${styled({ 'min-block-size': this.#least() })}
                 ?required=${this.required}
                 ?disabled=${this.matches(':disabled')}
                 ?readonly=${this.readonly}

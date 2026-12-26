@@ -156,10 +156,7 @@ function crack(
     const room =
         4 * Number.parseFloat(getComputedStyle(document.documentElement).fontSize) +
         Math.max(...plan.map((shard) => Math.max(Math.abs(shard.dx), Math.abs(shard.dy))));
-    const holder = made('svg', {
-        'aria-hidden': 'true',
-        style: 'position:absolute;width:0;height:0',
-    });
+    const holder = made('svg', { 'aria-hidden': 'true' });
     const filter = made('filter', {
         id: 'ui-break',
         filterUnits: 'userSpaceOnUse',
@@ -220,6 +217,9 @@ function crack(
         }
     };
 
+    // No room in the page, written as the property: a page's policy can refuse the attribute, and an
+    // svg with no size of its own takes 300 by 150 — src/styled.ts. #610
+    holder.style.cssText = 'position:absolute;width:0;height:0';
     solid.append(made('feFuncA', { type: 'discrete', tableValues: '0 1' }));
     merge.prepend(made('feMergeNode', { in: 'halo' }));
     filter.append(solid, core, halo, ...pieces.map(({ offset }) => offset), merge);
