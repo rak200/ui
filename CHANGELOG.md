@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.9.13](https://github.com/rak200/ui/compare/0.9.12...0.9.13) (2026-12-26)
+
+
+### Features
+
+* **button,menu:** a press can play twelve more effects, named by a choice or a theme's taste ([#611](https://github.com/rak200/ui/issues/611)) ([c72451b](https://github.com/rak200/ui/commit/c72451bcd3c543bd1e098d0b1498e6cbdcef7b41))
+* **button,menu:** a press can split the button, or throw sparks, beams, confetti or fragments ([#615](https://github.com/rak200/ui/issues/615)) ([9633274](https://github.com/rak200/ui/commit/96332741be604a490aee56da0b599559f8c66def))
+
+
+### Bug Fixes
+
+* **button,menu:** a tap near the edge is no longer lost while the press lets go ([#614](https://github.com/rak200/ui/issues/614)) ([8f08b63](https://github.com/rak200/ui/commit/8f08b635d44f0da3dc5ded501902fec76414b8f6))
+* **effects:** a press near the edge of a link or a menu's trigger is no longer lost ([#606](https://github.com/rak200/ui/issues/606)) ([993efcb](https://github.com/rak200/ui/commit/993efcbdce452f7c50f0d1eb0c9e2bac93b6636d))
+* every component is drawn whole on a page whose policy refuses inline styles ([#612](https://github.com/rak200/ui/issues/612)) ([ba74e26](https://github.com/rak200/ui/commit/ba74e266eb95a6dda03d82f1aaf3355d0c540502))
+
+
+### Performance Improvements
+
+* **effects:** a component reads each moment's choice once, and its effects ask for what it read ([#603](https://github.com/rak200/ui/issues/603)) ([c538a37](https://github.com/rak200/ui/commit/c538a37a101bd5174d86cd3717afdb174b31a5cb))
+
 ## [0.9.12](https://github.com/rak200/ui/compare/0.9.11...0.9.12) (2026-12-25)
 
 
