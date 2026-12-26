@@ -688,7 +688,7 @@ export class UiButton extends LitElement {
                           ></span>`
                         : nothing
                 }
-                <span class="edge" aria-hidden="true"></span>
+                <span class="edge" aria-hidden="true"><span></span></span>
             </${tag}>
             ${this.#description.carrier()}
         `;

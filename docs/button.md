@@ -436,10 +436,10 @@ ui-button {
 pointer resting on it changes nothing the focus chose for, since a reader who came by the keyboard
 may have left the pointer where it was. **A press is drawn over both**, and lands at once, as the
 pressed colour does; letting go runs each effect back, the squeeze along `--ui-easing-emphasis`,
-which springs past its rest. Drawn smaller, the button still answers over the whole of its box at
-rest, so a pointer that pressed its edge clicks it as it lets go. The shadow under the pointer is
-drawn only where the pointer can hover, so a tap on a touch screen leaves none behind. A disabled
-button draws no effect.
+which springs past its rest. Drawn smaller, and until it is back to its size, the button still
+answers over the whole of its box at rest, so a pointer or a finger that pressed its edge clicks it
+as it lets go. The shadow under the pointer is drawn only where the pointer can hover, so a tap on a
+touch screen leaves none behind. A disabled button draws no effect.
 
 **A theme's glow under the pointer is that moment's answer from before effects existed**, so any
 choice for the pointer's shadow takes its place and the glow the button rests with stays: under

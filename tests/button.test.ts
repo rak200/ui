@@ -3229,31 +3229,56 @@ describe("the effects Glass's taste names", () => {
         );
     });
 
+    /** A button wide and tall enough for a press to take pixels from each side, on `effect`. */
+    async function roomy(effect: string, time: string): Promise<UiButton> {
+        const style = document.createElement('style');
+        style.textContent =
+            'ui-button::part(button) { box-sizing: border-box; width: 300px; height: 100px; }';
+        document.body.append(style);
+        const element = await mount('<ui-button>Save</ui-button>');
+        element.style.setProperty('--ui-motion-press-move', effect);
+        element.style.setProperty('--ui-duration-effect', time);
+        element.style.setProperty('--ui-duration-flourish', time);
+
+        return element;
+    }
+
+    /** What the button answers over as it is drawn smaller: the one element its band's span holds. */
+    function reach(element: UiButton): HTMLElement {
+        const found = element.shadowRoot?.querySelector<HTMLElement>('.edge > span');
+
+        if (found === null || found === undefined) {
+            throw new Error('the button has nothing to answer over');
+        }
+
+        return found;
+    }
+
+    /** What is hit that far in from the left, the right, the top and the bottom of `box`. */
+    function around(element: UiButton, box: DOMRect, inset: number): readonly (Element | null)[] {
+        const [across, down] = [box.left + box.width / 2, box.top + box.height / 2];
+
+        return [
+            [box.left + inset, down] as const,
+            [box.right - inset, down] as const,
+            [across, box.top + inset] as const,
+            [across, box.bottom - inset] as const,
+        ].map(([x, y]) => element.shadowRoot?.elementFromPoint(x, y) ?? null);
+    }
+
     it.each(['squish', 'spring'])(
         'goes on answering over its box at rest while the %s holds it smaller, and no further',
         async (effect) => {
-            const style = document.createElement('style');
-            style.textContent =
-                'ui-button::part(button) { box-sizing: border-box; width: 300px; height: 100px; }';
-            document.body.append(style);
-            const element = await still();
-            element.style.setProperty('--ui-motion-press-move', effect);
-
+            const element = await roomy(effect, '0s');
             const button = inner(element);
-            const edge = element.shadowRoot?.querySelector('.edge');
+            const frame = reach(element);
             const box = button.getBoundingClientRect();
-            const [across, down] = [box.left + box.width / 2, box.top + box.height / 2];
-            /** Whether the frame answers that far in from the button's left, right, top and bottom. */
             const answers = (inset: number): readonly boolean[] =>
-                [
-                    [box.left + inset, down] as const,
-                    [box.right - inset, down] as const,
-                    [across, box.top + inset] as const,
-                    [across, box.bottom - inset] as const,
-                ].map(([x, y]) => element.shadowRoot?.elementFromPoint(x, y) === edge);
+                around(element, box, inset).map((hit) => hit === frame);
 
             // Before the press too, which WebKit ends when it puts something new under the pointer.
             expect(answers(1), 'at rest').toEqual([true, true, true, true]);
+            expect(frame.getClientRects(), 'a box, for Firefox to hand it a touch').toHaveLength(1);
 
             await press(button, true);
 
@@ -3262,6 +3287,42 @@ describe("the effects Glass's taste names", () => {
             );
             expect(answers(1), 'a pixel in').toEqual([true, true, true, true]);
             expect(answers(-1), 'a pixel out').toEqual([false, false, false, false]);
+        },
+    );
+
+    it.each(['squish', 'spring'])(
+        'goes on answering over it as the %s lets it back, which Safari does before a tap has ended',
+        async (effect) => {
+            const element = await roomy(effect, '10s');
+            const button = inner(element);
+            const box = button.getBoundingClientRect();
+
+            await press(button, true);
+            await press(button, false);
+
+            const back = [button, reach(element)].flatMap((one) =>
+                one
+                    .getAnimations()
+                    .filter(
+                        (animation) =>
+                            animation instanceof CSSTransition &&
+                            animation.transitionProperty === 'scale',
+                    ),
+            );
+
+            expect(back, 'the button and what it answers over').toHaveLength(2);
+
+            for (const time of [0, 400, 900, 1700, 5000]) {
+                for (const one of back) {
+                    one.pause();
+                    one.currentTime = time;
+                }
+
+                expect(
+                    around(element, box, 1).map((hit) => button.contains(hit)),
+                    `${String(time)}ms on its way`,
+                ).toEqual([true, true, true, true]);
+            }
         },
     );
 

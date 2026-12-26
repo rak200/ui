@@ -17,8 +17,9 @@
  * of `primary` or `secondary` — a danger button's carries the primary's, beside one of its own that
  * hands the primary's rules the danger's names — laid out against itself and a stacking context of its own, with the
  * `::before` a theme's glow is drawn on and an `::after` under the label that carries the edge; a
- * `<span class="edge">` in the control, for the edge's band and for what a press that draws the
- * control smaller goes on answering over; and the scripts bound as `ui-button` binds them —
+ * `<span class="edge">` in the control, for the edge's band, with an empty `<span>` in it, for what
+ * a press that draws the control smaller goes on answering over; and the scripts bound as
+ * `ui-button` binds them —
  * `arrive()` to its focus, {@link pressed} to its `pointerdown` and `keydown` and {@link clicked} to
  * its `click`, the control handed to `follow()` as it is drawn — with `watch()` called as it
  * connects. The sheet comes after the component's own, which it is drawn over where the two weigh
@@ -560,6 +561,16 @@ export function buttonEffects(
         .edge {
             display: contents;
             border-radius: inherit;
+            transition: inherit;
+        }
+
+        /* The second of them, out of the button's layout and with nothing to answer over until an
+           effect gives it a size. An element rather than the span's ::after: Firefox hands a touch
+           to no element that has no box, and generated content's touches are its element's. */
+        .edge > span {
+            position: absolute;
+            border-radius: inherit;
+            transition: inherit;
         }
 
         /* edge: a band on the edge from its outer side in, lit where the pointer is nearest and as
@@ -771,27 +782,28 @@ export function buttonEffects(
             }
         }
 
-        /* Drawn smaller, the button goes on answering over its box at rest until the press is let
-           go: a frame over what the squeeze takes from each side, as much larger than the button as
-           the press draws it smaller, so it stays where it is on the page. Without it, a pointer
+        /* Drawn smaller, the button goes on answering over its box at rest until it is back to its
+           size: a frame over what the squeeze takes from each side, as much larger than the button
+           as the press draws it smaller, so it stays where it is on the page. Without it, a pointer
            that pressed near the edge lets go over the element round the button, from where no
            browser follows a link or opens the panel a trigger names: 2% in from each side for the
            squish and 5% for the spring, measured in the three engines. A frame rather than a cover,
            so what the button holds keeps the pointer; and there at rest too, since WebKit ends a
            press that puts something new under the pointer, measured. A sliver wider than what the
-           squeeze takes, so no gap opens between the two. */
+           squeeze takes, so no gap opens between the two.
+
+           It comes back as the button does, on the transition it inherits from it: WebKit ends a
+           tap's press before it says where the finger was lifted, so a frame that came back at once
+           left the button smaller than it, and the click went to the element round them. */
         @container ${squeezed} {
             ${control}${usable}:active {
                 scale: var(--ui-fx-squeeze);
             }
 
-            ${control}${usable} .edge::after {
+            ${control}${usable} .edge > span {
                 --ui-fx-strip: calc(50.5% - 50% * var(--ui-fx-squeeze));
 
-                content: '';
-                position: absolute;
                 inset: -1px;
-                border-radius: inherit;
                 clip-path: polygon(
                     evenodd,
                     0 0,
@@ -807,8 +819,8 @@ export function buttonEffects(
                 );
             }
 
-            ${control}${usable}:active .edge::after {
-                inset: calc(50% - (50% + 1px) / var(--ui-fx-squeeze));
+            ${control}${usable}:active .edge > span {
+                scale: calc(1 / var(--ui-fx-squeeze));
             }
         }
 
