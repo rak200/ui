@@ -4474,6 +4474,19 @@ describe("the button's effects, which the trigger answers as a secondary button 
         expect(edge.getAttribute('aria-hidden')).toBe('true');
     });
 
+    it('goes on answering over its box at rest while a press holds the trigger smaller', async () => {
+        const host = await chosen(fixture, { 'press-move': 'spring' }, stilled);
+        const button = trigger(menu(host));
+        const box = button.getBoundingClientRect();
+
+        await press(button, true);
+
+        expect(getComputedStyle(button).scale, 'held smaller').toBe('0.9');
+        expect(
+            menu(host).shadowRoot?.elementFromPoint(box.left + 1, box.top + box.height / 2),
+        ).toBe(inner(menu(host), '.edge > span'));
+    });
+
     it("answers Glass's taste on the trigger: a light inside at the focus, a spring and a ripple", async () => {
         const style = document.createElement('style');
         style.textContent = tokenStyleSheet() + themeStyleSheet(glass);
