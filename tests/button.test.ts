@@ -3443,25 +3443,69 @@ describe("the effects Glass's taste names", () => {
         expect(getComputedStyle(inner(element), '::after').backgroundPosition).toBe('50% 0px');
     });
 
-    it('draws the sheen in the accent moved off the label, a primary its own and a secondary the text', async () => {
-        const element = await mount('<ui-button>Save</ui-button>');
-        element.style.setProperty('--ui-motion-focus-fill', 'shimmer');
-        element.style.setProperty('--ui-color-accent', 'rgb(0, 0, 255)');
-        element.style.setProperty('--ui-color-primary-contrast', 'rgb(255, 255, 255)');
+    it.each([
+        ['a primary', '<ui-button>Save</ui-button>', '--ui-color-primary', '--ui-color-accent'],
+        [
+            'a danger button',
+            '<ui-button variant="danger">Delete</ui-button>',
+            '--ui-color-danger-button',
+            '--ui-color-danger',
+        ],
+        [
+            'a pressed toggle',
+            '<ui-button toggle pressed>Bold</ui-button>',
+            '--ui-color-selected',
+            '--ui-color-accent',
+        ],
+    ] as const)(
+        'lights %s in what shows on the colour it is filled with, and in that colour once it is filled apart',
+        async (_what, markup, own, accent) => {
+            const element = await mount(markup);
+            const light = (): string =>
+                resolved(
+                    'color',
+                    getComputedStyle(inner(element)).getPropertyValue('--ui-fx-sheen'),
+                );
 
-        const sheen = getComputedStyle(inner(element)).getPropertyValue('--ui-fx-sheen');
-        const probe = document.createElement('div');
-        probe.style.color = sheen;
-        document.body.append(probe);
+            // Each kind's own name, and the other kinds', which are not read for it.
+            const others = [
+                '--ui-color-primary',
+                '--ui-color-danger-button',
+                '--ui-color-selected',
+            ].filter((name) => name !== own);
 
-        // A white label's far pole is black: a fifth of it in the blue, at half strength.
-        const expected = document.createElement('div');
-        expected.style.color =
-            'rgb(from color-mix(in oklab, rgb(0, 0, 255), black 20%) r g b / 0.5)';
-        document.body.append(expected);
+            for (const name of others) {
+                element.style.setProperty(name, 'rgb(200, 200, 200)');
+            }
 
-        expect(getComputedStyle(probe).color).toBe(getComputedStyle(expected).color);
-    });
+            for (const name of ['--ui-color-accent', '--ui-color-danger']) {
+                element.style.setProperty(
+                    name,
+                    name === accent ? 'rgb(0, 0, 255)' : 'rgb(120, 200, 120)',
+                );
+            }
+
+            // Blue's states darken, under a white label with no room to spare.
+            expect(light(), 'filled with it').toBe('color(srgb-linear 0 0 0 / 0.36)');
+
+            // A white label's far pole is black: a fifth of it in the blue, at half strength.
+            const moved = resolved(
+                'color',
+                'rgb(from color-mix(in oklab, rgb(0, 0, 255), black 20%) r g b / 0.5)',
+            );
+
+            element.style.setProperty(own, 'rgb(200, 200, 200)');
+            element.style.setProperty(`${own}-contrast`, 'rgb(255, 255, 255)');
+
+            expect(light(), 'filled apart').toBe(moved);
+
+            for (const name of others) {
+                element.style.removeProperty(name);
+            }
+
+            expect(light(), 'whatever fills the other kinds').toBe(moved);
+        },
+    );
 
     it('sweeps nothing under reduced motion: one round, and no time to take', async () => {
         await cdp().send('Emulation.setEmulatedMedia', {
@@ -3548,6 +3592,14 @@ describe("the effects Glass's taste names", () => {
         expect(getComputedStyle(inner(element), '::after').backgroundImage).toMatch(
             /^radial-gradient\(64px at 30px 10px, .+ \/ 0\.24\), rgba\(0, 0, 0, 0\)\)$/,
         );
+
+        // A slate's label is white with room to give, so its light is 0.15 of the white it lightens to.
+        element.style.setProperty('--ui-color-accent', '#334155');
+
+        expect(
+            getComputedStyle(inner(element), '::after').backgroundImage,
+            'no stronger than the label can take',
+        ).toMatch(/ \/ 0\.15\), rgba\(0, 0, 0, 0\)\)$/);
     });
 
     it('casts a shadow away from the pointer, as strong as the pointer is near', async () => {
@@ -3727,7 +3779,7 @@ describe("the effects Glass's taste names", () => {
     );
 
     it('spreads the same circle from where the pointer came in, where the pointer chose it', async () => {
-        const element = await followed({ 'hover-fill': 'ripple' }, 30, 10);
+        const element = await followed({ 'hover-fill': 'ripple', 'press-fill': 'none' }, 30, 10);
         const box = inner(element).getBoundingClientRect();
 
         inner(element).dispatchEvent(
@@ -3754,34 +3806,41 @@ describe("the effects Glass's taste names", () => {
         expect(backgroundImage).toContain('at 0% 25%');
     });
 
-    it("spreads a circle of the sheen's light from where it was pressed, on the layer under the label", async () => {
-        const element = await followed({ 'press-fill': 'ripple' }, 30, 10);
-        element.style.setProperty('--ui-easing-enter', 'linear');
-        element.style.setProperty('--ui-color-accent', 'rgb(0, 0, 255)');
-        element.style.setProperty('--ui-color-primary-contrast', 'rgb(255, 255, 255)');
+    it.each([
+        ['a secondary', '<ui-button variant="secondary">Cancel</ui-button>', '', 0.32],
+        ['a primary', '<ui-button>Save</ui-button>', '', 0.36],
+        ['a primary filled apart', '<ui-button>Save</ui-button>', 'rgb(200, 200, 200)', 0.5],
+    ] as const)(
+        "spreads a circle of %s's light from where it was pressed, on the layer under the label",
+        async (_what, markup, fill, strength) => {
+            const element = await followed({ 'press-fill': 'ripple' }, 30, 10, markup);
+            element.style.setProperty('--ui-easing-enter', 'linear');
+            element.style.setProperty('--ui-color-accent', 'rgb(0, 0, 255)');
+            element.style.setProperty('--ui-color-primary', fill);
 
-        struck(element, 30, 10);
-        held(element, 0);
+            struck(element, 30, 10);
+            held(element, 0);
 
-        const sheen = getComputedStyle(inner(element)).getPropertyValue('--ui-fx-sheen');
-        const light = (strength: number): string =>
-            resolved('color', `rgb(from ${sheen} r g b / ${String(strength)})`);
-        const layer = getComputedStyle(inner(element), '::after');
+            const sheen = getComputedStyle(inner(element)).getPropertyValue('--ui-fx-sheen');
+            const light = (alpha: number): string =>
+                resolved('color', `rgb(from ${sheen} r g b / ${String(alpha)})`);
+            const layer = getComputedStyle(inner(element), '::after');
 
-        expect(layer.backgroundImage, 'a point, a third as strong as the sheen').toBe(
-            `radial-gradient(circle at 30% 25%, ${light(0.32)} 0%, rgba(0, 0, 0, 0) calc(0% + 1px))`,
-        );
-        expect(layer.backgroundRepeat).toBe('no-repeat');
+            expect(layer.backgroundImage, 'a point').toBe(
+                `radial-gradient(circle at 30% 25%, ${light(strength)} 0%, rgba(0, 0, 0, 0) calc(0% + 1px))`,
+            );
+            expect(layer.backgroundRepeat).toBe('no-repeat');
 
-        held(element, 260);
+            held(element, 260);
 
-        expect(
-            getComputedStyle(inner(element), '::after').backgroundImage,
-            'halfway to the farthest corner, and half as strong',
-        ).toBe(
-            `radial-gradient(circle at 30% 25%, ${light(0.16)} 50%, rgba(0, 0, 0, 0) calc(50% + 1px))`,
-        );
-    });
+            expect(
+                getComputedStyle(inner(element), '::after').backgroundImage,
+                'halfway to the farthest corner, and half as strong',
+            ).toBe(
+                `radial-gradient(circle at 30% 25%, ${light(strength / 2)} 50%, rgba(0, 0, 0, 0) calc(50% + 1px))`,
+            );
+        },
+    );
 
     it('draws the circle over the spotlight, whose light it adds to', async () => {
         const element = await followed(
@@ -4288,6 +4347,39 @@ describe('the effects that play once', () => {
         },
     );
 
+    it('puts out the circle the arrival is spreading where a press goes to the pressed colour', async () => {
+        const element = await chosen({ 'hover-fill': 'ripple' });
+        const layer = getComputedStyle(control(element), '::after');
+
+        arrive(element);
+
+        const circle = layer.backgroundImage;
+
+        expect(circle, 'spreading').toMatch(/^radial-gradient\(circle/);
+
+        strike(element);
+
+        expect(names(element)).toEqual(['ui-unlit']);
+        expect(layer.backgroundImage, 'put out').toBe('none');
+
+        // As long as a whole circle takes, so the one the press found spreading is over first.
+        for (const { effect } of control(element).getAnimations({ subtree: true })) {
+            if (effect?.getComputedTiming().duration !== 0) {
+                expect(effect?.getComputedTiming().duration).toBeCloseTo(200, 3);
+            }
+        }
+
+        const alone = await chosen({ 'hover-fill': 'ripple', 'press-fill': 'none' });
+
+        arrive(alone);
+        strike(alone);
+
+        expect(
+            getComputedStyle(control(alone), '::after').backgroundImage,
+            'left spreading by a press that leaves the fill alone',
+        ).toMatch(/^radial-gradient\(circle/);
+    });
+
     it("goes on with the arrival's ring under a press's, and never starts it over after that", async () => {
         const element = await chosen(
             { 'hover-border': 'explode', 'press-border': 'explode' },
@@ -4492,7 +4584,10 @@ describe('the effects that play once', () => {
         'crosses a button %ipx tall with a band %ipx tall of its sheen, a tenth weaker, from above it to below it',
         async (tall, band) => {
             // The spotlight is drawn on the layer the band crosses, and steps aside for it.
-            const element = await chosen({ 'press-fill': 'scan', 'hover-fill': 'spotlight' });
+            const element = await chosen(
+                { 'press-fill': 'scan', 'hover-fill': 'spotlight' },
+                '<ui-button variant="secondary">Cancel</ui-button>',
+            );
             element.style.setProperty('--ui-easing-state', 'linear');
             control(element).style.cssText =
                 `box-sizing: content-box; min-height: 0; padding-block: 0; height: ${String(tall)}px`;

@@ -807,19 +807,21 @@ a button's under its label, which holds the mark at 5.82:1 or more where over it
 over, and an off thumb fell from 3:1 to 1.06:1 under any band.
 
 **An effect is one colour on every component**, within a theme and a scheme: a shadow, a light under
-the pointer or a glow is on a field, a card and a toast what it is on the button beside them, and how
-far it reaches is what follows the size of what draws it. `tests/effects.test.ts` reads each off every
-sheet that draws it, so one that drifts fails there. A component departs from that where its contrast
-asks it to, or what it is does. A fill that is the accent or the danger takes a hover colour of its
-own, and a light moved off it. A table's row takes a veil of the text, since the hover colour was too
+the pointer or a glow is on a field, a card and a toast what it is on the button beside them, and
+how far it reaches is what follows the size of what draws it. `tests/effects.test.ts` reads each off
+every sheet that draws it, so one that drifts fails there. A component departs from that where its
+contrast asks it to, or what it is does. A fill that is the accent or the danger takes a hover
+colour of its own, and a light moved off it: on a button white or black, whichever way that hover
+colour goes, since the accent moved a fifth of the way to a pole stood no more than 1.15:1 off it,
+and 1.01 off Matrix's green. A table's row takes a veil of the text, since the hover colour was too
 near a stripe. And **a card takes less of the button's light**, since what is written on it is its
 host's: as strong as a button sweeps it, the light took the card's muted text to 2.12:1, and the
 halo, which everything a card holds inherits, would ring a light label on a fill of its own in the
 card's colour. Two thirds of what a button takes under the pointer leaves every shipped palette's
-text and muted text at 4.5:1 in the dark. In the light scheme the light darkens the ground, where the
-muted text has nothing to spare, so the card takes its tint there. It takes its tint over glass too:
-on Glass's own dark page two thirds of the light moved a card by 1.16:1, and the tint, at least 0.6
-opaque over a glass that lets the page through, moves it by 1.34:1 in the light's own colour.
+text and muted text at 4.5:1 in the dark. In the light scheme the light darkens the ground, where
+the muted text has nothing to spare, so the card takes its tint there. It takes its tint over glass
+too: on Glass's own dark page two thirds of the light moved a card by 1.16:1, and the tint, at least
+0.6 opaque over a glass that lets the page through, moves it by 1.34:1 in the light's own colour.
 
 **A surface is raised as a button is**, on a button's drop at twice its size. RFC 0004's prototype
 raised the card and the toast on a near black drop on a dark page, so they darkened the page there,
