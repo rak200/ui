@@ -1,6 +1,6 @@
 import { LitElement, css, html, unsafeCSS, type CSSResult, type TemplateResult } from 'lit';
 import { Description } from './description.js';
-import { buttonEffects, clicked, panelEffects, pressed, type Panel } from './effects.js';
+import { buttonEffects, clicked, entered, panelEffects, pressed, type Panel } from './effects.js';
 import { cover, follow } from './pointer.js';
 import { reference } from './reference.js';
 import { arrive, watch } from './ring.js';
@@ -238,7 +238,8 @@ function slot(name = ''): HTMLSlotElement {
  * adopted set's geometry on the adopted set's grid, so it reads as one of them, and it
  * turns over when the menu opens because a caret that never moves says nothing.
  */
-function caret(): SVGSVGElement {
+function caret(): HTMLSpanElement {
+    const box = document.createElement('span');
     const mark = document.createElementNS(svgNS, 'svg');
     const stroke = document.createElementNS(svgNS, 'path');
 
@@ -251,8 +252,10 @@ function caret(): SVGSVGElement {
     // The name is the trigger's own text; a mark repeating it is a second thing to hear.
     mark.setAttribute('aria-hidden', 'true');
     mark.append(stroke);
+    box.className = 'caret';
+    box.append(mark);
 
-    return mark;
+    return box;
 }
 
 /**
@@ -473,7 +476,15 @@ export class UiMenu extends LitElement {
            label's line: half of what the line has to spare over the caret goes above it and
            half below, as the toast and the button centre an icon, so a face whose line is
            shorter than the caret does not make the trigger taller than the button it is drawn
-           as — Matrix's took it to 38px beside a 36px button, measured. */
+           as — Matrix's took it to 38px beside a 36px button, measured. In a box of its own, as
+           large, which lays its turn flat: src/effects.ts keeps the depth of what a trigger turning
+           over holds, and half the caret, turning over in it, went behind the trigger's fill —
+           measured. */
+            .caret {
+                display: flex;
+                flex: none;
+            }
+
             svg {
                 flex: none;
                 margin-block: calc((1lh - ${reference('--ui-icon-size')}) / 2);
@@ -965,6 +976,7 @@ export class UiMenu extends LitElement {
         trigger.className = 'secondary';
         trigger.addEventListener('focus', arrive);
         follow(trigger);
+        trigger.addEventListener('pointerenter', entered);
         trigger.addEventListener('pointerdown', pressed);
         trigger.addEventListener('keydown', pressed);
         trigger.addEventListener('click', clicked);

@@ -49,7 +49,7 @@ src/
 ├── pagination.ts    # <ui-pagination> — the pages as the library's buttons, and the page asked for
 ├── particles.ts     # what a press throws — internal, a flock flown from the button in the top layer
 ├── passage.ts       # a surface's passage in script — internal, its pieces and its grain, one filter
-├── play.ts          # what a press plays once — internal, its mark on the button while it runs
+├── play.ts          # what plays once — internal, its mark on the button while it runs
 ├── pointer.ts       # the pointer engine — internal, where the pointer is for the lights that follow it
 ├── popover.ts       # <ui-popover> — the menu's arrangement round any content, a disclosure or a dialog
 ├── progress.ts      # <ui-progress> and <ui-meter> — the platform's element, and a fill of their own
@@ -57,7 +57,7 @@ src/
 ├── rain.ts          # the scrim's rain — internal, falling code drawn on a canvas in the accent
 ├── reach.ts         # whether the keys reach an element — internal, read off its kind
 ├── ring.ts          # the focus ring the page flies — internal, the one popover laid in the page
-├── ripple.ts        # the press's ripple — internal, a circle the sheet draws and a press starts
+├── ripple.ts        # the ripple — internal, a circle the sheet draws, from a press or the pointer
 ├── shatter.ts       # the press's shatter and split — internal, a filter over the button it breaks
 ├── stack.ts         # the toaster's stack — internal, how its toasts spring into their place
 ├── start.ts         # where the focus starts — internal, in a dialog or a popover that takes it in

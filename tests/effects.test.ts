@@ -6,6 +6,7 @@ import type {} from '@vitest/browser-playwright';
 import {
     buttonEffects,
     controlEffects,
+    entered,
     fieldEffects,
     panelEffects,
     pressed,
@@ -109,24 +110,89 @@ describe("a button's effects", () => {
         expect(getComputedStyle(control).translate).toBe(translate);
     });
 
-    it('breaks a button and spreads its ripple through one listener, where its sheet chose both', () => {
+    /**
+     * A plain button 100px by 40px, handed `values` as a sheet hands them to its control, with the
+     * listeners `ui-button` binds for the pointer's arrival and for a press.
+     */
+    function bound(values: Readonly<Record<string, string>>): HTMLButtonElement {
         const control = document.createElement('button');
         control.style.cssText =
             'display: block; box-sizing: border-box; width: 100px; height: 40px; margin: 20px 0 0 30px';
 
-        for (const [name, value] of [
-            ['--ui-fx-press', 'shatter'],
-            ['--ui-fx-press-time', '240ms'],
-            ['--ui-fx-press-curve', 'linear'],
-            ['--ui-fx-ripple-time', '520ms'],
-            ['--ui-fx-ripple-curve', 'linear'],
-        ] as const) {
+        for (const [name, value] of Object.entries(values)) {
             control.style.setProperty(name, value);
         }
 
+        control.addEventListener('pointerenter', entered);
         control.addEventListener('pointerdown', pressed);
+        control.addEventListener('keydown', pressed);
         document.body.append(control);
 
+        return control;
+    }
+
+    /** What a sheet hands a button whose ripple and whose effects that play once start at both. */
+    const both = {
+        '--ui-fx-ripple-enter': '300ms',
+        '--ui-fx-ripple-press': '520ms',
+        '--ui-fx-ripple-curve': 'linear',
+        '--ui-fx-play-enter': '240ms',
+        '--ui-fx-play-press': '240ms',
+    } as const;
+
+    /** The marks the scripts leave on a control for its sheet. */
+    function marks(control: HTMLElement): readonly string[] {
+        return control
+            .getAttributeNames()
+            .filter((name) => name.startsWith('data-'))
+            .sort();
+    }
+
+    it.each(['mouse', 'pen'])(
+        'spreads the ripple and plays what the arrival starts as a %s comes in',
+        (pointerType) => {
+            const control = bound(both);
+
+            control.dispatchEvent(new PointerEvent('pointerenter', { pointerType }));
+
+            expect(marks(control)).toEqual(['data-enter', 'data-ripple']);
+        },
+    );
+
+    it.each([
+        ['a finger, which arrives only to press', { pointerType: 'touch' }],
+        ['a pointer that comes in pressed', { pointerType: 'mouse', buttons: 1 }],
+    ])('starts nothing for %s', (_what, how) => {
+        const control = bound(both);
+
+        control.dispatchEvent(new PointerEvent('pointerenter', how));
+
+        expect(marks(control)).toEqual([]);
+    });
+
+    it.each([
+        ["the pointer's other button", new PointerEvent('pointerdown', { button: 2 })],
+        ['another key', new KeyboardEvent('keydown', { key: 'a' })],
+        [
+            'a key held down, which repeats',
+            new KeyboardEvent('keydown', { key: ' ', repeat: true }),
+        ],
+    ])('starts nothing for a press that does not land: %s', (_what, event) => {
+        const control = bound(both);
+
+        control.dispatchEvent(event);
+
+        expect(marks(control)).toEqual([]);
+    });
+
+    it('breaks a button and spreads its ripple through one listener, where its sheet chose both', () => {
+        const control = bound({
+            '--ui-fx-press': 'shatter',
+            '--ui-fx-press-time': '240ms',
+            '--ui-fx-press-curve': 'linear',
+            '--ui-fx-ripple-press': '520ms',
+            '--ui-fx-ripple-curve': 'linear',
+        });
         const box = control.getBoundingClientRect();
         const at = { clientX: box.left + 30, clientY: box.top + 10 };
 

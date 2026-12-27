@@ -4309,10 +4309,12 @@ describe("the button's effects, which the trigger answers as a secondary button 
         ['hover-fill', 'spotlight', ['--ui-fx-follow']],
         ['press-move', 'shatter', ['--ui-fx-press', '--ui-fx-press-time', '--ui-fx-press-curve']],
         ['press-move', 'split', ['--ui-fx-press', '--ui-fx-press-time', '--ui-fx-press-curve']],
-        ['press-fill', 'ripple', ['--ui-fx-ripple-time', '--ui-fx-ripple-curve']],
+        ['press-fill', 'ripple', ['--ui-fx-ripple-press', '--ui-fx-ripple-curve']],
         ['press-shadow', 'confetti', ['--ui-fx-throw', '--ui-fx-throw-time']],
         ['press-shadow', 'burst', ['--ui-fx-play-press']],
         ['press-move', 'rubber', ['--ui-fx-play-click']],
+        ['hover-fill', 'ripple', ['--ui-fx-ripple-enter', '--ui-fx-ripple-curve']],
+        ['hover-move', 'rubber', ['--ui-fx-play-enter']],
     ])(
         'hands the scripts what a secondary button hands them, where %s is %s',
         async (moment, effect, names) => {
@@ -4445,8 +4447,12 @@ describe("the button's effects, which the trigger answers as a secondary button 
         expect(at?.y).toBeCloseTo((box?.y ?? 0) + (box?.height ?? 0) / 2, 1);
     });
 
-    it('plays on the trigger what a press starts as it lands and as it is let go, and opens', async () => {
-        const host = await chosen(fixture, { 'press-border': 'bloom', 'press-move': 'rubber' });
+    it('plays on the trigger what starts as the pointer arrives, as a press lands and as it is let go, and opens', async () => {
+        const host = await chosen(fixture, {
+            'hover-shadow': 'burst',
+            'press-border': 'bloom',
+            'press-move': 'rubber',
+        });
         const target = control(host);
         const playing = (): readonly string[] =>
             [target, ...(menu(host).shadowRoot?.querySelectorAll('.wave') ?? [])]
@@ -4454,21 +4460,51 @@ describe("the button's effects, which the trigger answers as a secondary button 
                 .filter((animation) => animation instanceof CSSAnimation)
                 .map(({ animationName }) => animationName);
 
+        target.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
+
+        expect(playing(), 'as the pointer arrives').toEqual(['ui-hover-burst']);
+
         target.dispatchEvent(
             new PointerEvent('pointerdown', { bubbles: true, composed: true, button: 0 }),
         );
 
-        expect(playing(), 'as it lands').toEqual(['ui-bloom']);
+        expect(playing(), 'as it lands').toEqual(['ui-hover-burst', 'ui-bloom']);
         expect(target.previousElementSibling?.className, 'under the trigger').toBe('wave');
 
         target.click();
 
-        expect(playing(), 'as it is let go').toEqual(['ui-rubber', 'ui-bloom']);
+        expect(playing(), 'as it is let go').toEqual(['ui-hover-burst', 'ui-rubber', 'ui-bloom']);
 
         await settle();
 
         expect(menu(host).open).toBe(true);
         await expectAccessible(host);
+    });
+
+    it('turns the caret over in a box as large, which keeps it flat on a trigger turning in depth', async () => {
+        const host = await chosen(fixture, { 'hover-move': 'flip-vertical' });
+        const target = control(host);
+        const mark = inner(menu(host), 'svg');
+        const box = inner(menu(host), '.caret');
+        const { marginTop, marginBottom } = getComputedStyle(mark);
+
+        expect(box.parentElement).toBe(target);
+        expect(mark.parentElement).toBe(box);
+        expect(box.getBoundingClientRect().width).toBeCloseTo(
+            mark.getBoundingClientRect().width,
+            1,
+        );
+        expect(box.getBoundingClientRect().height).toBeCloseTo(
+            mark.getBoundingClientRect().height +
+                Number.parseFloat(marginTop) +
+                Number.parseFloat(marginBottom),
+            1,
+        );
+
+        target.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
+
+        expect(getComputedStyle(target).transformStyle, 'the trigger').toBe('preserve-3d');
+        expect(getComputedStyle(box).transformStyle, 'and the box').toBe('flat');
     });
 
     it.each([

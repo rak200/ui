@@ -866,3 +866,4 @@ entrances take their direction from `data-side`, so retiring it touches both.
 | 5    | [#603](https://github.com/rak200/ui/pull/603) | each moment's choice read once by the component, its effects asking for what it read    |
 | 5    | [#611](https://github.com/rak200/ui/pull/611) | a press on a button: twelve more effects, each played once as it lands or on its click  |
 | 5    | [#615](https://github.com/rak200/ui/pull/615) | a press on a button: split in two, or throwing sparks, beams, confetti or fragments     |
+| 5    | [#616](https://github.com/rak200/ui/pull/616) | the pointer arriving on a button: twelve of a press's effects, each once an arrival     |

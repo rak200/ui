@@ -1,30 +1,31 @@
 /**
- * What a press plays once — RFC 0004's: an effect started at its moment, and over when it is,
- * whatever the press does after it.
+ * What plays once — RFC 0004's: an effect started at its moment, and over when it is, whatever the
+ * pointer or the press does after it.
  *
- * **A sheet cannot start one alone.** What it draws under `:active` goes when the press does, and a
- * click is over in about 100ms — RFC 0004's S7 — so the control is marked from here, its sheet
+ * **A sheet cannot start one alone.** What it draws under `:hover` or `:active` goes when they do,
+ * and a click is over in about 100ms — RFC 0004's S7 — so the control is marked from here, its sheet
  * declares each effect's animation under the mark, and the mark goes once everything it started is
  * over. What moves, how far and on which token stay the sheet's, so the collapse reaches them.
  *
- * **Two moments, each with a mark of its own.** `data-press`, as the press lands, for what leaves
- * the control under the pointer. And `data-click`, as the press is let go, on the click it made, for
- * what takes the control from under the pointer: turned edge-on as the press lands, a control is not
- * there for the pointer that lets go, so the click falls on the element round it, from where no
- * browser follows a link or opens the panel a trigger names — measured in the three engines, by a
- * mouse and by a finger. Holding the pointer on the control, which the platform calls capture, saves
- * a mouse's click and loses a finger's, and clicks a button let go of far outside it.
+ * **Three moments, each with a mark of its own.** `data-enter`, as the pointer arrives. `data-press`,
+ * as a press lands, for what leaves the control under the pointer. And `data-click`, as the press is
+ * let go, on the click it made, for what takes the control from under the pointer: turned edge-on as
+ * the press lands, a control is not there for the pointer that lets go, so the click falls on the
+ * element round it, from where no browser follows a link or opens the panel a trigger names —
+ * measured in the three engines, by a mouse and by a finger. Holding the pointer on the control,
+ * which the platform calls capture, saves a mouse's click and loses a finger's, and clicks a button
+ * let go of far outside it.
  *
  * **What a sheet has no way to is done for it.** It cannot measure, so the control's size is handed
  * over in `--ui-fx-width` and `--ui-fx-height`, for a turn as deep as the side it turns and a circle
  * as wide as the control. And nothing in a control is drawn under the control's own fill, so an
  * empty span is laid before it, `.wave`, under the moment's mark and for as long as it plays.
  *
- * **The sheet decides, and this only reads.** A component declares `--ui-fx-play-press` and
- * `--ui-fx-play-click` on its control, under the query of each effect that moment starts, while it
- * can be used. So it plays exactly what the sheet chose, and nothing in an engine without style
- * queries; under reduced motion the time is the collapse's 0.01ms, and nothing plays, where one
- * frame of a turn begun edge-on would blink the control away.
+ * **The sheet decides, and this only reads.** A component declares `--ui-fx-play-enter`,
+ * `--ui-fx-play-press` and `--ui-fx-play-click` on its control, under the query of each effect that
+ * moment starts, while it can be used. So it plays exactly what the sheet chose, and nothing in an
+ * engine without style queries; under reduced motion the time is the collapse's 0.01ms, and nothing
+ * plays, where one frame of a turn begun edge-on would blink the control away.
  *
  * Internal — it is not re-exported from `src/index.ts`.
  */
@@ -36,6 +37,7 @@ const collapsed = 0.01;
 
 /** The span each control's moment last laid, so one started over leaves the mark to the next. */
 const laid = {
+    enter: new WeakMap<HTMLElement, HTMLElement>(),
     press: new WeakMap<HTMLElement, HTMLElement>(),
     click: new WeakMap<HTMLElement, HTMLElement>(),
 } as const;
@@ -52,10 +54,11 @@ export function landed(event: PointerEvent | KeyboardEvent): boolean {
 }
 
 /**
- * Plays, from the start, what the control's sheet starts at that moment: `press` as one lands,
- * `click` as it is let go. A moment that comes while its last is still playing starts it over.
+ * Plays, from the start, what the control's sheet starts at that moment: `enter` as the pointer
+ * arrives, `press` as a press lands, `click` as it is let go. A moment that comes while its last is
+ * still playing starts it over.
  */
-export function play(control: HTMLElement, moment: 'press' | 'click'): void {
+export function play(control: HTMLElement, moment: 'enter' | 'press' | 'click'): void {
     const time = getComputedStyle(control).getPropertyValue(`${kinds.animated}play-${moment}`);
 
     if (!(milliseconds(time) > collapsed)) {

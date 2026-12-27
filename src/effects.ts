@@ -20,10 +20,10 @@
  * `<span class="edge">` in the control, for the edge's band, with an empty `<span>` in it, for what
  * a press that draws the control smaller goes on answering over; and the scripts bound as
  * `ui-button` binds them —
- * `arrive()` to its focus, {@link pressed} to its `pointerdown` and `keydown` and {@link clicked} to
- * its `click`, the control handed to `follow()` as it is drawn — with `watch()` called as it
- * connects. The sheet comes after the component's own, which it is drawn over where the two weigh
- * the same.
+ * `arrive()` to its focus, {@link entered} to its `pointerenter`, {@link pressed} to its
+ * `pointerdown` and `keydown` and {@link clicked} to its `click`, the control handed to `follow()` as
+ * it is drawn — with `watch()` called as it connects. The sheet comes after the component's own,
+ * which it is drawn over where the two weigh the same.
  *
  * Internal — it is not re-exported from `src/index.ts`.
  */
@@ -184,6 +184,262 @@ const ripple = css`radial-gradient(
 )`;
 
 /**
+ * How long each effect that plays once plays, and along which curve: what follows its name in an
+ * animation, whichever moment plays it.
+ */
+const runs = {
+    heartbeat: css`calc(${reference('--ui-duration-effect')} * 1.5) ${reference('--ui-easing-state')}`,
+    rubber: css`
+        ${reference('--ui-duration-flourish')} linear
+    `,
+    flip: css`calc(${reference('--ui-duration-flourish')} * 1.5) ${reference('--ui-easing-enter')}`,
+    glitch: css`
+        ${reference('--ui-duration-effect')} linear
+    `,
+    /** What crosses the button, or leaves it slowly. */
+    crossing: css`
+        ${reference('--ui-duration-flourish')} ${reference('--ui-easing-state')}
+    `,
+    /** What leaves the button at speed. */
+    leaving: css`
+        ${reference('--ui-duration-flourish')} ${reference('--ui-easing-enter')}
+    `,
+} as const;
+
+/**
+ * The frames of what plays once on the button itself or on a layer of it, each for every moment that
+ * plays it, under a name of that moment's own: an element matches an animation by its name, so under
+ * one name a press that starts what the pointer's arrival is still playing goes on from where that
+ * was, rather than from its start — measured for RFC 0004.
+ */
+const frames = {
+    /** heartbeat: two beats outward, the second smaller. */
+    heartbeat: css`
+        0%,
+        28%,
+        70%,
+        100% {
+            scale: 1;
+        }
+
+        14% {
+            scale: 1.24;
+        }
+
+        42% {
+            scale: 1.18;
+        }
+    `,
+    /** rubber: stretched and squashed by turns, each less than the last, like something soft that was
+     *  hit. */
+    rubber: css`
+        0%,
+        100% {
+            scale: 1 1;
+        }
+
+        30% {
+            scale: 1.25 0.75;
+        }
+
+        40% {
+            scale: 0.75 1.25;
+        }
+
+        50% {
+            scale: 1.15 0.85;
+        }
+
+        65% {
+            scale: 0.95 1.05;
+        }
+
+        75% {
+            scale: 1.05 0.95;
+        }
+    `,
+    /**
+     * flip-vertical and flip-horizontal: turned in from edge-on, top over bottom or side over side,
+     * swinging past its face and back, less each time, until it settles. The ring, a theme's glow and
+     * the edge are the button's, so they turn with it. As deep as ten times the side that turns, which
+     * src/play.ts hands over: at one depth for every button, a wide one turning side over side came at
+     * the reader three times its own height — measured for RFC 0004.
+     */
+    vertical: css`
+        from {
+            transform: perspective(calc(var(--ui-fx-height) * 10)) rotateX(90deg);
+        }
+
+        40% {
+            transform: perspective(calc(var(--ui-fx-height) * 10)) rotateX(-20deg);
+        }
+
+        70% {
+            transform: perspective(calc(var(--ui-fx-height) * 10)) rotateX(10deg);
+        }
+
+        90% {
+            transform: perspective(calc(var(--ui-fx-height) * 10)) rotateX(-5deg);
+        }
+
+        to {
+            transform: perspective(calc(var(--ui-fx-height) * 10)) rotateX(0deg);
+        }
+    `,
+    horizontal: css`
+        from {
+            transform: perspective(calc(var(--ui-fx-width) * 10)) rotateY(90deg);
+        }
+
+        40% {
+            transform: perspective(calc(var(--ui-fx-width) * 10)) rotateY(-20deg);
+        }
+
+        70% {
+            transform: perspective(calc(var(--ui-fx-width) * 10)) rotateY(10deg);
+        }
+
+        90% {
+            transform: perspective(calc(var(--ui-fx-width) * 10)) rotateY(-5deg);
+        }
+
+        to {
+            transform: perspective(calc(var(--ui-fx-width) * 10)) rotateY(0deg);
+        }
+    `,
+    /** glitch: the button jumps, and its label splits into the danger and the info, RFC 0004's glitch
+     *  colours, as an icon's does. */
+    glitch: css`
+        0%,
+        100% {
+            transform: none;
+        }
+
+        20% {
+            transform: translate(-4px, 2px) skewX(-5deg);
+            text-shadow: 2px -2px ${reference('--ui-color-danger')};
+        }
+
+        40% {
+            transform: translate(4px, -2px) skewX(5deg);
+            text-shadow: -2px 2px ${reference('--ui-color-info')};
+        }
+
+        60% {
+            transform: translate(-2px, -2px) skewX(0deg);
+        }
+
+        80% {
+            transform: translate(2px, 2px) skewX(3deg);
+        }
+    `,
+    /** scan: a thin band of light across the button from above it to below it, two fifths of its height
+     *  and never more than a rem. */
+    scan: css`
+        from {
+            background: ${beam} 0 -1rem / 100% min(40%, 1rem) no-repeat;
+        }
+
+        to {
+            background: ${beam} 0 calc(100% + 1rem) / 100% min(40%, 1rem) no-repeat;
+        }
+    `,
+    /** burst: the focus's light, thrown twice as far. */
+    burst: css`
+        from {
+            box-shadow: 0 0 0 0 rgb(from ${reference('--ui-color-accent')} r g b / 0.8);
+        }
+
+        to {
+            box-shadow: 0 0 30px 20px rgb(from ${reference('--ui-color-accent')} r g b / 0);
+        }
+    `,
+    /** pulse: a ring of the accent leaving the edge and fading. */
+    pulse: css`
+        from {
+            box-shadow: 0 0 0 0 rgb(from ${reference('--ui-color-accent')} r g b / 0.5);
+        }
+
+        to {
+            box-shadow: 0 0 0 12px rgb(from ${reference('--ui-color-accent')} r g b / 0);
+        }
+    `,
+    /** explode: a ring from the edge out to 3rem, blurring further as it goes. Gone by nine tenths: the
+     *  last tenth only brings the blur back down. */
+    explode: css`
+        from {
+            outline-offset: -4px;
+            opacity: 1;
+            filter: blur(4px);
+        }
+
+        40% {
+            opacity: 0.85;
+        }
+
+        90% {
+            opacity: 0;
+            filter: blur(16px);
+        }
+
+        to {
+            outline-offset: 3rem;
+            opacity: 0;
+            filter: blur(0);
+        }
+    `,
+} as const;
+
+/**
+ * The explode's ring as it is drawn on the edge's layer, whose band is put away while it flies. One
+ * list for both moments: with a rule for each, a press's ring cancelled the arrival's, which started
+ * over once the press's was gone.
+ */
+const ring = css`
+    content: '';
+    background: none;
+    -webkit-mask: none;
+    mask: none;
+    outline: 8px solid ${reference('--ui-color-accent')};
+    opacity: 0;
+    animation: var(--ui-fx-run-hover-ring, none), var(--ui-fx-run-press-ring, none);
+`;
+
+/**
+ * The shockwave's line, on the dot laid under the button. Cut out where the button stands, so the
+ * line comes from behind a fill that lets the page through as from behind any other. Uncut, it took
+ * the label of a toggle pressed on Glass to 2.87:1, where the bloom's disc, less than half as strong,
+ * leaves it 5.49 or more.
+ */
+const shockwave = css`
+    clip-path: polygon(
+        evenodd,
+        -100vmax -100vmax,
+        100vmax -100vmax,
+        100vmax 100vmax,
+        -100vmax 100vmax,
+        -100vmax -100vmax,
+        calc(50% - var(--ui-fx-width) / 2) calc(50% - var(--ui-fx-height) / 2),
+        calc(50% + var(--ui-fx-width) / 2) calc(50% - var(--ui-fx-height) / 2),
+        calc(50% + var(--ui-fx-width) / 2) calc(50% + var(--ui-fx-height) / 2),
+        calc(50% - var(--ui-fx-width) / 2) calc(50% + var(--ui-fx-height) / 2),
+        calc(50% - var(--ui-fx-width) / 2) calc(50% - var(--ui-fx-height) / 2)
+    );
+    outline: 2px solid ${reference('--ui-color-accent')};
+    animation: ui-shockwave ${runs.leaving};
+`;
+
+/**
+ * The span a button goes on answering over while a move takes the button from under the pointer: the
+ * whole of its box, and that move undone, whichever moment plays it.
+ */
+const still = css`
+    inset: -1px;
+    clip-path: none;
+    animation: var(--ui-fx-run-hover-still, none), var(--ui-fx-run-press-still, none);
+`;
+
+/**
  * The spotlight over a field: the button's over a surface, as strong as `--ui-fx-light` says, which
  * comes with the pointer. What the field writes in the muted text takes some of the text in under it.
  */
@@ -237,6 +493,19 @@ const fieldMoves = [
 ] as const;
 
 /**
+ * The pointer arriving on a button: spreads its ripple and plays what the arrival starts, wherever
+ * its sheet chose either. Bound to the button's `pointerenter`, which each engine sends once as the
+ * pointer arrives, whatever the button holds — measured. A finger arrives only to press, and a
+ * pointer that comes in pressed is in the middle of a press or of a drag, so neither plays anything.
+ */
+export function entered(event: PointerEvent): void {
+    if (event.pointerType !== 'touch' && event.buttons === 0) {
+        spread(event, 'enter');
+        play(event.currentTarget as HTMLElement, 'enter');
+    }
+}
+
+/**
  * A press on a button: breaks it, spreads its ripple, plays what a press's landing starts and
  * throws what it throws, wherever its sheet chose any of them. One listener for them all, bound to
  * the button's `pointerdown` and `keydown`, since a template binds one listener to an event.
@@ -249,11 +518,11 @@ export function pressed(event: PointerEvent | KeyboardEvent): void {
     }
 
     press(event);
-    spread(event);
 
     if (landed(event)) {
         const control = event.currentTarget as HTMLElement;
 
+        spread(event, 'press');
         play(control, 'press');
         scatter(control);
     }
@@ -306,6 +575,7 @@ export function buttonEffects(
      */
     const { drawn, reads, chosen } = choices(component, [
         'hover-fill',
+        'hover-move',
         'hover-shadow',
         'hover-border',
         'focus-ring',
@@ -325,12 +595,14 @@ export function buttonEffects(
     const pointerTint = unsafeCSS(drawn('hover-fill', 'tint'));
 
     /**
-     * Where the pointer leaves the fill as it rests: `none`, and the spotlight, whose light is the
-     * pointer's answer in the hover colour's place. Parenthesised whole, so it can be joined to another
-     * condition by `and`.
+     * Where the pointer leaves the fill as it rests: `none`, and the spotlight, the ripple and the
+     * scan, whose light is the pointer's answer in the hover colour's place. Parenthesised whole, so
+     * it can be joined to another condition by `and`.
      */
     const pointerRest = unsafeCSS(
-        `(${['none', 'spotlight'].map((effect) => drawn('hover-fill', effect)).join(' or ')})`,
+        `(${['none', 'spotlight', 'ripple', 'scan']
+            .map((effect) => drawn('hover-fill', effect))
+            .join(' or ')})`,
     );
 
     /** Where the fill at the focus is the hover colour. */
@@ -345,23 +617,28 @@ export function buttonEffects(
         `(${['none', 'ripple', 'scan'].map((effect) => drawn('press-fill', effect)).join(' or ')})`,
     );
 
+    /** Where a press goes to the pressed colour, with the arrival's band perhaps still crossing. */
+    const outshone = unsafeCSS(`${drawn('hover-fill', 'scan')} and (not ${String(pressRest)})`);
+
     /**
      * Where a choice for the pointer's shadow takes the place of the glow a theme lights a button
      * with under the pointer, which is that moment's answer from before effects existed: `none`
      * among them, since `none` is nothing.
      */
     const pointerShadow = unsafeCSS(
-        ['none', 'raise', 'glow', 'cast']
+        ['none', 'raise', 'glow', 'cast', 'burst']
             .map((effect) => drawn('hover-shadow', effect))
             .join(' or '),
     );
 
     /**
-     * Where the edge under the pointer is left as it rests: `none`, and the edge, whose band is the
-     * pointer's answer in the place of the edge a theme gives the pointer.
+     * Where the edge under the pointer is left as it rests: `none`, and the edge and the rings, whose
+     * band and light are the pointer's answer in the place of the edge a theme gives the pointer.
      */
     const pointerBorder = unsafeCSS(
-        ['none', 'edge'].map((effect) => drawn('hover-border', effect)).join(' or '),
+        ['none', 'edge', 'pulse', 'explode', 'shockwave', 'bloom']
+            .map((effect) => drawn('hover-border', effect))
+            .join(' or '),
     );
 
     /** Where a press draws the button smaller. */
@@ -369,9 +646,55 @@ export function buttonEffects(
         ['squish', 'spring'].map((effect) => drawn('press-move', effect)).join(' or '),
     );
 
+    /** Where a press spreads a circle from where it lands, or the pointer from where it comes in. */
+    const rippling = unsafeCSS(
+        [drawn('press-fill', 'ripple'), drawn('hover-fill', 'ripple')].join(' or '),
+    );
+
+    /** Where the pointer's arrival plays once, but for the rings below, and for the ripple. */
+    const arriving = unsafeCSS(
+        [
+            drawn('hover-fill', 'scan'),
+            drawn('hover-move', 'heartbeat'),
+            drawn('hover-move', 'rubber'),
+            drawn('hover-move', 'flip-vertical'),
+            drawn('hover-move', 'flip-horizontal'),
+            drawn('hover-move', 'glitch'),
+            drawn('hover-shadow', 'burst'),
+            drawn('hover-border', 'pulse'),
+        ].join(' or '),
+    );
+
+    /** Where the pointer's arrival throws a ring out past the button. */
+    const ringing = unsafeCSS(
+        ['explode', 'shockwave', 'bloom']
+            .map((effect) => drawn('hover-border', effect))
+            .join(' or '),
+    );
+
+    /** Where a move that takes the button from under the pointer is chosen for `moment`. */
+    const taken = (moment: 'hover-move' | 'press-move'): string =>
+        ['rubber', 'flip-vertical', 'flip-horizontal', 'glitch']
+            .map((effect) => drawn(moment, effect))
+            .join(' or ');
+
+    /** Where one of them is a turn in depth. */
+    const turned = (moment: 'hover-move' | 'press-move'): string =>
+        ['flip-vertical', 'flip-horizontal'].map((effect) => drawn(moment, effect)).join(' or ');
+
     /** Where a press throws a circle out from under the button. */
     const circled = unsafeCSS(
         ['shockwave', 'bloom'].map((effect) => drawn('press-border', effect)).join(' or '),
+    );
+
+    /** Where the pointer's arrival or a press does. */
+    const circling = unsafeCSS(
+        [
+            drawn('hover-border', 'shockwave'),
+            drawn('hover-border', 'bloom'),
+            drawn('press-border', 'shockwave'),
+            drawn('press-border', 'bloom'),
+        ].join(' or '),
     );
 
     /** Where a press breaks the button, and puts it back together once let go. */
@@ -647,17 +970,29 @@ export function buttonEffects(
             }
         }
 
-        /* ripple: a circle spread once from where the press landed, which src/ripple.ts starts as
-           it lands. The sheet decides and the script only reads: the time and curve on a button
-           that can be used, so a host's own time reaches the circle and the collapse takes it to
-           nothing — a flourish's, on the curve an arrival takes. While the circle spreads it is the
-           picture on the layer under the label, in the place of the shimmer's sweep, which runs on
-           underneath and shows again once it is over; and over the spotlight, whose light and the
-           circle's stay inside the sheen's strength together, so the label keeps its 4.5:1 under
-           both as under the sheen. After the shimmer and the spotlight, which it outranks there. */
+        /* ripple: a circle spread once from where the press landed, or from where the pointer came
+           in, which src/ripple.ts starts there and then. The sheet decides and the script only
+           reads: the time and curve on a button that can be used, so a host's own time reaches the
+           circle and the collapse takes it to nothing — a flourish's, on the curve an arrival
+           takes. While the circle spreads it is the picture on the layer under the label, in the
+           place of the shimmer's sweep, which runs on underneath and shows again once it is over;
+           and over the spotlight, whose light and the circle's stay inside the sheen's strength
+           together, so the label keeps its 4.5:1 under both as under the sheen. After the shimmer
+           and the spotlight, which it outranks there. */
         @container ${unsafeCSS(drawn('press-fill', 'ripple'))} {
             ${control}${usable} {
-                --ui-fx-ripple-time: ${reference('--ui-duration-flourish')};
+                --ui-fx-ripple-press: ${reference('--ui-duration-flourish')};
+            }
+        }
+
+        @container ${unsafeCSS(drawn('hover-fill', 'ripple'))} {
+            ${control}${usable}:where(:not(:focus-visible)) {
+                --ui-fx-ripple-enter: ${reference('--ui-duration-flourish')};
+            }
+        }
+
+        @container ${rippling} {
+            ${control}${usable} {
                 --ui-fx-ripple-curve: ${reference('--ui-easing-enter')};
             }
 
@@ -836,22 +1171,35 @@ export function buttonEffects(
             }
         }
 
-        /* What a press plays once, to its own end whatever the press does after it: src/play.ts
-           marks the button as the press lands and as it is let go, and takes each mark off once
+        /* What plays once, to its own end whatever comes after it: src/play.ts marks the button as
+           the pointer arrives, as a press lands and as it is let go, and takes each mark off once
            what it started is over. Each effect hands the script a duration it reads no other way,
            under the moment that starts it, while the button can be used: the choice, and the
            collapse, which takes it to nothing.
 
-           One list for all of them, since an element plays one, with what the focus started first,
-           which goes on from where it was as the mark comes and goes. The lights are added to the
-           shadow the button has rather than written over it, so what the pointer, the focus or the
-           press itself gave it stays under them; and they are the button's, so they are drawn at
-           the size a press holds it at. */
-        ${control}:is([data-press], [data-click]) {
+           One list for all of them, since an element plays one: what the focus started first, then
+           the pointer's, then the press's, which is drawn over both. Each goes on from where it was
+           as the marks of the others come and go. The lights are added to the shadow the button has
+           rather than written over it, so what the pointer, the focus or the press itself gave it
+           stays under them; and they are the button's, so they are drawn at the size a press holds
+           it at. */
+        ${control}:is([data-enter], [data-press], [data-click]) {
             animation:
-                var(--ui-fx-run-focus-shadow, none), var(--ui-fx-run-press-move, none),
-                var(--ui-fx-run-press-shadow, none), var(--ui-fx-run-press-border, none);
-            animation-composition: replace, replace, add, add;
+                var(--ui-fx-run-focus-shadow, none), var(--ui-fx-run-hover-move, none),
+                var(--ui-fx-run-hover-shadow, none), var(--ui-fx-run-hover-border, none),
+                var(--ui-fx-run-press-move, none), var(--ui-fx-run-press-shadow, none),
+                var(--ui-fx-run-press-border, none);
+            animation-composition: replace, replace, add, add, replace, add, add;
+        }
+
+        /* On the layer under the label, drawn by the frames alone, so what that layer draws
+           otherwise — the shimmer's sweep, which runs on underneath, and the spotlight — steps aside
+           while a band crosses and is there again once it has: two lights at once would take the
+           label under its 4.5:1. */
+        ${control}:is([data-enter], [data-press])::after {
+            animation:
+                var(--ui-fx-run-focus-fill, none), var(--ui-fx-run-hover-fill, none),
+                var(--ui-fx-run-press-fill, none);
         }
 
         /* The span src/play.ts lays before the button while a moment plays, for what is drawn under
@@ -862,261 +1210,363 @@ export function buttonEffects(
             pointer-events: none;
         }
 
-        /* heartbeat: two beats outward, the second smaller, as the press lands: the button only
-           grows, so it stays under the pointer that pressed it. */
+        /* The pointer's arrival: what a press plays, played as the pointer comes in. The focus wins,
+           so nothing plays on a button the reader can see the focus on. */
+        @container ${arriving} {
+            ${control}${usable}:where(:not(:focus-visible)) {
+                --ui-fx-play-enter: ${reference('--ui-duration-effect')};
+            }
+        }
+
+        @container ${unsafeCSS(drawn('hover-move', 'heartbeat'))} {
+            ${control}[data-enter] {
+                --ui-fx-run-hover-move: ui-hover-heartbeat ${runs.heartbeat};
+            }
+        }
+
+        @container ${unsafeCSS(drawn('hover-move', 'rubber'))} {
+            ${control}[data-enter] {
+                --ui-fx-run-hover-move: ui-hover-rubber ${runs.rubber};
+                --ui-fx-run-hover-still: ui-still-rubber ${runs.rubber};
+            }
+        }
+
+        @container ${unsafeCSS(drawn('hover-move', 'flip-vertical'))} {
+            ${control}[data-enter] {
+                --ui-fx-run-hover-move: ui-hover-flip-vertical ${runs.flip};
+                --ui-fx-run-hover-still: ui-still-flip-vertical ${runs.flip};
+            }
+        }
+
+        @container ${unsafeCSS(drawn('hover-move', 'flip-horizontal'))} {
+            ${control}[data-enter] {
+                --ui-fx-run-hover-move: ui-hover-flip-horizontal ${runs.flip};
+                --ui-fx-run-hover-still: ui-still-flip-horizontal ${runs.flip};
+            }
+        }
+
+        @container ${unsafeCSS(drawn('hover-move', 'glitch'))} {
+            ${control}[data-enter] {
+                --ui-fx-run-hover-move: ui-hover-glitch ${runs.glitch};
+                --ui-fx-run-hover-still: ui-still-glitch ${runs.glitch};
+            }
+        }
+
+        @container ${unsafeCSS(drawn('hover-fill', 'scan'))} {
+            ${control}[data-enter]::after {
+                --ui-fx-run-hover-fill: ui-hover-scan ${runs.crossing};
+            }
+        }
+
+        @container ${unsafeCSS(drawn('hover-shadow', 'burst'))} {
+            ${control}[data-enter] {
+                --ui-fx-run-hover-shadow: ui-hover-burst ${runs.leaving};
+            }
+        }
+
+        @container ${unsafeCSS(drawn('hover-border', 'pulse'))} {
+            ${control}[data-enter] {
+                --ui-fx-run-hover-border: ui-hover-pulse ${runs.leaving};
+            }
+        }
+
+        @keyframes ui-hover-heartbeat {
+            ${frames.heartbeat}
+        }
+
+        @keyframes ui-hover-rubber {
+            ${frames.rubber}
+        }
+
+        @keyframes ui-hover-flip-vertical {
+            ${frames.vertical}
+        }
+
+        @keyframes ui-hover-flip-horizontal {
+            ${frames.horizontal}
+        }
+
+        @keyframes ui-hover-glitch {
+            ${frames.glitch}
+        }
+
+        @keyframes ui-hover-scan {
+            ${frames.scan}
+        }
+
+        @keyframes ui-hover-burst {
+            ${frames.burst}
+        }
+
+        @keyframes ui-hover-pulse {
+            ${frames.pulse}
+        }
+
+        /* heartbeat, as the press lands: the button only grows, so it stays under the pointer that
+           pressed it. */
         @container ${unsafeCSS(drawn('press-move', 'heartbeat'))} {
             ${control}${usable} {
                 --ui-fx-play-press: ${reference('--ui-duration-effect')};
             }
 
             ${control}[data-press] {
-                --ui-fx-run-press-move: ui-heartbeat
-                    calc(${reference('--ui-duration-effect')} * 1.5)
-                    ${reference('--ui-easing-state')};
+                --ui-fx-run-press-move: ui-heartbeat ${runs.heartbeat};
             }
         }
 
         @keyframes ui-heartbeat {
-            0%,
-            28%,
-            70%,
-            100% {
-                scale: 1;
-            }
-
-            14% {
-                scale: 1.24;
-            }
-
-            42% {
-                scale: 1.18;
-            }
+            ${frames.heartbeat}
         }
 
         /* rubber, the flips and the glitch take the button from under the pointer, so each starts
            on the click, once the press is let go: before it, the pointer that pressed near an edge,
-           or anywhere on a button turned edge-on, would let go over the element round the button.
-
-           rubber: stretched and squashed by turns, each less than the last, like something soft that
-           was hit. */
-        @container ${unsafeCSS(drawn('press-move', 'rubber'))} {
+           or anywhere on a button turned edge-on, would let go over the element round the button. */
+        @container ${unsafeCSS(taken('press-move'))} {
             ${control}${usable} {
                 --ui-fx-play-click: ${reference('--ui-duration-effect')};
             }
+        }
 
+        @container ${unsafeCSS(drawn('press-move', 'rubber'))} {
             ${control}[data-click] {
-                --ui-fx-run-press-move: ui-rubber ${reference('--ui-duration-flourish')} linear;
+                --ui-fx-run-press-move: ui-rubber ${runs.rubber};
+                --ui-fx-run-press-still: ui-still-rubber ${runs.rubber};
             }
         }
 
         @keyframes ui-rubber {
+            ${frames.rubber}
+        }
+
+        @container ${unsafeCSS(drawn('press-move', 'flip-vertical'))} {
+            ${control}[data-click] {
+                --ui-fx-run-press-move: ui-flip-vertical ${runs.flip};
+                --ui-fx-run-press-still: ui-still-flip-vertical ${runs.flip};
+            }
+        }
+
+        @keyframes ui-flip-vertical {
+            ${frames.vertical}
+        }
+
+        @container ${unsafeCSS(drawn('press-move', 'flip-horizontal'))} {
+            ${control}[data-click] {
+                --ui-fx-run-press-move: ui-flip-horizontal ${runs.flip};
+                --ui-fx-run-press-still: ui-still-flip-horizontal ${runs.flip};
+            }
+        }
+
+        @keyframes ui-flip-horizontal {
+            ${frames.horizontal}
+        }
+
+        @container ${unsafeCSS(drawn('press-move', 'glitch'))} {
+            ${control}[data-click] {
+                --ui-fx-run-press-move: ui-glitch ${runs.glitch};
+                --ui-fx-run-press-still: ui-still-glitch ${runs.glitch};
+            }
+        }
+
+        @keyframes ui-glitch {
+            ${frames.glitch}
+        }
+
+        /* While one of those four plays, the button goes on answering over its box at rest: the span
+           the squeeze's frame is drawn on covers the whole of it, moved the other way about inside
+           the button, so it stays where it is on the page. Without it the button left the pointer
+           resting on it and came back, so the arrival that had started the move started it over, and
+           a click near an edge, or anywhere on a button turned edge-on, fell on the element round
+           the button — measured in the three engines. After the frame, whose place it takes. */
+        @container ${unsafeCSS(taken('hover-move'))} {
+            ${control}[data-enter] .edge > span {
+                ${still}
+            }
+        }
+
+        @container ${unsafeCSS(taken('press-move'))} {
+            ${control}[data-click] .edge > span {
+                ${still}
+            }
+        }
+
+        /* A turn in depth is undone in depth: what is inside the button is laid flat on it, and
+           edge-on with it, unless the button keeps the depth of what it holds, which an isolation
+           refuses. The turn makes a stacking context of its own meanwhile. */
+        @container ${unsafeCSS(turned('hover-move'))} {
+            ${control}[data-enter] {
+                isolation: auto;
+                transform-style: preserve-3d;
+            }
+        }
+
+        @container ${unsafeCSS(turned('press-move'))} {
+            ${control}[data-click] {
+                isolation: auto;
+                transform-style: preserve-3d;
+            }
+        }
+
+        @keyframes ui-still-rubber {
             0%,
             100% {
                 scale: 1 1;
             }
 
             30% {
-                scale: 1.25 0.75;
+                scale: calc(1 / 1.25) calc(1 / 0.75);
             }
 
             40% {
-                scale: 0.75 1.25;
+                scale: calc(1 / 0.75) calc(1 / 1.25);
             }
 
             50% {
-                scale: 1.15 0.85;
+                scale: calc(1 / 1.15) calc(1 / 0.85);
             }
 
             65% {
-                scale: 0.95 1.05;
+                scale: calc(1 / 0.95) calc(1 / 1.05);
             }
 
             75% {
-                scale: 1.05 0.95;
+                scale: calc(1 / 1.05) calc(1 / 0.95);
             }
         }
 
-        /* flip-vertical and flip-horizontal: turned in from edge-on, top over bottom or side over
-           side, swinging past its face and back, less each time, until it settles, over a flourish
-           and a half. The ring, a theme's glow and the edge are the button's, so they turn with it;
-           and edge-on it is under no pointer, so what the pointer gave it goes out until it settles.
-           As deep as ten times the side that turns, which the script hands over: at one depth for
-           every button, a wide one turning side over side came at the reader three times its own
-           height — measured for RFC 0004. */
-        @container ${unsafeCSS(drawn('press-move', 'flip-vertical'))} {
-            ${control}${usable} {
-                --ui-fx-play-click: ${reference('--ui-duration-effect')};
-            }
-
-            ${control}[data-click] {
-                --ui-fx-run-press-move: ui-flip-vertical
-                    calc(${reference('--ui-duration-flourish')} * 1.5)
-                    ${reference('--ui-easing-enter')};
-            }
-        }
-
-        @keyframes ui-flip-vertical {
+        @keyframes ui-still-flip-vertical {
             from {
-                transform: perspective(calc(var(--ui-fx-height) * 10)) rotateX(90deg);
+                rotate: x -90deg;
             }
 
             40% {
-                transform: perspective(calc(var(--ui-fx-height) * 10)) rotateX(-20deg);
+                rotate: x 20deg;
             }
 
             70% {
-                transform: perspective(calc(var(--ui-fx-height) * 10)) rotateX(10deg);
+                rotate: x -10deg;
             }
 
             90% {
-                transform: perspective(calc(var(--ui-fx-height) * 10)) rotateX(-5deg);
+                rotate: x 5deg;
             }
 
             to {
-                transform: perspective(calc(var(--ui-fx-height) * 10)) rotateX(0deg);
+                rotate: x 0deg;
             }
         }
 
-        @container ${unsafeCSS(drawn('press-move', 'flip-horizontal'))} {
-            ${control}${usable} {
-                --ui-fx-play-click: ${reference('--ui-duration-effect')};
-            }
-
-            ${control}[data-click] {
-                --ui-fx-run-press-move: ui-flip-horizontal
-                    calc(${reference('--ui-duration-flourish')} * 1.5)
-                    ${reference('--ui-easing-enter')};
-            }
-        }
-
-        @keyframes ui-flip-horizontal {
+        @keyframes ui-still-flip-horizontal {
             from {
-                transform: perspective(calc(var(--ui-fx-width) * 10)) rotateY(90deg);
+                rotate: y -90deg;
             }
 
             40% {
-                transform: perspective(calc(var(--ui-fx-width) * 10)) rotateY(-20deg);
+                rotate: y 20deg;
             }
 
             70% {
-                transform: perspective(calc(var(--ui-fx-width) * 10)) rotateY(10deg);
+                rotate: y -10deg;
             }
 
             90% {
-                transform: perspective(calc(var(--ui-fx-width) * 10)) rotateY(-5deg);
+                rotate: y 5deg;
             }
 
             to {
-                transform: perspective(calc(var(--ui-fx-width) * 10)) rotateY(0deg);
+                rotate: y 0deg;
             }
         }
 
-        /* glitch: the button jumps, and its label splits into the danger and the info, RFC 0004's
-           glitch colours, as an icon's does. */
-        @container ${unsafeCSS(drawn('press-move', 'glitch'))} {
-            ${control}${usable} {
-                --ui-fx-play-click: ${reference('--ui-duration-effect')};
-            }
-
-            ${control}[data-click] {
-                --ui-fx-run-press-move: ui-glitch ${reference('--ui-duration-effect')} linear;
-            }
-        }
-
-        @keyframes ui-glitch {
+        @keyframes ui-still-glitch {
             0%,
             100% {
                 transform: none;
             }
 
             20% {
-                transform: translate(-4px, 2px) skewX(-5deg);
-                text-shadow: 2px -2px ${reference('--ui-color-danger')};
+                transform: skewX(5deg) translate(4px, -2px);
             }
 
             40% {
-                transform: translate(4px, -2px) skewX(5deg);
-                text-shadow: -2px 2px ${reference('--ui-color-info')};
+                transform: skewX(-5deg) translate(-4px, 2px);
             }
 
             60% {
-                transform: translate(-2px, -2px) skewX(0deg);
+                transform: skewX(0deg) translate(2px, 2px);
             }
 
             80% {
-                transform: translate(2px, 2px) skewX(3deg);
+                transform: skewX(-3deg) translate(-2px, -2px);
             }
         }
 
-        /* scan: a thin band of light across the button from above it to below it, two fifths of its
-           height and never more than a rem. On the layer under the label, drawn by the frames alone,
-           so what that layer draws otherwise — the shimmer's sweep, which runs on underneath, and
-           the spotlight — steps aside while the band crosses and is there again once it has: two
-           lights at once would take the label under its 4.5:1. */
         @container ${unsafeCSS(drawn('press-fill', 'scan'))} {
             ${control}${usable} {
                 --ui-fx-play-press: ${reference('--ui-duration-effect')};
             }
 
             ${control}[data-press]::after {
-                animation:
-                    var(--ui-fx-run-focus-fill, none),
-                    ui-scan ${reference('--ui-duration-flourish')} ${reference('--ui-easing-state')};
+                --ui-fx-run-press-fill: ui-scan ${runs.crossing};
             }
         }
 
         @keyframes ui-scan {
-            from {
-                background: ${beam} 0 -1rem / 100% min(40%, 1rem) no-repeat;
-            }
+            ${frames.scan}
+        }
 
-            to {
-                background: ${beam} 0 calc(100% + 1rem) / 100% min(40%, 1rem) no-repeat;
+        /* A press is drawn over the band the arrival left crossing. Its circle outranks what an
+           animation draws. And the pressed colour comes with a run of its own that leaves the layer
+           empty for as long as a band takes, so the one it found there is over first: across that
+           colour the band took a secondary button's label on Matrix's dark page to 4.02:1. */
+        @container ${unsafeCSS(drawn('press-fill', 'ripple'))} and ${unsafeCSS(drawn('hover-fill', 'scan'))} {
+            ${control}[data-ripple]::after {
+                background: ${ripple} no-repeat !important;
             }
         }
 
-        /* burst: the focus's light, thrown twice as far. */
+        @container ${outshone} {
+            ${control}${usable} {
+                --ui-fx-play-press: ${reference('--ui-duration-effect')};
+            }
+
+            ${control}[data-press]::after {
+                --ui-fx-run-press-fill: ui-unlit ${runs.crossing};
+            }
+        }
+
+        @keyframes ui-unlit {
+            from,
+            to {
+                background: none;
+            }
+        }
+
         @container ${unsafeCSS(drawn('press-shadow', 'burst'))} {
             ${control}${usable} {
                 --ui-fx-play-press: ${reference('--ui-duration-effect')};
             }
 
             ${control}[data-press] {
-                --ui-fx-run-press-shadow: ui-press-burst ${reference('--ui-duration-flourish')}
-                    ${reference('--ui-easing-enter')};
+                --ui-fx-run-press-shadow: ui-press-burst ${runs.leaving};
             }
         }
 
         @keyframes ui-press-burst {
-            from {
-                box-shadow: 0 0 0 0 rgb(from ${reference('--ui-color-accent')} r g b / 0.8);
-            }
-
-            to {
-                box-shadow: 0 0 30px 20px rgb(from ${reference('--ui-color-accent')} r g b / 0);
-            }
+            ${frames.burst}
         }
 
-        /* pulse: a ring of the accent leaving the edge and fading. */
         @container ${unsafeCSS(drawn('press-border', 'pulse'))} {
             ${control}${usable} {
                 --ui-fx-play-press: ${reference('--ui-duration-effect')};
             }
 
             ${control}[data-press] {
-                --ui-fx-run-press-border: ui-pulse ${reference('--ui-duration-flourish')}
-                    ${reference('--ui-easing-enter')};
+                --ui-fx-run-press-border: ui-pulse ${runs.leaving};
             }
         }
 
         @keyframes ui-pulse {
-            from {
-                box-shadow: 0 0 0 0 rgb(from ${reference('--ui-color-accent')} r g b / 0.5);
-            }
-
-            to {
-                box-shadow: 0 0 0 12px rgb(from ${reference('--ui-color-accent')} r g b / 0);
-            }
+            ${frames.pulse}
         }
 
         /* explode, shockwave and bloom: rings of the accent thrown out past the button. Each is
@@ -1124,25 +1574,32 @@ export function buttonEffects(
            button as round a small one, and never widens the page. Never in forced colours, which
            would draw a ring in one solid colour and take the shadow away. */
         @media (forced-colors: none) {
+            @container ${ringing} {
+                ${control}${usable}:where(:not(:focus-visible)) {
+                    --ui-fx-play-enter: ${reference('--ui-duration-effect')};
+                }
+            }
+
             /* explode: one ring, 8px thick and soft from the start, from the edge out to 3rem,
                blurring further as it goes, while the button stays. On the curve that starts slowly,
                so the ring is seen at the edge before it flies; and centred on it, since begun just
                outside, its blur left it at half strength where the button ends — both measured for
                RFC 0004. On the band's layer, which gives it up while the ring flies. */
+            @container ${unsafeCSS(drawn('hover-border', 'explode'))} {
+                ${control}[data-enter] .edge::before {
+                    ${ring}
+                    --ui-fx-run-hover-ring: ui-hover-explode ${runs.crossing};
+                }
+            }
+
             @container ${unsafeCSS(drawn('press-border', 'explode'))} {
                 ${control}${usable} {
                     --ui-fx-play-press: ${reference('--ui-duration-effect')};
                 }
 
                 ${control}[data-press] .edge::before {
-                    content: '';
-                    background: none;
-                    -webkit-mask: none;
-                    mask: none;
-                    outline: 8px solid ${reference('--ui-color-accent')};
-                    opacity: 0;
-                    animation: ui-explode ${reference('--ui-duration-flourish')}
-                        ${reference('--ui-easing-state')};
+                    ${ring}
+                    --ui-fx-run-press-ring: ui-explode ${runs.crossing};
                 }
             }
 
@@ -1153,12 +1610,14 @@ export function buttonEffects(
                Round a dot of 2px, whose rounded corner the outline and the shadow both grow with; a
                corner of nothing stays square. */
             @container ${circled} {
-                ${control} {
-                    anchor-name: --button;
-                }
-
                 ${control}${usable} {
                     --ui-fx-play-press: ${reference('--ui-duration-effect')};
+                }
+            }
+
+            @container ${circling} {
+                ${control} {
+                    anchor-name: --button;
                 }
 
                 .wave {
@@ -1172,60 +1631,37 @@ export function buttonEffects(
                 }
             }
 
-            /* Cut out where the button stands, so the line comes from behind a fill that lets the page
-               through as from behind any other. Uncut, it took the label of a toggle pressed on Glass
-               to 2.87:1, where the disc, less than half as strong, leaves it 5.49 or more. */
+            @container ${unsafeCSS(drawn('hover-border', 'shockwave'))} {
+                .wave[data-enter] {
+                    ${shockwave}
+                }
+            }
+
             @container ${unsafeCSS(drawn('press-border', 'shockwave'))} {
                 .wave[data-press] {
-                    clip-path: polygon(
-                        evenodd,
-                        -100vmax -100vmax,
-                        100vmax -100vmax,
-                        100vmax 100vmax,
-                        -100vmax 100vmax,
-                        -100vmax -100vmax,
-                        calc(50% - var(--ui-fx-width) / 2) calc(50% - var(--ui-fx-height) / 2),
-                        calc(50% + var(--ui-fx-width) / 2) calc(50% - var(--ui-fx-height) / 2),
-                        calc(50% + var(--ui-fx-width) / 2) calc(50% + var(--ui-fx-height) / 2),
-                        calc(50% - var(--ui-fx-width) / 2) calc(50% + var(--ui-fx-height) / 2),
-                        calc(50% - var(--ui-fx-width) / 2) calc(50% - var(--ui-fx-height) / 2)
-                    );
-                    outline: 2px solid ${reference('--ui-color-accent')};
-                    animation: ui-shockwave ${reference('--ui-duration-flourish')}
-                        ${reference('--ui-easing-enter')};
+                    ${shockwave}
+                }
+            }
+
+            @container ${unsafeCSS(drawn('hover-border', 'bloom'))} {
+                .wave[data-enter] {
+                    animation: ui-bloom ${runs.leaving};
                 }
             }
 
             @container ${unsafeCSS(drawn('press-border', 'bloom'))} {
                 .wave[data-press] {
-                    animation: ui-bloom ${reference('--ui-duration-flourish')}
-                        ${reference('--ui-easing-enter')};
+                    animation: ui-bloom ${runs.leaving};
                 }
             }
         }
 
-        /* Gone by nine tenths: the last tenth only brings the blur back down. */
+        @keyframes ui-hover-explode {
+            ${frames.explode}
+        }
+
         @keyframes ui-explode {
-            from {
-                outline-offset: -4px;
-                opacity: 1;
-                filter: blur(4px);
-            }
-
-            40% {
-                opacity: 0.85;
-            }
-
-            90% {
-                opacity: 0;
-                filter: blur(16px);
-            }
-
-            to {
-                outline-offset: 3rem;
-                opacity: 0;
-                filter: blur(0);
-            }
+            ${frames.explode}
         }
 
         @keyframes ui-shockwave {
