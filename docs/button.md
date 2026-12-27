@@ -362,10 +362,22 @@ the effect's name:
 | -------------------------- | ----------------- | --------------------------------------------------------- |
 | `--ui-motion-hover-fill`   | `tint`            | a little of the accent in the fill, under the pointer     |
 | `--ui-motion-hover-fill`   | `spotlight`       | a light where the pointer is, as strong as it is near     |
+| `--ui-motion-hover-fill`   | `ripple`          | a circle spread once from where the pointer came in       |
+| `--ui-motion-hover-fill`   | `scan`            | a thin band of light crossing it once, top to bottom      |
+| `--ui-motion-hover-move`   | `heartbeat`       | two beats outward, the second smaller                     |
+| `--ui-motion-hover-move`   | `rubber`          | stretched and squashed by turns                           |
+| `--ui-motion-hover-move`   | `flip-vertical`   | turned in from edge-on, top over bottom                   |
+| `--ui-motion-hover-move`   | `flip-horizontal` | turned in from edge-on, side over side                    |
+| `--ui-motion-hover-move`   | `glitch`          | shaken, its label split in two                            |
 | `--ui-motion-hover-shadow` | `raise`           | a drop shadow under the pointer                           |
 | `--ui-motion-hover-shadow` | `glow`            | a light of the accent round the button, under the pointer |
 | `--ui-motion-hover-shadow` | `cast`            | a shadow cast away from the pointer, as near as it is     |
+| `--ui-motion-hover-shadow` | `burst`           | the focus's light, thrown twice as far                    |
 | `--ui-motion-hover-border` | `edge`            | a band lit along the edge nearest the pointer             |
+| `--ui-motion-hover-border` | `pulse`           | a ring leaving its edge and fading                        |
+| `--ui-motion-hover-border` | `explode`         | a thick, soft ring thrown out from its edge               |
+| `--ui-motion-hover-border` | `shockwave`       | a thin circle thrown out from behind it                   |
+| `--ui-motion-hover-border` | `bloom`           | a disc of light thrown out from behind it                 |
 | `--ui-motion-focus-fill`   | `highlight`       | the hover colour, while the focus stays                   |
 | `--ui-motion-focus-fill`   | `shimmer`         | a sheen swept across it four times, at the focus          |
 | `--ui-motion-focus-shadow` | `raise`           | the same drop, while the focus stays                      |
@@ -512,19 +524,20 @@ pointer struck it, no nearer an end than a quarter of the way, and holds the hal
 pixels apart, one a little higher than the other, until the press is let go.
 
 **The ripple is a circle spread once from where the button was pressed** — the middle, for Space and
-for Enter — out to its farthest corner, in the shimmer's light at a third of its strength as it
-starts and faded to nothing as it gets there. A click is over in about 100ms, so the circle starts as
-the press lands and plays out on its own, and it takes the pressed colour's place. It is drawn on
-the layer under the label: over the spotlight, whose light and the circle's stay inside the sheen's
-strength together, and in the shimmer's place while it spreads, the sweep running on underneath, so
-the label keeps its 4.5:1 throughout. Enter, which makes no `:active`, ripples all the same, as the
-reader pressing the button; a key held down spreads one circle. The button binds one internal
-helper, `spread()` in `src/ripple.ts`, to its `pointerdown` and its `keydown`, beside the shatter's.
+for Enter — or from where the pointer came in, out to its farthest corner, in the shimmer's light at
+a third of its strength as it starts and faded to nothing as it gets there. A click is over in about
+100ms, so the circle starts as the press lands and plays out on its own, and it takes the pressed
+colour's place, or the hover colour's. It is drawn on the layer under the label: over the spotlight,
+whose light and the circle's stay inside the sheen's strength together, and in the shimmer's place
+while it spreads, the sweep running on underneath, so the label keeps its 4.5:1 throughout. Enter,
+which makes no `:active`, ripples all the same, as the reader pressing the button; a key held down
+spreads one circle.
 
-**Eleven of a press's effects play once, to their own end**, as the ripple does, whatever the press
-does after it, and start over for the next press:
+**Eleven effects play once, to their own end**, as the ripple does, whatever the pointer or the
+press does after it, and start over for the next. The pointer starts each as it arrives, and a press
+starts each as it lands or on the click it makes:
 
-| Effect                                 | Starts             | Over                           | Along               |
+| Effect                                 | At a press         | Over                           | Along               |
 | -------------------------------------- | ------------------ | ------------------------------ | ------------------- |
 | `heartbeat`                            | as the press lands | `--ui-duration-effect` × 1.5   | `--ui-easing-state` |
 | `scan`, `explode`                      | as the press lands | `--ui-duration-flourish`       | `--ui-easing-state` |
@@ -533,19 +546,29 @@ does after it, and start over for the next press:
 | `flip-vertical`, `flip-horizontal`     | on the click       | `--ui-duration-flourish` × 1.5 | `--ui-easing-enter` |
 | `glitch`                               | on the click       | `--ui-duration-effect`         | an even pace        |
 
-**The rubber, the flips and the glitch wait for the click** because they take the button from under
-the pointer, and a press whose pointer is no longer on the button as it is let go is no click:
-started as the press landed, they could lose a quick one near the button's edge. So a press let go
-off the button plays none of the four, and a click your script makes plays them as a reader's does.
-A flip starts edge-on, where the pointer is on nothing, so what the pointer gave the button goes out
-and comes back as the button settles. The button binds two internal helpers from `src/effects.ts`,
-`pressed()` to its `pointerdown` and its `keydown` and `clicked()` to its `click`, and both reach
-`play()` in `src/play.ts`, which marks the button for as long as an effect plays.
+**The pointer's arrival draws them as a press does, and never twice.** A pointer resting on the
+button starts nothing more until it has left and come back. A finger arrives only to press, so a tap
+plays the press's alone; and a pointer that comes in already pressed, in the middle of a press or of
+a drag, plays nothing. What it draws takes the place of what the pointer brought before effects
+existed: the ripple and the scan, of the hover colour; the burst, of the glow a theme lights; and
+the four rings, of the edge a theme draws. A press is drawn over whatever the arrival still plays.
+
+**The rubber, the flips and the glitch take the button from under the pointer**, so at a press they
+wait for the click: a press whose pointer is no longer on the button as it is let go is no click,
+and started as it landed, they could lose a quick one near the button's edge. So a press let go off
+the button plays none of the four, and a click your script makes plays them as a reader's does.
+While one of them plays, at either moment, the button goes on answering over the whole of its box at
+rest: a pointer resting there is still on the button, and a click there is the button's, even
+edge-on. The button binds three internal helpers from `src/effects.ts`, `entered()` to its
+`pointerenter`, `pressed()` to its `pointerdown` and its `keydown` and `clicked()` to its `click`,
+and all three reach `play()` in `src/play.ts`, which marks the button for as long as an effect
+plays.
 
 **The scan's band is the shimmer's light, a tenth weaker**, two fifths of the button's height and
 never more than `1rem`. It crosses the layer under the label in the place of the spotlight and of
-the shimmer, whose sweep runs on underneath, and it takes the pressed colour's place, so the label
-keeps its 4.5:1 throughout.
+the shimmer, whose sweep runs on underneath, and it takes the pressed colour's place, or the hover
+colour's, so the label keeps its 4.5:1 throughout. A press that goes to the pressed colour puts out
+the band the arrival sent, which over that colour would cost a secondary button's label its 4.5:1.
 
 **The rings are in the accent and take no room.** The pulse reaches 12px past the button, the
 explode 3rem past its edge, and the shockwave and the bloom 4.5rem past its corner, as far on a
@@ -584,8 +607,8 @@ before effects existed.
 **Every effect here is drawn by one internal sheet**, `buttonEffects()` in `src/effects.ts`, which
 the button adopts after its own, built under the button's taste name; the
 [menu's trigger](menu.md#motion) adopts the same sheet under the menu's. The shatter's `press()`,
-the ripple's `spread()` and `play()` reach the button through one listener from the same module,
-`pressed()`.
+the ripple's `spread()`, in `src/ripple.ts`, and `play()` reach the button through the listeners of
+the same module, `pressed()`, `clicked()` and `entered()`.
 
 ## Styling
 

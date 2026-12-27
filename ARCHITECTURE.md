@@ -931,17 +931,23 @@ glass with the pointer 8px beside it. And the boxes are compared rather than the
 is on top of each light, which cost Chromium up to 0.8ms a light where a box costs a microsecond —
 measured. Only a select's list, which has no box a page can read, is asked for, and only while it is
 open.
-**So is the ripple**, a circle the sheet draws and the script starts
-as a press lands, on the time and curve the sheet hands it: a click is over before an effect drawn
+**So is the ripple**, a circle the sheet draws and the script starts as a press lands, or as the
+pointer arrives, on the time and curve the sheet hands it: a click is over before an effect drawn
 under `:active` could play out, and RFC 0004's S7 measured it cut short.
-**So is what a press plays once**, the heartbeat, the scan, the burst and the rings a press throws
-past the button: the script marks the button, the sheet starts the animation under the mark, and the
-mark goes once what it started is over. **What takes the button from under the pointer waits for the
-click**, the rubber, the flips and the glitch. A click is a press and a release over one element,
-and a button turned edge-on, or narrowed, is no longer under the pointer that pressed it near its
-edge: started as the press landed, a flip lost the click of a quick press there in the three
-engines, and the rubber in Firefox and WebKit — measured. Capturing the pointer keeps a mouse's
-click and loses a finger's, in all three, and turns a release 160px away into a click.
+**So is what plays once**, at a press or as the pointer arrives, the heartbeat, the scan, the burst
+and the rings thrown past the button: the script marks the button, the sheet starts the animation
+under the mark, and the mark goes once what it started is over. **What takes the button from under
+the pointer waits for the click**, at a press, the rubber, the flips and the glitch. A click is a
+press and a release over one element, and a button turned edge-on, or narrowed, is no longer under
+the pointer that pressed it near its edge: started as the press landed, a flip lost the click of a
+quick press there in the three engines, and the rubber in Firefox and WebKit — measured. Capturing
+the pointer keeps a mouse's click and loses a finger's, in all three, and turns a release 160px away
+into a click.
+**And it leaves the button's box at rest answering**, on a span inside the button that plays the
+same move the other way about, so it stays where it is on the page. The pointer's arrival needs that
+as the click does: a button turned edge-on under a pointer that rests on it leaves that pointer and
+comes back to it, so the arrival started over and over, and a click in the middle of it fell on the
+element round the button, in the three engines — measured.
 **What a press throws flies in the top layer**, as the focus ring does: a particle goes past
 whatever clips the button, and in the page's flow it would widen the page. The sheet says what is
 thrown and draws each particle by its place in the flock, and the script only flies them, since each

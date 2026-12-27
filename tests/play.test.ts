@@ -4,8 +4,8 @@ import { landed, play } from '../src/play.js';
 /**
  * A control 100px by 40px whose sheet starts an effect at each moment, as a component's hands it
  * over: a turn on the control for a press, longer on its `::after` and longest under it on the
- * `.wave`, a shorter one for the click, and a loop that never ends, which no moment started. Each
- * far longer than a test takes, which ends every one itself.
+ * `.wave`, a shorter one for the click, one under it for the pointer's arrival, and a loop that never
+ * ends, which no moment started. Each far longer than a test takes, which ends every one itself.
  */
 function mount(time = '240ms'): HTMLButtonElement {
     const style = document.createElement('style');
@@ -14,6 +14,7 @@ function mount(time = '240ms'): HTMLButtonElement {
         @keyframes swept { from { opacity: 0; } }
         @keyframes thrown { from { scale: 0; } }
         @keyframes let-go { from { translate: 10px; } }
+        @keyframes come-in { from { filter: blur(1px); } }
         @keyframes busy { to { color: red; } }
         button { animation: busy 1s infinite; }
         button::before { content: ''; animation: busy 1s infinite; }
@@ -22,11 +23,13 @@ function mount(time = '240ms'): HTMLButtonElement {
         button[data-press]::after { animation: swept 30s; }
         .wave[data-press] { position: absolute; animation: thrown 40s; }
         button[data-click] { animation: busy 1s infinite, let-go 10s; }
+        .wave[data-enter] { position: absolute; animation: come-in 25s; }
     `;
 
     const control = document.createElement('button');
     control.textContent = 'Plays';
     control.style.cssText = 'box-sizing: border-box; width: 100px; height: 40px';
+    control.style.setProperty('--ui-fx-play-enter', time);
     control.style.setProperty('--ui-fx-play-press', time);
     control.style.setProperty('--ui-fx-play-click', time);
 
@@ -35,6 +38,11 @@ function mount(time = '240ms'): HTMLButtonElement {
     document.body.append(style, round);
 
     return control;
+}
+
+/** The moments the control is marked with, in the order a reader brings them. */
+function marks(control: HTMLElement): readonly string[] {
+    return ['enter', 'press', 'click'].filter((moment) => control.hasAttribute(`data-${moment}`));
 }
 
 /** Everything playing on the control and on what was laid round it, by name. */
@@ -91,15 +99,15 @@ describe('landed', () => {
 
 describe('play', () => {
     it.each([
+        ['enter', ['come-in']],
         ['press', ['turned', 'swept', 'thrown']],
         ['click', ['let-go']],
-    ] as const)('starts what the sheet declares under a %s, and nothing else', (moment, names) => {
+    ] as const)('starts what the sheet declares under %s, and nothing else', (moment, names) => {
         const control = mount();
 
         play(control, moment);
 
-        expect(control.hasAttribute('data-press'), 'the press').toBe(moment === 'press');
-        expect(control.hasAttribute('data-click'), 'the click').toBe(moment === 'click');
+        expect(marks(control)).toEqual([moment]);
         expect(new Set(playing(control))).toEqual(new Set(names));
     });
 
@@ -180,23 +188,23 @@ describe('play', () => {
         expect(control.hasAttribute('data-press')).toBe(false);
     });
 
-    it('holds the two moments apart, each over on its own', async () => {
+    it('holds the three moments apart, each over on its own', async () => {
         const control = mount();
 
+        play(control, 'enter');
         play(control, 'press');
         play(control, 'click');
 
-        expect([control.hasAttribute('data-press'), control.hasAttribute('data-click')]).toEqual([
-            true,
-            true,
-        ]);
+        expect(marks(control)).toEqual(['enter', 'press', 'click']);
 
         await end(named(control, 'let-go'));
 
-        expect([control.hasAttribute('data-press'), control.hasAttribute('data-click')]).toEqual([
-            true,
-            false,
-        ]);
+        expect(marks(control), 'the click').toEqual(['enter', 'press']);
+
+        await end(named(control, 'come-in'));
+
+        expect(marks(control), 'the arrival').toEqual(['press']);
+        expect(waves(control), 'its span with it, and no other').toHaveLength(1);
     });
 
     it('gives the mark up where the control leaves the page partway', async () => {
@@ -217,11 +225,11 @@ describe('play', () => {
     ])('plays nothing where %s', (_why, time) => {
         const control = mount(time);
 
+        play(control, 'enter');
         play(control, 'press');
         play(control, 'click');
 
-        expect(control.hasAttribute('data-press')).toBe(false);
-        expect(control.hasAttribute('data-click')).toBe(false);
+        expect(marks(control)).toEqual([]);
         expect(waves(control)).toEqual([]);
         expect(control.style.getPropertyValue('--ui-fx-width')).toBe('');
     });

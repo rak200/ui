@@ -1,7 +1,7 @@
 import { LitElement, css, nothing, unsafeCSS, type TemplateResult } from 'lit';
 import { html, literal } from 'lit/static-html.js';
 import { Description } from './description.js';
-import { buttonEffects, clicked, pressed, usable } from './effects.js';
+import { buttonEffects, clicked, entered, pressed, usable } from './effects.js';
 import { reference } from './reference.js';
 import { followed } from './pointer.js';
 import './progress.js';
@@ -683,6 +683,7 @@ export class UiButton extends LitElement {
                 part="button"
                 @focus=${arrive}
                 ${followed()}
+                @pointerenter=${entered}
                 @pointerdown=${pressed}
                 @keydown=${pressed}
                 @click=${clicked}
