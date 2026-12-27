@@ -95,8 +95,9 @@ does. A secondary button is the surface and the text.
 `--ui-color-danger-button-hover` and `--ui-color-danger-button-pressed`. Each computes from
 `--ui-color-danger` what the primary's does from the accent, so moving the danger moves the button,
 and every effect a primary is lit in the accent, a glow, a sheen, a light that follows the pointer,
-is lit in the danger. Its own names rather than the danger's, since the danger is an error's text and
-a field's boundary too: a theme fills the button apart from them through these.
+what it throws past its edge, is lit in the danger. Its own names rather than the danger's, since
+the danger is an error's text and a field's boundary too: a theme fills the button apart from them
+through these.
 
 ```html
 <ui-button variant="danger">Delete</ui-button>

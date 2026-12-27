@@ -271,6 +271,14 @@ export class UiButton extends LitElement {
                 --ui-color-primary-pressed: ${reference('--ui-color-danger-button-pressed')};
             }
 
+            /* What a button throws past its edge, the span laid behind it for a ring and the flock
+           a press throws, is laid beside the control and inherits nothing from it, so a danger
+           button's is handed the danger here: each comes before the control, and one thrown while
+           the last is still out comes between them. */
+            :is(.wave, .flock):has(~ .danger) {
+                --ui-color-accent: ${reference('--ui-color-danger')};
+            }
+
             /* A toggle that is pressed is drawn as a primary, so this hands the primary's rules the
            selected names a select's chosen option is drawn in. Those names have no pressed state of
            their own, so a press on it is drawn in their hover. */
