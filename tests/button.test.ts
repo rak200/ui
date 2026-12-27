@@ -5258,6 +5258,50 @@ describe('the effects that play once', () => {
         expect(outlines.size, 'no two alike').toBe(18);
     });
 
+    it.each([
+        ['press-border', 'shockwave'] as const,
+        ['press-border', 'bloom'] as const,
+        ...throws.map((effect) => ['press-shadow', effect] as const),
+    ])(
+        'draws what the %s %s sends out from a danger button as from a primary, in the danger',
+        async (moment, effect) => {
+            /** The colours of all that left a button pressed twice, the second while the first is out. */
+            const left = async (markup: string, accent: string): Promise<readonly string[]> => {
+                const element = await chosen({ [moment]: effect }, markup, {
+                    ...colours,
+                    '--ui-color-accent': accent,
+                });
+
+                strike(element);
+                strike(element);
+
+                for (const animation of playing(element)) {
+                    animation.pause();
+                    animation.currentTime = 0;
+                }
+
+                return [...(element.shadowRoot?.querySelectorAll('.wave, .flock span') ?? [])].map(
+                    (one) => {
+                        const { backgroundColor, backgroundImage, boxShadow, outlineColor } =
+                            getComputedStyle(one);
+
+                        return [backgroundColor, backgroundImage, boxShadow, outlineColor].join(
+                            ' ',
+                        );
+                    },
+                );
+            };
+
+            const [primary, other] = [
+                await left('<ui-button>Delete</ui-button>', danger),
+                await left('<ui-button variant="danger">Delete</ui-button>', accent),
+            ];
+
+            expect(primary.length, 'out at once').toBeGreaterThanOrEqual(2);
+            expect(other).toEqual(primary);
+        },
+    );
+
     it('hides a particle before it flies and after, so none is left on the button', async () => {
         const element = await chosen({ 'press-shadow': 'sparks' });
         const [first] = threw(element);
