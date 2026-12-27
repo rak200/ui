@@ -2,11 +2,12 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { spread } from '../src/ripple.js';
 
 /**
- * A control 100px by 40px a sheet chose the ripple for, as a component's sheet hands it over, with
- * the layer the circle is drawn on. Laid away from the page's corner, so where it was pressed in its
- * own box is not where it was pressed in the page.
+ * A control 100px by 40px a sheet chose the ripple for, at a press and as the pointer arrives, each
+ * over a time of its own, as a component's sheet hands them over, with the layer the circle is drawn
+ * on. Laid away from the page's corner, so where it was pressed in its own box is not where it was
+ * pressed in the page.
  */
-function mount(time = '520ms', curve = 'linear'): HTMLButtonElement {
+function mount(press = '520ms', curve = 'linear', enter = '300ms'): HTMLButtonElement {
     const style = document.createElement('style');
     style.textContent = 'button::after { content: ""; }';
     document.body.append(style);
@@ -15,35 +16,35 @@ function mount(time = '520ms', curve = 'linear'): HTMLButtonElement {
     control.textContent = 'Ripples';
     control.style.cssText =
         'display: block; box-sizing: border-box; width: 100px; height: 40px; margin: 20px 0 0 30px';
-    control.style.setProperty('--ui-fx-ripple-time', time);
+    control.style.setProperty('--ui-fx-ripple-press', press);
+    control.style.setProperty('--ui-fx-ripple-enter', enter);
     control.style.setProperty('--ui-fx-ripple-curve', curve);
-    control.addEventListener('pointerdown', spread);
-    control.addEventListener('keydown', spread);
+
+    for (const [type, moment] of [
+        ['pointerdown', 'press'],
+        ['keydown', 'press'],
+        ['pointerenter', 'enter'],
+    ] as const) {
+        control.addEventListener(type, (event) => {
+            spread(event, moment);
+        });
+    }
+
     document.body.append(control);
 
     return control;
 }
 
-/** The pointer's `button` going down over the control at `x`, `y` in its own pixels. */
-function down(control: HTMLElement, x: number, y: number, button = 0): void {
+/** The pointer pressed on the control, or come in over it, at `x`, `y` in its own pixels. */
+function point(
+    control: HTMLElement,
+    x: number,
+    y: number,
+    type: 'pointerdown' | 'pointerenter' = 'pointerdown',
+): void {
     const box = control.getBoundingClientRect();
 
-    control.dispatchEvent(
-        new PointerEvent('pointerdown', {
-            bubbles: true,
-            composed: true,
-            button,
-            clientX: box.left + x,
-            clientY: box.top + y,
-        }),
-    );
-}
-
-/** `key` going down on the control, or repeating its down where it is held. */
-function key(control: HTMLElement, name: string, repeat = false): void {
-    control.dispatchEvent(
-        new KeyboardEvent('keydown', { bubbles: true, composed: true, key: name, repeat }),
-    );
+    control.dispatchEvent(new PointerEvent(type, { clientX: box.left + x, clientY: box.top + y }));
 }
 
 /** The circles running on the control. */
@@ -52,7 +53,7 @@ function ripples(control: HTMLElement): Animation[] {
 }
 
 /** Where the circle starts, as the control was handed it. */
-function point(control: HTMLElement): readonly string[] {
+function start(control: HTMLElement): readonly string[] {
     return ['x', 'y'].map((axis) => control.style.getPropertyValue(`--ui-fx-ripple-${axis}`));
 }
 
@@ -70,12 +71,12 @@ afterEach(() => {
 });
 
 describe('the ripple', () => {
-    it("spreads from where the pointer's primary button went down, as fractions of the box", () => {
+    it('spreads from where the pointer was pressed, as fractions of the box', () => {
         const control = mount();
 
-        down(control, 30, 10);
+        point(control, 30, 10);
 
-        expect(point(control)).toEqual(['30%', '25%']);
+        expect(start(control)).toEqual(['30%', '25%']);
         expect(control.hasAttribute('data-ripple'), 'marked while it spreads').toBe(true);
         expect(
             ripples(control).map((animation) => (animation.effect as KeyframeEffect).pseudoElement),
@@ -98,25 +99,58 @@ describe('the ripple', () => {
             }),
         );
 
-        expect(point(control)).toEqual(['30%', '25%']);
+        expect(start(control)).toEqual(['30%', '25%']);
+    });
+
+    it('spreads from the middle for a key', () => {
+        const control = mount();
+
+        control.dispatchEvent(new KeyboardEvent('keydown', { key: ' ' }));
+
+        expect(start(control)).toEqual(['50%', '50%']);
+        expect(ripples(control)).toHaveLength(1);
+    });
+
+    it('spreads from where the pointer came in, over the time that moment is handed', () => {
+        const control = mount();
+
+        point(control, 0, 30, 'pointerenter');
+
+        expect(start(control)).toEqual(['0%', '75%']);
+        expect(control.hasAttribute('data-ripple'), 'marked the same way').toBe(true);
+        expect(ripples(control).map(({ effect }) => effect?.getTiming().duration)).toEqual([300]);
     });
 
     it.each([
-        ['Space', ' '],
-        ['Enter', 'Enter'],
-    ])('spreads from the middle for %s', (_name, name) => {
-        const control = mount();
+        ['press', '520ms', '', ['pointerdown', 'pointerenter']],
+        ['arrival', '', '300ms', ['pointerenter', 'pointerdown']],
+    ] as const)(
+        'spreads at the %s alone where that is the moment the sheet chose it for',
+        (_moment, press, enter, [chosen, other]) => {
+            const control = mount(press, 'linear', enter);
 
-        key(control, name);
+            point(control, 30, 10, other);
 
-        expect(point(control)).toEqual(['50%', '50%']);
-        expect(ripples(control)).toHaveLength(1);
-    });
+            expect(ripples(control)).toEqual([]);
+
+            point(control, 30, 10, chosen);
+
+            const [circle] = ripples(control);
+
+            expect(circle?.playState).toBe('running');
+
+            // The other moment, which spreads nothing, leaves the circle spreading.
+            point(control, 75, 30, other);
+
+            expect(ripples(control)).toEqual([circle]);
+            expect(start(control)).toEqual(['30%', '25%']);
+        },
+    );
 
     it('runs from a point to the farthest corner over the time and on the curve it is handed', () => {
         const control = mount('400ms', 'ease-in');
 
-        down(control, 30, 10);
+        point(control, 30, 10);
 
         const [circle] = ripples(control);
 
@@ -139,7 +173,7 @@ describe('the ripple', () => {
     it('spreads halfway at half its time on a straight curve', () => {
         const control = mount();
 
-        down(control, 30, 10);
+        point(control, 30, 10);
 
         const [circle] = ripples(control);
 
@@ -153,68 +187,33 @@ describe('the ripple', () => {
     });
 
     it.each([
-        [
-            "the pointer's other button",
-            (control: HTMLElement) => {
-                down(control, 30, 10, 2);
-            },
-        ],
-        [
-            'another key',
-            (control: HTMLElement) => {
-                key(control, 'a');
-            },
-        ],
-    ])('spreads nothing for %s', (_what, act) => {
-        const control = mount();
-
-        act(control);
-
-        expect(ripples(control)).toEqual([]);
-        expect(control.hasAttribute('data-ripple')).toBe(false);
-        expect(point(control)).toEqual(['', '']);
-    });
-
-    it('spreads nothing more for a key held down, which repeats its down', () => {
-        const control = mount();
-
-        key(control, ' ');
-
-        const first = ripples(control);
-
-        key(control, ' ', true);
-
-        expect(ripples(control)).toEqual(first);
-        expect(first[0]?.playState).toBe('running');
-    });
-
-    it.each([
         ['a sheet that chose no ripple', ''],
         ['the collapse, which took its time to 0.01ms', '0.01ms'],
         ['a host who took its time to nothing', '0s'],
     ])('spreads nothing under %s', (_where, time) => {
         const control = mount(time);
 
-        down(control, 30, 10);
+        point(control, 30, 10);
 
         expect(ripples(control)).toEqual([]);
         expect(control.hasAttribute('data-ripple')).toBe(false);
+        expect(start(control)).toEqual(['', '']);
     });
 
     it('starts over from a press that lands while it is spreading, and keeps the mark', async () => {
         const control = mount();
 
-        down(control, 30, 10);
+        point(control, 30, 10);
 
         const [first] = ripples(control);
         // Read before it is given up: a cancelled animation hands out a new promise.
         const ending = first?.finished;
 
-        down(control, 75, 30);
+        point(control, 75, 30);
 
         expect(first?.playState, 'the first given up').toBe('idle');
         expect(ripples(control)).toHaveLength(1);
-        expect(point(control)).toEqual(['75%', '75%']);
+        expect(start(control)).toEqual(['75%', '75%']);
 
         // The first's end, a cancellation, has come and gone.
         await ending?.catch(() => undefined);
@@ -225,7 +224,7 @@ describe('the ripple', () => {
     it('takes the mark off once the circle has spread', async () => {
         const control = mount();
 
-        down(control, 30, 10);
+        point(control, 30, 10);
 
         const [circle] = ripples(control);
 
@@ -238,7 +237,7 @@ describe('the ripple', () => {
     it('takes the mark off where something else cancels the circle', async () => {
         const control = mount();
 
-        down(control, 30, 10);
+        point(control, 30, 10);
 
         const [circle] = ripples(control);
         const ending = circle?.finished;

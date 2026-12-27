@@ -1,13 +1,11 @@
 /**
- * The press's ripple — RFC 0004's: a circle spread once from where the control was pressed, out to
- * its farthest corner, fading as it goes.
+ * The ripple — RFC 0004's: a circle spread once from where the control was pressed, or from where the
+ * pointer came in, out to its farthest corner, fading as it goes.
  *
- * **It starts as the press lands and plays out on its own.** What a sheet draws under `:active`
- * goes when the press does, and a click is over in about 100ms — RFC 0004's S7 — so the circle is
- * started from here and finishes whatever the press does after it. From where the pointer's primary
- * button went down, and from the middle for Space and for Enter, whose click holds no press but is
- * the reader pressing the control all the same. A key held repeats its down, which spreads nothing
- * more.
+ * **It starts at its moment and plays out on its own.** What a sheet draws under `:active` goes when
+ * the press does, and a click is over in about 100ms — RFC 0004's S7 — so the circle is started from
+ * here and finishes whatever comes after it. From where the pointer is, and from the middle for a
+ * key, which is nowhere on the control.
  *
  * **The sheet draws it, and this only moves it.** The circle is a picture the sheet paints on the
  * control's `::after`, by a registered number that runs from 0, a point as strong as the circle
@@ -17,10 +15,11 @@
  * hands over. While it runs, the control carries `data-ripple`, so the sheet can draw the circle in
  * the place of what that layer draws otherwise.
  *
- * **The sheet decides, and this only reads.** A component declares `--ui-fx-ripple-time` and
- * `--ui-fx-ripple-curve` on its control, under the ripple's query, while it can be used. So it
- * ripples exactly where the sheet chose it, and never in an engine without style queries; under
- * reduced motion the time is the collapse's 0.01ms, and nothing ripples.
+ * **The sheet decides, and this only reads.** A component declares the time each moment's ripple
+ * takes on its control, `--ui-fx-ripple-press` and `--ui-fx-ripple-enter`, under that moment's query,
+ * while it can be used, and `--ui-fx-ripple-curve` beside it. So it ripples exactly where the sheet
+ * chose it, and never in an engine without style queries; under reduced motion the time is the
+ * collapse's 0.01ms, and nothing ripples.
  *
  * Internal — it is not re-exported from `src/index.ts`.
  */
@@ -30,7 +29,7 @@ import { kinds, milliseconds } from './motion.js';
 /** The time under which the collapse took the ripple: reduced motion's 0.01ms, or none. */
 const collapsed = 0.01;
 
-/** The ripple each control last started, so the one a press starts over leaves the mark alone. */
+/** The ripple each control last started, so the one another starts over leaves the mark alone. */
 const playing = new WeakMap<HTMLElement, Animation>();
 
 // Stryker disable all: the circle's property is registered once, at import, in the page's one
@@ -52,24 +51,21 @@ try {
 // Stryker restore all
 
 /**
- * Spreads the ripple on the control a press reached, where its sheet chose the ripple. Bound to the
- * control's `pointerdown` and `keydown` as it is: a pointer's primary button going down, or Space or
- * Enter going down. A press that lands while one is still spreading starts it over from there.
+ * Spreads the ripple on the control `event` reached, where its sheet chose it for that moment:
+ * `press` as one lands, `enter` as the pointer arrives. One that comes while the last is still
+ * spreading starts it over from there.
  */
-export function spread(event: PointerEvent | KeyboardEvent): void {
+export function spread(event: PointerEvent | KeyboardEvent, moment: 'press' | 'enter'): void {
     const control = event.currentTarget as HTMLElement;
     const style = getComputedStyle(control);
-    const time = milliseconds(style.getPropertyValue(`${kinds.animated}ripple-time`));
-    const pointer = event instanceof PointerEvent;
-    const pressed = pointer
-        ? event.button === 0
-        : !event.repeat && (event.key === ' ' || event.key === 'Enter');
+    const time = milliseconds(style.getPropertyValue(`${kinds.animated}ripple-${moment}`));
 
-    if (!pressed || !(time > collapsed)) {
+    if (!(time > collapsed)) {
         return;
     }
 
     const box = control.getBoundingClientRect();
+    const pointer = event instanceof PointerEvent;
 
     control.style.setProperty(
         `${kinds.animated}ripple-x`,
@@ -90,7 +86,7 @@ export function spread(event: PointerEvent | KeyboardEvent): void {
             pseudoElement: '::after',
         },
     );
-    // Over when it ends, and when something else cancels it; one a press started over is not.
+    // Over when it ends, and when something else cancels it; one another started over is not.
     const over = (): void => {
         if (playing.get(control) === ripple) {
             control.removeAttribute('data-ripple');
