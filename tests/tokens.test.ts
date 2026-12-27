@@ -16,6 +16,7 @@ import {
     defaults,
     derivedTokens,
     formulas,
+    lightOn,
     moreContrast,
     taste,
     tokens,
@@ -264,6 +265,12 @@ function layered(value: string, backdrop: string, scheme: Scheme, palette: Palet
         sRGB(computed('background-color', value, scheme, palette)).slice(7) || 'ff',
         16,
     );
+
+    return atop(colour, opacity, backdrop);
+}
+
+/** An opaque `colour`, drawn at `opacity` out of 255, as it shows over the opaque `backdrop`. */
+function atop(colour: string, opacity: number, backdrop: string): string {
     const channel = (offset: number, of: string): number =>
         Number.parseInt(of.slice(offset, offset + 2), 16);
     const channels = [1, 3, 5].map((offset) =>
@@ -358,23 +365,32 @@ async function sheen(
 
 /**
  * What `effect` lays under a button's label where the two meet, resolved in `scheme` under `palette`:
- * the scan's band where it is lit and the ripple's circle as it starts, over the fill, or the bloom's
- * disc as it starts, under it. Read off the effect as a press plays it, which the pointer's arrival
- * plays as it is, on a `variant` button with any `attributes` besides.
+ * the scan's band where it is lit, the ripple's circle as it starts and the spotlight where the
+ * pointer rests, over the fill, or the bloom's disc as it starts, under it. Read off the effect as a
+ * press plays it, which the pointer's arrival plays as it is, on a `variant` button with any
+ * `attributes` besides.
  */
 async function thrown(
     scheme: Scheme,
     palette: Palette,
-    effect: 'scan' | 'ripple' | 'bloom',
+    effect: 'scan' | 'ripple' | 'spotlight' | 'bloom',
     variant: string,
     attributes = '',
 ): Promise<string> {
-    const moment = effect === 'bloom' ? 'press-border' : 'press-fill';
+    const moment = (
+        {
+            scan: 'press-fill',
+            ripple: 'press-fill',
+            spotlight: 'hover-fill',
+            bloom: 'press-border',
+        } as const
+    )[effect];
+    const near = effect === 'spotlight' ? `${kinds.animated}pointer-near: 1` : '';
 
     return under(
         scheme,
         palette,
-        `<ui-button variant="${variant}" ${attributes} style="${kinds.choice}${moment}: ${effect}">Save</ui-button>`,
+        `<ui-button variant="${variant}" ${attributes} style="${kinds.choice}${moment}: ${effect}; ${near}">Save</ui-button>`,
         (button) => {
             const root = button.shadowRoot;
             const control = root?.querySelector('button');
@@ -386,19 +402,26 @@ async function thrown(
             const lit = effect === 'bloom' ? root?.querySelector('.wave') : control;
             const [playing] = lit?.getAnimations({ subtree: true }) ?? [];
 
-            if (playing === undefined || lit === null || lit === undefined) {
-                throw new Error(`no ${effect} is playing`);
+            if (lit === null || lit === undefined) {
+                throw new Error(`no ${effect} is drawn`);
             }
 
-            playing.pause();
-            playing.currentTime = 0;
+            // The spotlight is no animation: it is as strong as the pointer is near.
+            if (effect !== 'spotlight') {
+                if (playing === undefined) {
+                    throw new Error(`no ${effect} is playing`);
+                }
+
+                playing.pause();
+                playing.currentTime = 0;
+            }
 
             const { boxShadow, opacity } = getComputedStyle(lit);
             const { backgroundImage } = getComputedStyle(lit, '::after');
             const [, light] =
                 (effect === 'bloom'
                     ? /^([a-z]+\([^)]*\))/.exec(boxShadow)
-                    : /^(?:linear-gradient\(rgba\(0, 0, 0, 0\)|radial-gradient\(circle at [^,]+), (.+?\))(?: 0%)?, rgba/.exec(
+                    : /^(?:linear-gradient\(rgba\(0, 0, 0, 0\)|radial-gradient\((?:circle|64px) at [^,]+), (.+?\))(?: 0%)?, rgba/.exec(
                           backgroundImage,
                       )) ?? [];
 
@@ -1926,12 +1949,13 @@ describe("the accent's label and states, derived", () => {
         readonly label: string;
         readonly hover: string;
         readonly pressed: string;
+        readonly light: string;
     }
 
     /** Each scheme's sweep, taken once and read by every test below. */
     const sweeps = new Map<Scheme, Swept[]>();
 
-    /** The four values, resolved by the browser for each accent in `scheme`. */
+    /** The five values, resolved by the browser for each accent in `scheme`. */
     function sweep(scheme: Scheme): Swept[] {
         const taken = sweeps.get(scheme);
 
@@ -1945,16 +1969,19 @@ describe("the accent's label and states, derived", () => {
         const host = document.createElement('div');
         host.style.colorScheme = scheme;
 
-        const read = (
-            [
-                '--ui-color-accent',
-                '--ui-color-accent-contrast',
-                '--ui-color-accent-hover',
-                '--ui-color-accent-pressed',
-            ] as const
-        ).map((token) => {
+        const read = [
+            ...(
+                [
+                    '--ui-color-accent',
+                    '--ui-color-accent-contrast',
+                    '--ui-color-accent-hover',
+                    '--ui-color-accent-pressed',
+                ] as const
+            ).map((token) => String(reference(token))),
+            lightOn('--ui-color-accent'),
+        ].map((value) => {
             const probe = document.createElement('div');
-            probe.style.backgroundColor = String(reference(token));
+            probe.style.backgroundColor = value;
             host.append(probe);
 
             return (): string => sRGB(getComputedStyle(probe).backgroundColor);
@@ -1971,13 +1998,16 @@ describe("the accent's label and states, derived", () => {
                         const accent = `#${[red, green, blue].map((channel) => channel.toString(16).padStart(2, '0')).join('')}`;
                         host.style.setProperty('--ui-color-accent', accent);
 
-                        const [resting, label, hover, pressed] = read.map((value) => value());
+                        const [resting, label, hover, pressed, light] = read.map((value) =>
+                            value(),
+                        );
 
                         swept.push({
                             accent: resting ?? '',
                             label: label ?? '',
                             hover: hover ?? '',
                             pressed: pressed ?? '',
+                            light: light ?? '',
                         });
                     }
                 }
@@ -2034,6 +2064,59 @@ describe("the accent's label and states, derived", () => {
         ).toEqual([]);
     });
 
+    it.each(['light', 'dark'] as const)(
+        'lights every accent where it shows, and leaves its label at 4.5:1 or more, in %s',
+        (scheme) => {
+            const swept = sweep(scheme);
+            /** The light over `fill`, as strong as it is or at `most` out of 255. */
+            const lit = (light: string, fill: string, most = 255): string =>
+                atop(light.slice(0, 7), Math.min(most, Number.parseInt(light.slice(7), 16)), fill);
+
+            expect(
+                swept.filter(
+                    ({ accent, light }) => contrastRatio(lit(light, accent), accent) < 1.2,
+                ),
+                'it shows',
+            ).toEqual([]);
+            expect(
+                swept.filter(
+                    ({ label, hover, light }) => contrastRatio(label, lit(light, hover)) < 4.5,
+                ),
+                'over the hover colour',
+            ).toEqual([]);
+
+            // The ripple as it starts over the spotlight, which is at 0.24 at most.
+            expect(
+                swept.filter(
+                    ({ accent, label, light }) =>
+                        contrastRatio(label, lit(light, lit(light, accent, 0.24 * 255))) < 4.5,
+                ),
+                'two at once',
+            ).toEqual([]);
+        },
+    );
+
+    it.each([
+        ['a white label with little to spare', '#2563eb', '#000000', 0.36],
+        ['a black label with little to spare', '#60a5fa', '#ffffff', 0.36],
+        ['a white label at 10:1 or more', '#334155', '#ffffff', 0.15],
+        ['a black label at 10:1 or more', '#00ff00', '#000000', 0.2463],
+        ['a black label at 21:1', '#ffffff', '#000000', 0.3175],
+    ] as const)(
+        'lights a fill under %s toward the pole its states go to, as strongly as that label can take',
+        (_what, accent, pole, strength) => {
+            const light = sRGB(
+                computed('background-color', lightOn('--ui-color-accent'), 'light', {
+                    ...byDefault,
+                    sheet: `:root { --ui-color-accent: ${accent}; }`,
+                }),
+            );
+
+            expect(light.slice(0, 7)).toBe(pole);
+            expect(Number.parseInt(light.slice(7), 16) / 255).toBeCloseTo(strength, 2);
+        },
+    );
+
     // The shipped accent's own values, which is what a host who changed nothing sees move:
     // the dark label from `#111827` to black, and the light hover from `#255cd4` to the
     // `#1d52c6` RFC 0003 measured, the pole being black there.
@@ -2048,6 +2131,45 @@ describe("the accent's label and states, derived", () => {
         },
     );
 });
+
+/**
+ * Each kind of button a light is drawn on: how it is written, the fill it has at rest and the one
+ * under the pointer, the one a press takes it to, and its label.
+ */
+const lighted = [
+    [
+        'a primary button',
+        'primary',
+        '',
+        ['--ui-color-primary', '--ui-color-primary-hover'],
+        '--ui-color-primary-pressed',
+        '--ui-color-primary-contrast',
+    ],
+    [
+        'a danger button',
+        'danger',
+        '',
+        ['--ui-color-danger-button', '--ui-color-danger-button-hover'],
+        '--ui-color-danger-button-pressed',
+        '--ui-color-danger-button-contrast',
+    ],
+    [
+        'a secondary button',
+        'secondary',
+        '',
+        ['--ui-color-surface-control', '--ui-color-hover'],
+        '--ui-color-pressed',
+        '--ui-color-text',
+    ],
+    [
+        'a pressed toggle',
+        'secondary',
+        'toggle pressed',
+        ['--ui-color-selected', '--ui-color-selected-hover'],
+        '--ui-color-selected-hover',
+        '--ui-color-selected-contrast',
+    ],
+] as const;
 
 /**
  * The floors the values themselves have to clear, before any component paints them.
@@ -2502,82 +2624,102 @@ describe('the contrast floors', () => {
                     },
                 );
 
-                it.each([
-                    [
-                        'a primary button',
-                        'primary',
-                        '',
-                        ['--ui-color-primary', '--ui-color-primary-hover'],
-                        '--ui-color-primary-pressed',
-                        '--ui-color-primary-contrast',
-                    ],
-                    [
-                        'a danger button',
-                        'danger',
-                        '',
-                        ['--ui-color-danger-button', '--ui-color-danger-button-hover'],
-                        '--ui-color-danger-button-pressed',
-                        '--ui-color-danger-button-contrast',
-                    ],
-                    [
-                        'a secondary button',
-                        'secondary',
-                        '',
-                        ['--ui-color-surface-control', '--ui-color-hover'],
-                        '--ui-color-pressed',
-                        '--ui-color-text',
-                    ],
-                    [
-                        'a pressed toggle',
-                        'secondary',
-                        'toggle pressed',
-                        ['--ui-color-selected', '--ui-color-selected-hover'],
-                        '--ui-color-selected-hover',
-                        '--ui-color-selected-contrast',
-                    ],
-                ] as const)(
+                it.each(lighted)(
                     'keeps the label of %s legible under what the pointer and a press throw past it',
                     async (_what, variant, attributes, fills, pressed, label) => {
-                        // The band over the fill at rest and the one under the pointer, which it
-                        // leaves as it was: a press that goes to its own colour puts out the one
-                        // the pointer sent. The circle over that colour too, where a press finds it
-                        // spreading. And the disc under any of them, which a fill a theme lets the
-                        // page through shows.
+                        // The band and the circle over the fill at rest and the one under the
+                        // pointer, which they leave as it was: a press that goes to its own colour
+                        // puts out the one the pointer sent. The circle over the spotlight too, on
+                        // the fill at rest, which the spotlight leaves as it was. And the disc under
+                        // any of them, which a fill a theme lets the page through shows.
                         const band = await thrown(scheme, palette, 'scan', variant, attributes);
                         const circle = await thrown(scheme, palette, 'ripple', variant, attributes);
+                        const spot = await thrown(
+                            scheme,
+                            palette,
+                            'spotlight',
+                            variant,
+                            attributes,
+                        );
                         const disc = await thrown(scheme, palette, 'bloom', variant, attributes);
                         const text = paint(label);
 
                         for (const beside of outside(palette, scheme)) {
-                            const over = (light: string, fill: Token | DerivedToken): number =>
+                            const over = (lights: readonly string[], fill: Token | DerivedToken) =>
                                 contrastRatio(
                                     text,
-                                    layered(
-                                        light,
+                                    lights.reduce(
+                                        (under, light) => layered(light, under, scheme, palette),
                                         laid(fill, beside, scheme, palette),
-                                        scheme,
-                                        palette,
                                     ),
                                 );
 
                             for (const fill of fills) {
                                 expect(
-                                    over(band, fill),
+                                    over([band], fill),
                                     `the scan over ${fill}`,
                                 ).toBeGreaterThanOrEqual(4.5);
+                                expect(
+                                    over([circle], fill),
+                                    `the ripple over ${fill}`,
+                                ).toBeGreaterThanOrEqual(4.5);
                             }
+
+                            expect(
+                                over([spot, circle], fills[0]),
+                                'the ripple over the spotlight',
+                            ).toBeGreaterThanOrEqual(4.5);
 
                             for (const fill of [...fills, pressed]) {
                                 const lit = layered(disc, beside, scheme, palette);
 
                                 expect(
-                                    over(circle, fill),
-                                    `the ripple over ${fill}`,
-                                ).toBeGreaterThanOrEqual(4.5);
-                                expect(
                                     contrastRatio(text, laid(fill, lit, scheme, palette)),
                                     `the bloom under ${fill}`,
                                 ).toBeGreaterThanOrEqual(4.5);
+                            }
+                        }
+                    },
+                );
+
+                it.each(lighted)(
+                    'lights %s in what shows on it',
+                    async (_what, variant, attributes, [fill]) => {
+                        // Over the default palette's primary and Matrix's the ripple stood 1.01 to
+                        // 1.15:1 off the fill, which nobody saw, and over Glass's 1.30, which read as
+                        // too little. The spotlight is as wide as the button and there for as long as
+                        // the pointer is, so it shows at less.
+                        const lights = [
+                            [
+                                'the shimmer',
+                                await sheen(scheme, palette, variant, attributes),
+                                1.35,
+                            ],
+                            [
+                                'the scan',
+                                await thrown(scheme, palette, 'scan', variant, attributes),
+                                1.35,
+                            ],
+                            [
+                                'the ripple',
+                                await thrown(scheme, palette, 'ripple', variant, attributes),
+                                1.35,
+                            ],
+                            [
+                                'the spotlight',
+                                await thrown(scheme, palette, 'spotlight', variant, attributes),
+                                1.15,
+                            ],
+                        ] as const;
+
+                        for (const beside of outside(palette, scheme)) {
+                            const under = laid(fill, beside, scheme, palette);
+
+                            for (const [light, colour, floor] of lights) {
+                                expect(
+                                    contrastRatio(layered(colour, under, scheme, palette), under),
+                                    light,
+                                ).toBeGreaterThanOrEqual(floor);
                             }
                         }
                     },

@@ -35,7 +35,7 @@ import { landed, play } from './play.js';
 import { reference } from './reference.js';
 import { spread } from './ripple.js';
 import { press } from './shatter.js';
-import { farPole } from './tokens.js';
+import { farPole, lightOn } from './tokens.js';
 
 /**
  * The effects that move the button's shadow, its place or its size, each by the moment it
@@ -108,6 +108,14 @@ const sheenOnPrimary = css`rgb(
         r g b / 0.5
 )`;
 
+/**
+ * The sheen over a button whose fill is the accent itself, as a primary's, a danger button's and a
+ * pressed toggle's are until a theme fills them apart: `lightOn()` in src/tokens.ts. The accent and
+ * a fifth of a pole do not show there, however strong: at the ripple's 0.32 they stood 1.15:1 off
+ * the default palette's primary, 1.07 in the dark, and 1.01 off Matrix's.
+ */
+const sheenOnItself = unsafeCSS(lightOn('--ui-color-accent'));
+
 /** The sheen over a secondary button, whose label is the text. */
 const sheenOverSurface = css`rgb(
     from color-mix(
@@ -155,30 +163,39 @@ const cast = css`calc(var(--ui-fx-pointer-nx, 0) * -0.5rem)
         )`;
 
 /**
- * The spotlight: a light where the pointer is, a quarter as strong as the sheen and fading out over
- * 4rem, as strong as the pointer is near.
+ * The spotlight: the sheen's light where the pointer is, at 0.24 at most, fading out over 4rem and as
+ * strong as the pointer is near.
  */
 const spotlight = css`radial-gradient(
     circle 4rem at var(--ui-fx-pointer-x, -999px) var(--ui-fx-pointer-y, -999px),
-    rgb(from var(--ui-fx-sheen) r g b / calc(var(--ui-fx-pointer-near, 0) * 0.24)),
+    rgb(from var(--ui-fx-sheen) r g b / calc(var(--ui-fx-pointer-near, 0) * min(alpha, 0.24))),
     transparent
 )`;
 
 /**
- * The scan's band, lit along its middle: the sheen, a tenth weaker, since it crosses the hover
- * colour too, where the sheen's own strength took a secondary button's label on Matrix's dark page
- * to 4.42:1 and this leaves it 4.84.
+ * The scan's band, lit along its middle: the sheen's light at 0.45 at most, a tenth under the
+ * sheen's own over a surface, since the band crosses the hover colour too, where that strength took
+ * a secondary button's label on Matrix's dark page to 4.42:1 and this leaves it 4.84.
  */
-const beam = css`linear-gradient(transparent, rgb(from var(--ui-fx-sheen) r g b / 0.45), transparent)`;
+const beam = css`linear-gradient(
+    transparent,
+    rgb(from var(--ui-fx-sheen) r g b / min(alpha, 0.45)),
+    transparent
+)`;
 
 /**
  * The ripple: a circle of the sheen's light from where the press landed, as far out toward the
- * farthest corner as it has spread — src/ripple.ts spreads it. A third as strong as it starts, as
- * RFC 0004's prototype drew it, and faded to nothing as it reaches the corner.
+ * farthest corner as it has spread — src/ripple.ts spreads it — and faded to nothing as it gets
+ * there. How strong it starts is the button's to say: 0.32 over a surface, as RFC 0004's prototype
+ * drew it, and the whole of the light over a fill, where 0.32 stood no more than 1.30:1 off Glass's
+ * primary and read as too little.
  */
 const ripple = css`radial-gradient(
     circle farthest-corner at var(--ui-fx-ripple-x) var(--ui-fx-ripple-y),
-    rgb(from var(--ui-fx-sheen) r g b / calc((1 - var(--ui-fx-ripple)) * 0.32))
+    rgb(
+            from var(--ui-fx-sheen) r g b /
+                calc((1 - var(--ui-fx-ripple)) * min(alpha, var(--ui-fx-ripple-light)))
+        )
         calc(var(--ui-fx-ripple) * 100%),
     transparent calc(var(--ui-fx-ripple) * 100% + 1px)
 )`;
@@ -617,8 +634,13 @@ export function buttonEffects(
         `(${['none', 'ripple', 'scan'].map((effect) => drawn('press-fill', effect)).join(' or ')})`,
     );
 
-    /** Where a press goes to the pressed colour, with the arrival's band perhaps still crossing. */
-    const outshone = unsafeCSS(`${drawn('hover-fill', 'scan')} and (not ${String(pressRest)})`);
+    /**
+     * Where a press goes to the pressed colour, with the band or the circle the arrival left perhaps
+     * still there.
+     */
+    const outshone = unsafeCSS(
+        `(${drawn('hover-fill', 'scan')} or ${drawn('hover-fill', 'ripple')}) and (not ${String(pressRest)})`,
+    );
 
     /**
      * Where a choice for the pointer's shadow takes the place of the glow a theme lights a button
@@ -835,16 +857,38 @@ export function buttonEffects(
             }
         }
 
-        /* The light drawn under the label, the shimmer's sheen and the spotlight's at its own
-           strength, and the edge's band, in each variant's colours for them. */
+        /* The light drawn under the label, by the shimmer, the spotlight, the scan and the ripple,
+           how strong the ripple starts, and the edge's band, in each variant's own. */
         ${control}.primary {
             --ui-fx-sheen: ${sheenOnPrimary};
+            --ui-fx-ripple-light: 0.5;
             --ui-fx-band: ${offPrimary};
         }
 
         ${control}.secondary {
             --ui-fx-sheen: ${sheenOverSurface};
+            --ui-fx-ripple-light: 0.32;
             --ui-fx-band: ${far};
+        }
+
+        /* A filled button's fill is the accent itself until a theme or a host names it apart, which
+           is what each query asks: whether that button's own name for it is declared at all. */
+        @container (not style(--ui-color-primary)) {
+            ${control}.primary:not(.danger, [aria-pressed='true']) {
+                --ui-fx-sheen: ${sheenOnItself};
+            }
+        }
+
+        @container (not style(--ui-color-danger-button)) {
+            ${control}.danger {
+                --ui-fx-sheen: ${sheenOnItself};
+            }
+        }
+
+        @container (not style(--ui-color-selected)) {
+            ${control}.primary[aria-pressed='true'] {
+                --ui-fx-sheen: ${sheenOnItself};
+            }
         }
 
         /* The lights that follow the pointer, which the pointer engine follows for — src/
@@ -976,9 +1020,8 @@ export function buttonEffects(
            circle and the collapse takes it to nothing — a flourish's, on the curve an arrival
            takes. While the circle spreads it is the picture on the layer under the label, in the
            place of the shimmer's sweep, which runs on underneath and shows again once it is over;
-           and over the spotlight, whose light and the circle's stay inside the sheen's strength
-           together, so the label keeps its 4.5:1 under both as under the sheen. After the shimmer
-           and the spotlight, which it outranks there. */
+           and over the spotlight, and the label keeps its 4.5:1 under the two at once. After the
+           shimmer and the spotlight, which it outranks there. */
         @container ${unsafeCSS(drawn('press-fill', 'ripple'))} {
             ${control}${usable} {
                 --ui-fx-ripple-press: ${reference('--ui-duration-flourish')};
@@ -1514,10 +1557,11 @@ export function buttonEffects(
             ${frames.scan}
         }
 
-        /* A press is drawn over the band the arrival left crossing. Its circle outranks what an
+        /* A press is drawn over the light the arrival left there. Its circle outranks what an
            animation draws. And the pressed colour comes with a run of its own that leaves the layer
-           empty for as long as a band takes, so the one it found there is over first: across that
-           colour the band took a secondary button's label on Matrix's dark page to 4.02:1. */
+           empty for as long as a band or a circle takes, so the one it found there is over first:
+           across that colour the band took a secondary button's label on Matrix's dark page to
+           4.02:1, and the circle can take a filled button's to 3.78. */
         @container ${unsafeCSS(drawn('press-fill', 'ripple'))} and ${unsafeCSS(drawn('hover-fill', 'scan'))} {
             ${control}[data-ripple]::after {
                 background: ${ripple} no-repeat !important;

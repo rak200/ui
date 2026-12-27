@@ -545,6 +545,12 @@ function pole(name: Token, channel: string): string {
  */
 const crossover = 0.1791;
 
+/** 1 on a fill so dark its white label stands at 10:1 or more, 0 on any other. */
+const deep = step(`0.055 - ${luminance}`);
+
+/** 1 on a fill whose states lighten and 0 on one whose states darken: {@link room} says which. */
+const lightens = `clamp(0, ${deep} + ${step(`${luminance} - ${String(crossover)}`)} * ${step(`0.45 - ${luminance}`)}, 1)`;
+
 /**
  * The pole a fill's states move toward, the accent's or the danger's. Away from the label while
  * the label has little to spare, toward it once the label stands at 10:1 or more: lighten at or
@@ -557,10 +563,7 @@ const crossover = 0.1791;
  * every shape — measured for RFC 0003, and 10 sits in the middle.
  */
 function room(fill: Token): string {
-    return pole(
-        fill,
-        `clamp(0, ${step(`0.055 - ${luminance}`)} + ${step(`${luminance} - ${String(crossover)}`)} * ${step(`0.45 - ${luminance}`)}, 1)`,
-    );
+    return pole(fill, lightens);
 }
 
 /** `amount`% of the way from `fill` toward the pole its states have room to move to. */
@@ -577,6 +580,23 @@ export function farPole(colour: string): string {
     const towardWhite = step(`${String(crossover)} - ${luminance}`);
 
     return `color(from ${colour} srgb-linear ${towardWhite} ${towardWhite} ${towardWhite} / 1)`;
+}
+
+/**
+ * The light an effect draws over a fill of `fill`, where a light of the fill's own colour would not
+ * show: the pole the fill's states move toward, so it goes where the hover colour goes.
+ *
+ * **As strong as the label can take.** 0.36 away from the label, which only gains contrast under it.
+ * Toward it, where the label stands at 10:1 or more, 0.15 on a dark fill, and on a light one 0.18 and
+ * more the lighter it is, since a black label's room grows with it. The label then keeps 4.97:1 or
+ * more over the hover colour on any of 4096 accents, and 4.52 under two such lights at once; the
+ * light stands 1.39:1 or more off every fill this package ships, and 1.20 off any accent.
+ */
+export function lightOn(fill: Token): string {
+    const bright = step(`${luminance} - 0.45`);
+    const strength = `0.36 - 0.21 * ${deep} - ${bright} * (0.18 - 0.25 * (${luminance} - 0.45))`;
+
+    return `color(from ${ground(fill)} srgb-linear ${lightens} ${lightens} ${lightens} / calc(${strength}))`;
 }
 
 /** The pole of the accent, white or black, whichever stands further from it. */

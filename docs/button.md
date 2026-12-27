@@ -467,27 +467,31 @@ through. A primary's fill is the accent already, so its tint is the hover colour
 Over the primary's fill, which is the accent already, the accent is moved two fifths toward the
 label, which stands off that fill.
 
+**The spotlight, the shimmer, the scan and the ripple are drawn in one light**, on the layer under
+the label: the accent, with a fifth of the pole further from the label mixed in. On a button filled
+with the accent it would not show, so there it is white or black, whichever way the button's hover
+colour goes. A primary, a danger button and a pressed toggle are filled so until a theme or you name
+their fill apart, with `--ui-color-primary`, `--ui-color-danger-button` or `--ui-color-selected`. On
+each the light is only as strong as the label can take, so the label keeps its 4.5:1 under it, and
+under two of them at once. Two internal helpers of `src/tokens.ts` work it out, `farPole()` and
+`lightOn()`.
+
 **The spotlight, the cast and the edge follow the pointer.** One listener on the page hands the
-button where the pointer is, a frame at a time, from 96px away as the pointer nears until it is
-96px away again as it leaves, the lights rising and fading over that distance. The spotlight is a
-light 4rem across where the pointer is, on the layer under the label, in the shimmer's light at a
-quarter of its strength, so the label keeps its 4.5:1 under it; it takes the hover colour's place.
-The cast is a shadow on the button that falls away from the pointer, and on a dark page the accent
-spills round the side the pointer is on. The edge is a band 2px wide on the edge, lit where the
-pointer is nearest, on a layer of its own so the band can be cut to the edge; it takes the place of
-the edge a theme gives the pointer. All three follow only where the pointer can hover and the button
-can be used, never under reduced motion, never behind a modal dialog, which leaves only what it
-holds within the pointer's reach, never under [an open panel](menu.md#motion), a tip, a toast or a
-select's list, and the focus wins over all three. The button hands its control to one internal
-helper, `follow()` in `src/pointer.ts`, as it draws it.
+button where the pointer is, a frame at a time, from 96px away as the pointer nears until it is 96px
+away again as it leaves, the lights rising and fading over that distance. The spotlight is a light
+4rem across where the pointer is, and it takes the hover colour's place. The cast is a shadow on the
+button that falls away from the pointer, and on a dark page the accent spills round the side the
+pointer is on. The edge is a band 2px wide on the edge, lit where the pointer is nearest, on a layer
+of its own so the band can be cut to the edge; it takes the place of the edge a theme gives the
+pointer. All three follow only where the pointer can hover and the button can be used, never under
+reduced motion, never behind a modal dialog, which leaves only what it holds within the pointer's
+reach, never under [an open panel](menu.md#motion), a tip, a toast or a select's list, and the focus
+wins over all three. The button hands its control to one internal helper, `follow()` in
+`src/pointer.ts`, as it draws it.
 
 **The shimmer is a sheen swept across the button**, ten degrees off upright and three quarters as
 wide as the button, four rounds of `--ui-duration-loop` and then at rest before the start: a focus
-can rest for minutes, and four rounds stay inside the five seconds a loop that settles keeps to. It
-is drawn on the layer under the label, in the accent with a fifth of the pole further from the
-label mixed in, at half strength, so the label keeps 4.5:1 at the sheen's peak on every palette.
-One internal helper reads that pole, `farPole()` in `src/tokens.ts`, as the accent's own label is
-read.
+can rest for minutes, and four rounds stay inside the five seconds a loop that settles keeps to.
 
 **The burst is an animation**: it starts each time the reader sees the focus arrive, plays out on its
 own and leaves nothing behind while the focus stays. Only the light round the button moves, so the
@@ -524,14 +528,12 @@ pointer struck it, no nearer an end than a quarter of the way, and holds the hal
 pixels apart, one a little higher than the other, until the press is let go.
 
 **The ripple is a circle spread once from where the button was pressed** — the middle, for Space and
-for Enter — or from where the pointer came in, out to its farthest corner, in the shimmer's light at
-a third of its strength as it starts and faded to nothing as it gets there. A click is over in about
-100ms, so the circle starts as the press lands and plays out on its own, and it takes the pressed
-colour's place, or the hover colour's. It is drawn on the layer under the label: over the spotlight,
-whose light and the circle's stay inside the sheen's strength together, and in the shimmer's place
-while it spreads, the sweep running on underneath, so the label keeps its 4.5:1 throughout. Enter,
-which makes no `:active`, ripples all the same, as the reader pressing the button; a key held down
-spreads one circle.
+for Enter — or from where the pointer came in, out to its farthest corner, strongest as it starts
+and faded to nothing as it gets there. A click is over in about 100ms, so the circle starts as the
+press lands and plays out on its own, and it takes the pressed colour's place, or the hover
+colour's. It is drawn over the spotlight, and in the shimmer's place while it spreads, the sweep
+running on underneath. Enter, which makes no `:active`, ripples all the same, as the reader pressing
+the button; a key held down spreads one circle.
 
 **Eleven effects play once, to their own end**, as the ripple does, whatever the pointer or the
 press does after it, and start over for the next. The pointer starts each as it arrives, and a press
@@ -564,11 +566,11 @@ edge-on. The button binds three internal helpers from `src/effects.ts`, `entered
 and all three reach `play()` in `src/play.ts`, which marks the button for as long as an effect
 plays.
 
-**The scan's band is the shimmer's light, a tenth weaker**, two fifths of the button's height and
-never more than `1rem`. It crosses the layer under the label in the place of the spotlight and of
-the shimmer, whose sweep runs on underneath, and it takes the pressed colour's place, or the hover
-colour's, so the label keeps its 4.5:1 throughout. A press that goes to the pressed colour puts out
-the band the arrival sent, which over that colour would cost a secondary button's label its 4.5:1.
+**The scan's band is two fifths of the button's height**, and never more than `1rem`. It crosses the
+button in the place of the spotlight and of the shimmer, whose sweep runs on underneath, and it
+takes the pressed colour's place, or the hover colour's. A press that goes to the pressed colour
+puts out the band or the circle the arrival sent, which over that colour could cost the label its
+4.5:1.
 
 **The rings are in the accent and take no room.** The pulse reaches 12px past the button, the
 explode 3rem past its edge, and the shockwave and the bloom 4.5rem past its corner, as far on a
