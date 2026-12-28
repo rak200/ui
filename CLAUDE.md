@@ -37,6 +37,7 @@ src/
 ├── dialog.ts        # <ui-dialog> — a modal, and the scroll lock the platform leaves out
 ├── effects.ts       # the effects a component draws — internal, one sheet for each kind of component
 ├── file.ts          # <ui-file> — the platform's file input, and the files it holds, each taken out
+├── flood.ts         # where the flood starts — internal, the point the pointer came in and left by
 ├── group.ts         # <ui-button-group> — buttons joined from outside, and a toolbar's one tab stop
 ├── held.ts          # a focus a surface holds — internal, the mark a card's sheet draws its focus from
 ├── icon.ts          # <ui-icon> — the wrapper, and the registry a plain page writes into

@@ -868,3 +868,4 @@ entrances take their direction from `data-side`, so retiring it touches both.
 | 5    | [#615](https://github.com/rak200/ui/pull/615) | a press on a button: split in two, or throwing sparks, beams, confetti or fragments     |
 | 5    | [#616](https://github.com/rak200/ui/pull/616) | the pointer arriving on a button: twelve of a press's effects, each once an arrival     |
 | 5    | [#621](https://github.com/rak200/ui/pull/621) | the pointer resting on a button: ten effects held for as long, four of them on its edge |
+| 5    | [#622](https://github.com/rak200/ui/pull/622) | the pointer keeping a button going: ten that loop, flood it, or draw it to the pointer  |

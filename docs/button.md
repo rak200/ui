@@ -363,10 +363,15 @@ the effect's name:
 | `--ui-motion-hover-fill`   | `tint`            | a little of the accent in the fill, under the pointer     |
 | `--ui-motion-hover-fill`   | `spotlight`       | a light where the pointer is, as strong as it is near     |
 | `--ui-motion-hover-fill`   | `blur`            | the page behind it blurred, where a theme gives the glass |
+| `--ui-motion-hover-fill`   | `flood`           | the hover colour, spread from where the pointer came in   |
+| `--ui-motion-hover-fill`   | `shimmer`         | a sheen swept across it, round after round                |
 | `--ui-motion-hover-fill`   | `ripple`          | a circle spread once from where the pointer came in       |
 | `--ui-motion-hover-fill`   | `scan`            | a thin band of light crossing it once, top to bottom      |
 | `--ui-motion-hover-move`   | `lift`            | two pixels up, for as long as the pointer rests on it     |
 | `--ui-motion-hover-move`   | `zoom`            | a twentieth larger, for as long                           |
+| `--ui-motion-hover-move`   | `magnetic`        | drawn a few pixels toward the pointer as it nears         |
+| `--ui-motion-hover-move`   | `tilt`            | turned toward the pointer, in depth                       |
+| `--ui-motion-hover-move`   | `breathe`         | swelling and settling, for as long as the pointer rests   |
 | `--ui-motion-hover-move`   | `heartbeat`       | two beats outward, the second smaller                     |
 | `--ui-motion-hover-move`   | `rubber`          | stretched and squashed by turns                           |
 | `--ui-motion-hover-move`   | `flip-vertical`   | turned in from edge-on, top over bottom                   |
@@ -378,12 +383,17 @@ the effect's name:
 | `--ui-motion-hover-shadow` | `glow`            | a light of the accent round the button, under the pointer |
 | `--ui-motion-hover-shadow` | `inner`           | a light along the inside of its edge                      |
 | `--ui-motion-hover-shadow` | `cast`            | a shadow cast away from the pointer, as near as it is     |
+| `--ui-motion-hover-shadow` | `neon`            | a lit line of the accent round it, its glow swelling      |
+| `--ui-motion-hover-shadow` | `breathe`         | a light of the accent round it that comes and goes        |
 | `--ui-motion-hover-shadow` | `burst`           | the focus's light, thrown twice as far                    |
 | `--ui-motion-hover-border` | `accent`          | its edge gone to the accent                               |
 | `--ui-motion-hover-border` | `edge`            | a band lit along the edge nearest the pointer             |
 | `--ui-motion-hover-border` | `trace`           | a line drawn round its edge, from the top, clockwise      |
 | `--ui-motion-hover-border` | `underline`       | a line drawn along its foot, out from the middle          |
 | `--ui-motion-hover-border` | `sweep`           | the same line, drawn from where the text starts           |
+| `--ui-motion-hover-border` | `rainbow`         | its edge gone round the colours, turn after turn          |
+| `--ui-motion-hover-border` | `orbit`           | a light run round its edge, turn after turn               |
+| `--ui-motion-hover-border` | `comet`           | a light run round it, clear of the edge, turn after turn  |
 | `--ui-motion-hover-border` | `pulse`           | a ring leaving its edge and fading                        |
 | `--ui-motion-hover-border` | `explode`         | a thick, soft ring thrown out from its edge               |
 | `--ui-motion-hover-border` | `shockwave`       | a thin circle thrown out from behind it                   |
@@ -461,10 +471,11 @@ may have left the pointer where it was. **A press is drawn over both**, and land
 pressed colour does; letting go runs each effect back, the squeeze along `--ui-easing-emphasis`,
 which springs past its rest. Drawn smaller, and until it is back to its size, the button still
 answers over the whole of its box at rest, so a pointer or a finger that pressed its edge clicks it
-as it lets go; where the pointer had made it larger, over that larger box. Lifted by the pointer, it
-goes on answering over the two pixels it left, so a pointer resting there keeps it. The shadow, the
-move, the line and the glass that hold while the pointer rests are drawn only where the pointer can
-hover, so a tap on a touch screen leaves none behind. A disabled button draws no effect.
+as it lets go; where the pointer had made it larger, over that larger box. Lifted by the pointer, or
+drawn toward it, it goes on answering over what it left of that box, so a pointer resting there
+keeps it. The shadow, the move, the line, the light and the glass that hold while the pointer rests
+are drawn only where the pointer can hover, so a tap on a touch screen leaves none behind. A
+disabled button draws no effect.
 
 **A theme's glow under the pointer is that moment's answer from before effects existed**, so any
 choice for the pointer's shadow takes its place and the glow the button rests with stays: under
@@ -493,18 +504,28 @@ each the light is only as strong as the label can take, so the label keeps its 4
 under two of them at once. Two internal helpers of `src/tokens.ts` work it out, `farPole()` and
 `lightOn()`.
 
-**The spotlight, the cast and the edge follow the pointer.** One listener on the page hands the
-button where the pointer is, a frame at a time, from 96px away as the pointer nears until it is 96px
-away again as it leaves, the lights rising and fading over that distance. The spotlight is a light
-4rem across where the pointer is, and it takes the hover colour's place. The cast is a shadow on the
-button that falls away from the pointer, and on a dark page the accent spills round the side the
-pointer is on. The edge is a band 2px wide on the edge, lit where the pointer is nearest, on a layer
-of its own so the band can be cut to the edge; it takes the place of the edge a theme gives the
-pointer. All three follow only where the pointer can hover and the button can be used, never under
-reduced motion, never behind a modal dialog, which leaves only what it holds within the pointer's
-reach, never under [an open panel](menu.md#motion), a tip, a toast or a select's list, and the focus
-wins over all three. The button hands its control to one internal helper, `follow()` in
-`src/pointer.ts`, as it draws it.
+**The spotlight, the cast, the edge, the magnetic and the tilt follow the pointer.** One listener on
+the page hands the button where the pointer is, a frame at a time, from 96px away as the pointer
+nears until it is 96px away again as it leaves, the lights rising and fading over that distance. The
+spotlight is a light 4rem across where the pointer is, and it takes the hover colour's place. The
+cast is a shadow on the button that falls away from the pointer, and on a dark page the accent
+spills round the side the pointer is on. The edge is a band 2px wide on the edge, lit where the
+pointer is nearest, on a layer of its own so the band can be cut to the edge; it takes the place of
+the edge a theme gives the pointer. The magnetic draws the button toward the pointer, 6px along and
+4px down at most. The tilt turns it toward the pointer, twelve degrees at most each way, and grows
+it by up to 6%, so however it is turned the pointer that turned it is still on it. All five follow
+only where the pointer can hover and the button can be used, never under reduced motion, never
+behind a modal dialog, which leaves only what it holds within the pointer's reach, never under [an
+open panel](menu.md#motion), a tip, a toast or a select's list, and the focus wins over all five.
+The button hands its control to one internal helper, `follow()` in `src/pointer.ts`, as it draws it.
+
+**The flood is the hover colour spread over the button's fill**, a circle from where the pointer
+came in out to the farthest corner, and drained toward where it leaves; coming back before it has
+gone, it glides to where the pointer came in again. A press takes it to the pressed colour, where
+the press brings one. It lies over the fill rather than in its place, so where a theme lets the page
+through a primary, as Glass does, the hover colour is moved some way toward the label: as it is, the
+two would come to about what was there. The label keeps its 4.5:1 on it. The button hands its sheet
+the point through one internal helper, `flood()` in `src/flood.ts`.
 
 **A line on the edge is drawn in the accent moved away from the page**, so it stands off what is
 round the button as well as off its fill, and a glow a theme lights there never seems to run into
@@ -519,8 +540,27 @@ and goes back the way it came, from wherever it has got to, as the pointer leave
 arrives. In forced colours none of them shows.
 
 **The shimmer is a sheen swept across the button**, ten degrees off upright and three quarters as
-wide as the button, four rounds of `--ui-duration-loop` and then at rest before the start: a focus
-can rest for minutes, and four rounds stay inside the five seconds a loop that settles keeps to.
+wide as the button. At the focus it sweeps four rounds of `--ui-duration-loop` and is then at rest
+before the start: a focus can rest for minutes, and four rounds stay inside the five seconds a loop
+that settles keeps to. Under the pointer it takes the hover colour's place, a quarter slower, and
+comes round again for as long as the pointer rests; a press that goes to the pressed colour puts it
+out, since over that colour it could cost the label its 4.5:1.
+
+**Seven effects go on for as long as the pointer rests on the button**: the shimmer, the rainbow,
+the orbit, the comet, the neon and the two that breathe. What stops them is the pointer leaving, so
+`--ui-iteration-loop` counts their rounds without end. Give it a number, and a button runs as many
+in all, however often the pointer comes back, and then none. As the pointer leaves, each goes out
+from where it was, and goes on from there as the pointer comes back. What breathes, the button's
+size, the light round it or the neon's glow, swells over one `--ui-duration-loop` and settles over
+the next, and holds still while a press does; the button grows by up to 6% and is never smaller than
+it rests. The rainbow and the comet go round in two loops, and the orbit in four thirds of one.
+
+**The colours that go round the edge start at the accent's hue** and are as light as each other: the
+rainbow takes the whole band through them, and the orbit and the comet run a light with a tail in
+the accent's hue and a head in the others. The orbit's runs on the edge itself, and the comet's on a
+track 3px wide that stands 2px clear of the button, where the focus ring is drawn. Never on the
+fill, so the label keeps its contrast; and in forced colours none of them shows, nor the neon, the
+flood or the light that breathes.
 
 **The burst is an animation**: it starts each time the reader sees the focus arrive, plays out on its
 own and leaves nothing behind while the focus stays. Only the light round the button moves, so the
@@ -625,14 +665,16 @@ nothing is thrown. `pressed()` reaches the helper that lays and flies them, `sca
 
 Each of the others moves over `--ui-duration-effect`, the pieces of a shatter and of a split going
 back along `--ui-easing-move`, and the lines along the button's foot along `--ui-easing-enter`; the
-trace over one and a half of `--ui-duration-flourish` along `--ui-easing-move`; the blur and the
-accent of the edge over `--ui-duration-state`, as a colour does; the glide over
-`--ui-duration-travel` along `--ui-easing-move`; the focus's burst and glitch, the ripple and the
-spring a press lets go on over `--ui-duration-flourish`, the ripple along `--ui-easing-enter` and
-the spring along a curve of its own; and the shimmer over `--ui-duration-loop`,
-`--ui-iteration-settle` rounds of it. All of them collapse with every other duration under
-`prefers-reduced-motion: reduce`: the button still rises, lifts, grows and sinks, and a line is
-still drawn, at once, the ring does not fly, no burst shows, no circle spreads, nothing breaks or is
+trace over one and a half of `--ui-duration-flourish` along `--ui-easing-move`, and the flood over
+one along the same; the magnetic and the tilt over `--ui-duration-follow`, as what follows the
+pointer does; the blur and the accent of the edge over `--ui-duration-state`, as a colour does; the
+glide over `--ui-duration-travel` along `--ui-easing-move`; the focus's burst and glitch, the ripple
+and the spring a press lets go on over `--ui-duration-flourish`, the ripple along
+`--ui-easing-enter` and the spring along a curve of its own; and the shimmer at the focus over
+`--ui-duration-loop`, `--ui-iteration-settle` rounds of it. All of them collapse with every other
+duration under `prefers-reduced-motion: reduce`: the button still rises, lifts, grows and sinks, a
+line is still drawn, the flood is whole and the neon lit, at once; nothing goes round, breathes or
+follows the pointer, the ring does not fly, no burst shows, no circle spreads, nothing breaks or is
 thrown, and nothing plays once. Nor does the ring fly or the burst show in forced colours. An engine
 without container style queries — Firefox before 151, inside the [browser
 floor](../ARCHITECTURE.md#the-browser-floor) — matches no effect, and the button does what it did
