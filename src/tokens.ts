@@ -574,10 +574,11 @@ function shade(fill: Token, amount: number): string {
 /**
  * The pole, white or black, further from `colour`, a colour as CSS writes it: read off its
  * luminance as the accent's own label is, for what has to stand off a colour nobody here chose —
- * a sheen passing under a label, say.
+ * a sheen passing under a label, say. White under the luminance `turn` and black from it on, which
+ * a caller moves where one of the two is wanted for as long as it shows at all.
  */
-export function farPole(colour: string): string {
-    const towardWhite = step(`${String(crossover)} - ${luminance}`);
+export function farPole(colour: string, turn = crossover): string {
+    const towardWhite = step(`${String(turn)} - ${luminance}`);
 
     return `color(from ${colour} srgb-linear ${towardWhite} ${towardWhite} ${towardWhite} / 1)`;
 }

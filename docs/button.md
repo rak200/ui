@@ -362,18 +362,28 @@ the effect's name:
 | -------------------------- | ----------------- | --------------------------------------------------------- |
 | `--ui-motion-hover-fill`   | `tint`            | a little of the accent in the fill, under the pointer     |
 | `--ui-motion-hover-fill`   | `spotlight`       | a light where the pointer is, as strong as it is near     |
+| `--ui-motion-hover-fill`   | `blur`            | the page behind it blurred, where a theme gives the glass |
 | `--ui-motion-hover-fill`   | `ripple`          | a circle spread once from where the pointer came in       |
 | `--ui-motion-hover-fill`   | `scan`            | a thin band of light crossing it once, top to bottom      |
+| `--ui-motion-hover-move`   | `lift`            | two pixels up, for as long as the pointer rests on it     |
+| `--ui-motion-hover-move`   | `zoom`            | a twentieth larger, for as long                           |
 | `--ui-motion-hover-move`   | `heartbeat`       | two beats outward, the second smaller                     |
 | `--ui-motion-hover-move`   | `rubber`          | stretched and squashed by turns                           |
 | `--ui-motion-hover-move`   | `flip-vertical`   | turned in from edge-on, top over bottom                   |
 | `--ui-motion-hover-move`   | `flip-horizontal` | turned in from edge-on, side over side                    |
 | `--ui-motion-hover-move`   | `glitch`          | shaken, its label split in two                            |
 | `--ui-motion-hover-shadow` | `raise`           | a drop shadow under the pointer                           |
+| `--ui-motion-hover-shadow` | `sink`            | a shadow inside it, as if it were set into the page       |
+| `--ui-motion-hover-shadow` | `halo`            | a soft band of the accent round it                        |
 | `--ui-motion-hover-shadow` | `glow`            | a light of the accent round the button, under the pointer |
+| `--ui-motion-hover-shadow` | `inner`           | a light along the inside of its edge                      |
 | `--ui-motion-hover-shadow` | `cast`            | a shadow cast away from the pointer, as near as it is     |
 | `--ui-motion-hover-shadow` | `burst`           | the focus's light, thrown twice as far                    |
+| `--ui-motion-hover-border` | `accent`          | its edge gone to the accent                               |
 | `--ui-motion-hover-border` | `edge`            | a band lit along the edge nearest the pointer             |
+| `--ui-motion-hover-border` | `trace`           | a line drawn round its edge, from the top, clockwise      |
+| `--ui-motion-hover-border` | `underline`       | a line drawn along its foot, out from the middle          |
+| `--ui-motion-hover-border` | `sweep`           | the same line, drawn from where the text starts           |
 | `--ui-motion-hover-border` | `pulse`           | a ring leaving its edge and fading                        |
 | `--ui-motion-hover-border` | `explode`         | a thick, soft ring thrown out from its edge               |
 | `--ui-motion-hover-border` | `shockwave`       | a thin circle thrown out from behind it                   |
@@ -451,8 +461,10 @@ may have left the pointer where it was. **A press is drawn over both**, and land
 pressed colour does; letting go runs each effect back, the squeeze along `--ui-easing-emphasis`,
 which springs past its rest. Drawn smaller, and until it is back to its size, the button still
 answers over the whole of its box at rest, so a pointer or a finger that pressed its edge clicks it
-as it lets go. The shadow under the pointer is drawn only where the pointer can hover, so a tap on a
-touch screen leaves none behind. A disabled button draws no effect.
+as it lets go; where the pointer had made it larger, over that larger box. Lifted by the pointer, it
+goes on answering over the two pixels it left, so a pointer resting there keeps it. The shadow, the
+move, the line and the glass that hold while the pointer rests are drawn only where the pointer can
+hover, so a tap on a touch screen leaves none behind. A disabled button draws no effect.
 
 **A theme's glow under the pointer is that moment's answer from before effects existed**, so any
 choice for the pointer's shadow takes its place and the glow the button rests with stays: under
@@ -463,9 +475,14 @@ the focus's shadow does the same.
 darkening would have spent, and it stays at least 0.6 opaque over a fill a theme lets the page
 through. A primary's fill is the accent already, so its tint is the hover colour it goes to anyway.
 
-**The inner light is the accent's**, a line along the inside of the edge and its light from it.
-Over the primary's fill, which is the accent already, the accent is moved two fifths toward the
-label, which stands off that fill.
+**The inner light is the accent's**, a line along the inside of the edge and its light from it, the
+same under the pointer as at the focus. Over the primary's fill, which is the accent already, the
+accent is moved two fifths toward the label, which stands off that fill.
+
+**The blur is the glass a theme frosts its raised surfaces with**, `--ui-backdrop-raised`, laid
+behind the button in the hover colour's place. It shows where the theme gives that glass and through
+a fill the theme lets the page through: under [Glass](theme.md#glass) alone, of the shipped themes.
+Anywhere else the button stays as it rests.
 
 **The spotlight, the shimmer, the scan and the ripple are drawn in one light**, on the layer under
 the label: the accent, with a fifth of the pole further from the label mixed in. On a button filled
@@ -488,6 +505,18 @@ reduced motion, never behind a modal dialog, which leaves only what it holds wit
 reach, never under [an open panel](menu.md#motion), a tip, a toast or a select's list, and the focus
 wins over all three. The button hands its control to one internal helper, `follow()` in
 `src/pointer.ts`, as it draws it.
+
+**A line on the edge is drawn in the accent moved away from the page**, so it stands off what is
+round the button as well as off its fill, and a glow a theme lights there never seems to run into
+the button. On a secondary button it is a step darker on a light page and a step lighter on a dark
+one. On a button filled with the accent it is three fifths of the way to black or to white, or to
+the other of the two where the accent is too near the first to show. `accent` puts the edge itself
+in it. `trace` draws a line 2px wide round the edge once, clockwise from the top. `underline` and
+`sweep` draw one along the button's foot, out from its middle or from where the text starts, which
+is the right where the page reads right to left; the three share a layer with the `explode`, and go
+out while its ring flies. Each of the four takes the place of the edge a theme gives the pointer,
+and goes back the way it came, from wherever it has got to, as the pointer leaves or the focus
+arrives. In forced colours none of them shows.
 
 **The shimmer is a sheen swept across the button**, ten degrees off upright and three quarters as
 wide as the button, four rounds of `--ui-duration-loop` and then at rest before the start: a focus
@@ -595,14 +624,17 @@ nothing is thrown. `pressed()` reaches the helper that lays and flies them, `sca
 `src/particles.ts`.
 
 Each of the others moves over `--ui-duration-effect`, the pieces of a shatter and of a split going
-back along `--ui-easing-move`; the glide over `--ui-duration-travel` along `--ui-easing-move`; the
-focus's burst and glitch, the ripple and the spring a press lets go on over
-`--ui-duration-flourish`, the ripple along `--ui-easing-enter` and the spring along a curve of its
-own; and the shimmer over `--ui-duration-loop`, `--ui-iteration-settle` rounds of it. All of them
-collapse with every other duration under `prefers-reduced-motion: reduce`: the button still rises,
-lifts and sinks, at once, the ring does not fly, no burst shows, no circle spreads, nothing breaks
-or is thrown, and nothing plays once. Nor does the ring fly or the burst show in forced colours. An
-engine without container style queries — Firefox before 151, inside the [browser
+back along `--ui-easing-move`, and the lines along the button's foot along `--ui-easing-enter`; the
+trace over one and a half of `--ui-duration-flourish` along `--ui-easing-move`; the blur and the
+accent of the edge over `--ui-duration-state`, as a colour does; the glide over
+`--ui-duration-travel` along `--ui-easing-move`; the focus's burst and glitch, the ripple and the
+spring a press lets go on over `--ui-duration-flourish`, the ripple along `--ui-easing-enter` and
+the spring along a curve of its own; and the shimmer over `--ui-duration-loop`,
+`--ui-iteration-settle` rounds of it. All of them collapse with every other duration under
+`prefers-reduced-motion: reduce`: the button still rises, lifts, grows and sinks, and a line is
+still drawn, at once, the ring does not fly, no burst shows, no circle spreads, nothing breaks or is
+thrown, and nothing plays once. Nor does the ring fly or the burst show in forced colours. An engine
+without container style queries — Firefox before 151, inside the [browser
 floor](../ARCHITECTURE.md#the-browser-floor) — matches no effect, and the button does what it did
 before effects existed.
 

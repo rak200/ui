@@ -4171,6 +4171,7 @@ describe("the button's effects, which the trigger answers as a secondary button 
         '--ui-color-hover': 'rgb(7, 8, 9)',
         '--ui-color-pressed': 'rgb(10, 11, 12)',
         '--ui-color-accent': 'rgb(0, 0, 255)',
+        '--ui-backdrop-raised': 'blur(3px)',
     } as const;
 
     /** A secondary button labelled as the trigger is. */
@@ -4220,6 +4221,7 @@ describe("the button's effects, which the trigger answers as a secondary button 
             own.boxShadow,
             own.translate,
             own.scale,
+            own.backdropFilter,
             own.animationName,
             own.isolation,
             before.boxShadow,
@@ -4227,7 +4229,23 @@ describe("the button's effects, which the trigger answers as a secondary button 
             after.backgroundImage,
             after.animationName,
             after.zIndex,
+            ...layered(target),
         ];
+    }
+
+    /** What they paint on the layer its edge is drawn on, and where the span it answers over is. */
+    function layered(target: HTMLElement): readonly string[] {
+        const edge = target.querySelector('.edge');
+        const span = target.querySelector('.edge > span');
+
+        if (edge === null || span === null) {
+            throw new Error('the control rendered no layer for its edge');
+        }
+
+        const { content, backgroundImage, backgroundSize } = getComputedStyle(edge, '::before');
+        const { translate, scale, clipPath } = getComputedStyle(span);
+
+        return [content, backgroundImage, backgroundSize, translate, scale, clipPath];
     }
 
     /** What a control's effects paint at rest, under the pointer, at the focus and pressed. */
@@ -4291,6 +4309,24 @@ describe("the button's effects, which the trigger answers as a secondary button 
                 'hover-shadow': 'none',
                 'hover-border': 'none',
                 'press-fill': 'none',
+            },
+        ],
+        [
+            'what holds while the pointer rests',
+            {
+                'hover-fill': 'blur',
+                'hover-move': 'lift',
+                'hover-shadow': 'inner',
+                'hover-border': 'trace',
+            },
+        ],
+        [
+            'the rest of it, and a press that squeezes',
+            {
+                'hover-move': 'zoom',
+                'hover-shadow': 'halo',
+                'hover-border': 'sweep',
+                'press-move': 'squish',
             },
         ],
     ])('draws the trigger as a secondary button, under %s', async (_whose, choices) => {
