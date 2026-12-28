@@ -437,6 +437,53 @@ async function thrown(
 }
 
 /**
+ * What a line on the edge of a `variant` button is drawn in, with any `attributes` besides, resolved
+ * in `scheme` under `palette`: read off the line under it, whose colour every other one takes. With
+ * it, the ring the palette lights round that button, where it lights one.
+ */
+async function lined(
+    scheme: Scheme,
+    palette: Palette,
+    variant: string,
+    attributes: string,
+): Promise<{ line: string; ring: string | undefined }> {
+    return under(
+        scheme,
+        palette,
+        `<ui-button variant="${variant}" ${attributes} style="${kinds.choice}hover-border: underline">Save</ui-button>`,
+        (button) => {
+            const edge = button.shadowRoot?.querySelector('.edge') ?? null;
+
+            if (edge === null) {
+                throw new Error('the button rendered no layer for its edge');
+            }
+
+            const { backgroundImage } = getComputedStyle(edge, '::before');
+            const [, line] = /^linear-gradient\((.+?\)) 0px, /.exec(backgroundImage) ?? [];
+
+            if (line === undefined) {
+                throw new Error(`the line is drawn another way: ${backgroundImage}`);
+            }
+
+            const control = button.shadowRoot?.querySelector('button') ?? null;
+
+            if (control === null) {
+                throw new Error('the button rendered no control');
+            }
+
+            const glow = getComputedStyle(control, '::before').boxShadow;
+            const [, ring] = /^([a-z]+\([^)]*\)) 0px 0px 0px 1px/.exec(glow) ?? [];
+
+            if (ring === undefined && glow !== 'none') {
+                throw new Error(`the ring is drawn another way: ${glow}`);
+            }
+
+            return Promise.resolve({ line, ring });
+        },
+    );
+}
+
+/**
  * Mounts `markup` under `palette` in `scheme`, with the token sheet, hands its one field or drawn
  * control to `read`, and takes it all away again.
  */
@@ -2721,6 +2768,53 @@ describe('the contrast floors', () => {
                                     light,
                                 ).toBeGreaterThanOrEqual(floor);
                             }
+                        }
+                    },
+                );
+
+                it.each(lighted)(
+                    'draws the lines the pointer brings to the edge of %s in what shows beside its fill',
+                    async (_what, variant, attributes, [rest, hover]) => {
+                        // Over the fill the pointer brings, and over the one at rest, which a choice
+                        // may keep under the pointer. Nearest on Matrix's dark accent at rest, a
+                        // green white itself stands only 1.37:1 off.
+                        const { line } = await lined(scheme, palette, variant, attributes);
+
+                        for (const beside of outside(palette, scheme)) {
+                            for (const [fill, least] of [
+                                [rest, 1.15],
+                                [hover, 1.55],
+                            ] as const) {
+                                const under = laid(fill, beside, scheme, palette);
+
+                                expect(
+                                    contrastRatio(layered(line, under, scheme, palette), under),
+                                    fill,
+                                ).toBeGreaterThanOrEqual(least);
+                            }
+                        }
+                    },
+                );
+
+                it.each(lighted)(
+                    'draws the lines on the edge of %s apart from what lies round it',
+                    async (_what, variant, attributes) => {
+                        // The ring a glowing theme lights there, or what the button rests on. A line
+                        // in the ring's colour reads as the glow running into the button, as one
+                        // moved toward the label did under Matrix. Nearest for the reader who asks
+                        // for more contrast, whose dark accent is white and has only darker to go.
+                        const least = more ? 1.55 : 2.8;
+                        const { line, ring } = await lined(scheme, palette, variant, attributes);
+
+                        for (const beside of outside(palette, scheme)) {
+                            const round =
+                                ring === undefined
+                                    ? beside
+                                    : layered(ring, beside, scheme, palette);
+
+                            expect(
+                                contrastRatio(layered(line, round, scheme, palette), round),
+                            ).toBeGreaterThanOrEqual(least);
                         }
                     },
                 );

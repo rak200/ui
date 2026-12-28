@@ -228,6 +228,16 @@ describe('the pointer engine', () => {
         expect(handed(control)).toEqual(['1', '-0.4', '-0.5', '30px', '10px']);
     });
 
+    it('hands the point in its own pixels to a control drawn larger than it is, as a zoomed one', async () => {
+        const control = await mount();
+
+        control.style.scale = '2 1.5';
+        move(control, 60, 30);
+        await frame();
+
+        expect(handed(control)).toEqual(['1', '-0.4', '0', '30px', '20px']);
+    });
+
     it('follows the pointer as it nears the control, before it has come over it', async () => {
         const control = await mount();
 

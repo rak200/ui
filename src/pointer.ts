@@ -234,8 +234,25 @@ function nearness(box: DOMRect): number {
     return Math.max(0, 1 - outside(box, x, y) / reach);
 }
 
-/** Hands `element` where the pointer is from its `box`, and how `near` it is. */
-function write(element: HTMLElement, box: DOMRect, near: number): void {
+/** An element as a frame measured it. */
+interface Measured {
+    /** Where it is drawn, in the page's pixels, whatever a transform makes of its size. */
+    readonly box: DOMRect;
+    /** How wide it is in its own, which no transform changes. */
+    readonly width: number;
+    /** How tall. */
+    readonly height: number;
+    /** How near the pointer is to it. */
+    readonly near: number;
+}
+
+/**
+ * Hands `element` how near the pointer is, and where it is from its box: in the element's own pixels,
+ * since a light is drawn in those and a transform enlarges it with the element. In the page's, on a
+ * button zoomed by a twentieth, it was drawn that much further from the button's start than the
+ * pointer was: 29px on one 600px wide.
+ */
+function write(element: HTMLElement, { box, width, height, near }: Measured): void {
     element.style.setProperty(`${kinds.animated}pointer-near`, String(near));
     element.style.setProperty(
         `${kinds.animated}pointer-nx`,
@@ -245,8 +262,14 @@ function write(element: HTMLElement, box: DOMRect, near: number): void {
         `${kinds.animated}pointer-ny`,
         String(between((y - box.top - box.height / 2) / (box.height / 2), -1, 1)),
     );
-    element.style.setProperty(`${kinds.animated}pointer-x`, `${String(x - box.left)}px`);
-    element.style.setProperty(`${kinds.animated}pointer-y`, `${String(y - box.top)}px`);
+    element.style.setProperty(
+        `${kinds.animated}pointer-x`,
+        `${String((x - box.left) * (width / box.width))}px`,
+    );
+    element.style.setProperty(
+        `${kinds.animated}pointer-y`,
+        `${String((y - box.top) * (height / box.height))}px`,
+    );
 }
 
 /**
@@ -258,8 +281,7 @@ function write(element: HTMLElement, box: DOMRect, near: number): void {
 function frame(): void {
     pending = false;
 
-    const boxes = new Map<HTMLElement, DOMRect>();
-    const nears = new Map<HTMLElement, number>();
+    const measured = new Map<HTMLElement, Measured>();
     let surfaces: readonly Element[] | undefined;
 
     for (const element of around) {
@@ -269,22 +291,21 @@ function frame(): void {
             const box = element.getBoundingClientRect();
             const near = chosen && drawnWithin(element, scope) ? nearness(box) : 0;
 
-            boxes.set(element, box);
-            nears.set(
-                element,
-                near > 0 && covered(element, box, (surfaces ??= opened())) ? 0 : near,
-            );
+            measured.set(element, {
+                box,
+                width: element.offsetWidth,
+                height: element.offsetHeight,
+                near: near > 0 && covered(element, box, (surfaces ??= opened())) ? 0 : near,
+            });
         }
     }
 
-    for (const [element, box] of boxes) {
-        const near = nears.get(element) ?? 0;
-
-        if (near > 0) {
+    for (const [element, found] of measured) {
+        if (found.near > 0) {
             following.add(element);
-            write(element, box, near);
+            write(element, found);
         } else if (following.delete(element)) {
-            write(element, box, near);
+            write(element, found);
         }
     }
 }

@@ -38,13 +38,19 @@ import { press } from './shatter.js';
 import { farPole, lightOn } from './tokens.js';
 
 /**
- * The effects that move the button's shadow, its place or its size, each by the moment it
- * answers. Its fill always moves on the state's own transition, and the burst is an animation,
- * which needs none.
+ * The effects that move the button's shadow, its place or its size, or blur the page behind it, each
+ * by the moment it answers. Its fill always moves on the state's own transition, and the burst is an
+ * animation, which needs none.
  */
 const moves = [
+    ['hover-fill', 'blur'],
     ['hover-shadow', 'raise'],
+    ['hover-shadow', 'sink'],
+    ['hover-shadow', 'halo'],
     ['hover-shadow', 'glow'],
+    ['hover-shadow', 'inner'],
+    ['hover-move', 'lift'],
+    ['hover-move', 'zoom'],
     ['focus-shadow', 'raise'],
     ['focus-shadow', 'inner'],
     ['focus-move', 'lift'],
@@ -72,17 +78,38 @@ const offPrimary = css`color-mix(
     ${reference('--ui-color-primary-contrast')} 40%
 )`;
 
+/** The accent three fifths of the way to a pole, white where it is darker than `turn`. */
+const farFrom = (turn: number): CSSResult => css`color-mix(
+    in oklab,
+    ${reference('--ui-color-accent')},
+    ${unsafeCSS(farPole(String(reference('--ui-color-accent')), turn))} 60%
+)`;
+
+/**
+ * What a line on the edge of a filled button is drawn in: the accent moved away from the page, as a
+ * secondary button's is and further, since the fill is the accent already — to black on a light
+ * page and to white on a dark one. It lies between the fill and what is round the button, so it has
+ * to stand off both. Toward the label, which stands off the fill best, it came to the colour of the
+ * ring a glowing theme lights there, and the glow seemed to run into the button: 1.14:1 off
+ * Matrix's ring on a dark primary, 1.05 on the danger button beside it and 1.03 on the light
+ * scheme's. An accent with no room that way goes the other: one near black on a light page or near
+ * white on a dark one, as the default theme's is for a reader who asks for more contrast.
+ */
+const offPage = css`light-dark(${farFrom(0.03)}, ${farFrom(0.75)})`;
+
+/** What the inner light is lit in: the accent, unless what draws it names another. */
+const innerLight = css`var(--ui-fx-inner, ${reference('--ui-color-accent')})`;
+
 /**
  * The inner light: a line of the accent along the inside of the boundary, and its light from it.
  * Over the primary's fill, which is the accent already, the accent is moved toward the label: in
  * the accent itself, over a fill that is the accent, none of it showed — measured for RFC 0004.
  */
-const inner = css`inset 0 0 0 1px ${reference('--ui-color-accent')},
-    inset 0 0 0.75rem 0.125rem rgb(from ${reference('--ui-color-accent')} r g b / 0.5)`;
+const inner = css`inset 0 0 0 1px ${innerLight},
+    inset 0 0 0.75rem 0.125rem rgb(from ${innerLight} r g b / 0.5)`;
 
-/** The inner light over the primary's fill. */
-const innerOnPrimary = css`inset 0 0 0 1px ${offPrimary},
-    inset 0 0 0.75rem 0.125rem rgb(from ${offPrimary} r g b / 0.5)`;
+/** The halo: a soft band of the accent round the button. */
+const halo = css`0 0 0 0.5rem rgb(from ${reference('--ui-color-accent')} r g b / 0.16)`;
 
 /**
  * The reference's spring, which a press lets go on: a `linear()` curve, which passes its rest and
@@ -126,21 +153,22 @@ const sheenOverSurface = css`rgb(
         r g b / 0.5
 )`;
 
-// Stryker disable all: the shimmer's property is registered once, at import, in the page's one
-// registry — so in the warm process Stryker switches mutants in, the original registration stands
-// before any mutant is active, and none of them changes what a test can see. Outside the runner's
-// reach, not an equivalent mutant.
-try {
-    // The property the shimmer moves its sheen through: registered, so it moves rather than jumps,
-    // and its own, so a picture the layer already paints stays where it is.
-    CSS.registerProperty({
-        name: '--ui-fx-shimmer',
-        syntax: '<percentage>',
-        inherits: false,
-        initialValue: '150%',
-    });
-} catch {
-    // Registered already, by another copy of this package on the page, which stands.
+// Stryker disable all: these properties are registered once, at import, in the page's one registry —
+// so in the warm process Stryker switches mutants in, the original registration stands before any
+// mutant is active, and none of them changes what a test can see. Outside the runner's reach, not an
+// equivalent mutant.
+for (const [name, syntax, initialValue] of [
+    // What the shimmer moves its sheen through, its own, so a picture the layer already paints stays
+    // where it is; and how far round the edge the trace is drawn. Registered, so each moves rather
+    // than jumps.
+    ['--ui-fx-shimmer', '<percentage>', '150%'],
+    ['--ui-fx-trace', '<angle>', '0deg'],
+] as const) {
+    try {
+        CSS.registerProperty({ name, syntax, inherits: false, initialValue });
+    } catch {
+        // Registered already, by another copy of this package on the page, which stands.
+    }
 }
 // Stryker restore all
 
@@ -230,13 +258,13 @@ const runs = {
  * was, rather than from its start — measured for RFC 0004.
  */
 const frames = {
-    /** heartbeat: two beats outward, the second smaller. */
+    /** heartbeat: two beats outward, the second smaller, from the size the button has and back to it.
+     *  Down to the zoom's size between them where the pointer chose it, since a press can land that far
+     *  out, and one let go there while the button was smaller would be no click. */
     heartbeat: css`
-        0%,
         28%,
-        70%,
-        100% {
-            scale: 1;
+        70% {
+            scale: var(--ui-fx-zoom, 1);
         }
 
         14% {
@@ -250,11 +278,6 @@ const frames = {
     /** rubber: stretched and squashed by turns, each less than the last, like something soft that was
      *  hit. */
     rubber: css`
-        0%,
-        100% {
-            scale: 1 1;
-        }
-
         30% {
             scale: 1.25 0.75;
         }
@@ -448,10 +471,11 @@ const shockwave = css`
 
 /**
  * The span a button goes on answering over while a move takes the button from under the pointer: the
- * whole of its box, and that move undone, whichever moment plays it.
+ * whole of its box, and that move undone, whichever moment plays it. Longer at its foot by twice the
+ * pointer's lift, which a turn begun edge-on takes the span that far up by.
  */
 const still = css`
-    inset: -1px;
+    inset: -1px -1px calc(-1px - 2 * var(--ui-fx-lift, 0px));
     clip-path: none;
     animation: var(--ui-fx-run-hover-still, none), var(--ui-fx-run-press-still, none);
 `;
@@ -612,12 +636,12 @@ export function buttonEffects(
     const pointerTint = unsafeCSS(drawn('hover-fill', 'tint'));
 
     /**
-     * Where the pointer leaves the fill as it rests: `none`, and the spotlight, the ripple and the
-     * scan, whose light is the pointer's answer in the hover colour's place. Parenthesised whole, so
-     * it can be joined to another condition by `and`.
+     * Where the pointer leaves the fill as it rests: `none`, and the spotlight, the ripple, the scan
+     * and the blur, whose light or glass is the pointer's answer in the hover colour's place.
+     * Parenthesised whole, so it can be joined to another condition by `and`.
      */
     const pointerRest = unsafeCSS(
-        `(${['none', 'spotlight', 'ripple', 'scan']
+        `(${['none', 'spotlight', 'ripple', 'scan', 'blur']
             .map((effect) => drawn('hover-fill', effect))
             .join(' or ')})`,
     );
@@ -648,25 +672,49 @@ export function buttonEffects(
      * among them, since `none` is nothing.
      */
     const pointerShadow = unsafeCSS(
-        ['none', 'raise', 'glow', 'cast', 'burst']
+        ['none', 'raise', 'sink', 'halo', 'glow', 'inner', 'cast', 'burst']
             .map((effect) => drawn('hover-shadow', effect))
             .join(' or '),
     );
 
     /**
-     * Where the edge under the pointer is left as it rests: `none`, and the edge and the rings, whose
-     * band and light are the pointer's answer in the place of the edge a theme gives the pointer.
+     * Where the edge under the pointer is left as it rests: `none`, and each of the others, whose
+     * line, band or light is the pointer's answer in the place of the edge a theme gives the pointer.
      */
     const pointerBorder = unsafeCSS(
-        ['none', 'edge', 'pulse', 'explode', 'shockwave', 'bloom']
+        [
+            'none',
+            'accent',
+            'edge',
+            'trace',
+            'underline',
+            'sweep',
+            'pulse',
+            'explode',
+            'shockwave',
+            'bloom',
+        ]
             .map((effect) => drawn('hover-border', effect))
             .join(' or '),
+    );
+
+    /** Where the pointer draws a line along the button's bottom edge. */
+    const lined = unsafeCSS(
+        ['underline', 'sweep'].map((effect) => drawn('hover-border', effect)).join(' or '),
+    );
+
+    /** The button under a pointer resting on it, unless the reader can see the focus on it, which wins. */
+    const pointed = unsafeCSS(
+        `${String(control)}${String(usable)}:hover:where(:not(:focus-visible))`,
     );
 
     /** Where a press draws the button smaller. */
     const squeezed = unsafeCSS(
         ['squish', 'spring'].map((effect) => drawn('press-move', effect)).join(' or '),
     );
+
+    /** Where that takes an edge of the button from under the pointer, or the pointer's lift does. */
+    const withdrawn = unsafeCSS(`${String(squeezed)} or ${drawn('hover-move', 'lift')}`);
 
     /** Where a press spreads a circle from where it lands, or the pointer from where it comes in. */
     const rippling = unsafeCSS(
@@ -763,7 +811,9 @@ export function buttonEffects(
            its own length and curve: the squeeze springs past its rest on the emphasis curve. */
         @container ${moving} {
             ${control} {
-                transition-property: background-color, box-shadow, translate, scale;
+                /* The blur's glass, the fifth, takes the first's time and curve, the fill's. */
+                transition-property:
+                    background-color, box-shadow, translate, scale, backdrop-filter;
                 transition-duration:
                     ${reference('--ui-duration-state')}, ${reference('--ui-duration-effect')},
                     ${reference('--ui-duration-effect')}, ${reference('--ui-duration-effect')};
@@ -858,17 +908,21 @@ export function buttonEffects(
         }
 
         /* The light drawn under the label, by the shimmer, the spotlight, the scan and the ripple,
-           how strong the ripple starts, and the edge's band, in each variant's own. */
+           how strong the ripple starts, and what a line or a band on the edge is drawn in, in each
+           variant's own; and what a primary's inner light is lit in. */
         ${control}.primary {
             --ui-fx-sheen: ${sheenOnPrimary};
             --ui-fx-ripple-light: 0.5;
             --ui-fx-band: ${offPrimary};
+            --ui-fx-line: ${offPage};
+            --ui-fx-inner: ${offPrimary};
         }
 
         ${control}.secondary {
             --ui-fx-sheen: ${sheenOverSurface};
             --ui-fx-ripple-light: 0.32;
             --ui-fx-band: ${far};
+            --ui-fx-line: ${far};
         }
 
         /* A filled button's fill is the accent itself until a theme or a host names it apart, which
@@ -974,6 +1028,43 @@ export function buttonEffects(
             }
         }
 
+        /* trace: the band whole, drawn round once from the top, clockwise, and undrawn the same way
+           as the pointer leaves or the focus arrives. There at rest too, drawn no way round, so it
+           goes on from wherever it is. */
+        @container ${unsafeCSS(drawn('hover-border', 'trace'))} {
+            ${control}${usable} .edge::before {
+                content: '';
+                background: conic-gradient(var(--ui-fx-line) var(--ui-fx-trace), transparent 0);
+                opacity: 1;
+                transition: --ui-fx-trace calc(${reference('--ui-duration-flourish')} * 1.5)
+                    ${reference('--ui-easing-move')};
+            }
+        }
+
+        /* underline and sweep: a line of 2px along the bottom edge, drawn out from its middle, or
+           from where the text starts, and back again. A picture on the band's layer rather than a
+           box of its own, so the button's corners cut it, whatever their radius, and the explode's
+           ring, drawn on the same layer, is still round the button. */
+        @container ${lined} {
+            ${control}${usable} .edge::before {
+                content: '';
+                background: linear-gradient(var(--ui-fx-line) 0 0) bottom / 0 2px no-repeat;
+                opacity: 1;
+                transition: background-size ${reference('--ui-duration-effect')}
+                    ${reference('--ui-easing-enter')};
+            }
+        }
+
+        @container ${unsafeCSS(drawn('hover-border', 'sweep'))} {
+            ${control}${usable} .edge::before {
+                background-position: 0 100%;
+            }
+
+            :host(:dir(rtl)) ${control}${usable} .edge::before {
+                background-position: 100% 100%;
+            }
+        }
+
         /* The edge a theme gives the pointer is that moment's answer from before effects existed,
            so the band, or none, takes its place: the edge stays as it rests. */
         @container ${pointerBorder} {
@@ -1068,21 +1159,96 @@ export function buttonEffects(
             }
         }
 
-        /* The raise and the glow under the pointer, which only a pointer that hovers can ask
+        /* What holds while the pointer rests on the button, which only a pointer that hovers can ask
            for: a tap on a touch screen leaves the hover behind, and the shadow would stay with
            it. The focus wins — a button the reader can see the focus on is drawn as the focus
            chose, and a pointer resting there changes nothing — and the :where() keeps these
            rules at a press's weight, so a press, written after them, is drawn over them. */
         @media (hover: hover) {
             @container ${unsafeCSS(drawn('hover-shadow', 'raise'))} {
-                ${control}${usable}:hover:where(:not(:focus-visible)) {
+                ${pointed} {
                     box-shadow: ${raise};
                 }
             }
 
+            @container ${unsafeCSS(drawn('hover-shadow', 'sink'))} {
+                ${pointed} {
+                    box-shadow: ${sink};
+                }
+            }
+
+            @container ${unsafeCSS(drawn('hover-shadow', 'halo'))} {
+                ${pointed} {
+                    box-shadow: ${halo};
+                }
+            }
+
             @container ${unsafeCSS(drawn('hover-shadow', 'glow'))} {
-                ${control}${usable}:hover:where(:not(:focus-visible)) {
+                ${pointed} {
                     box-shadow: ${glow};
+                }
+            }
+
+            @container ${unsafeCSS(drawn('hover-shadow', 'inner'))} {
+                ${pointed} {
+                    box-shadow: ${inner};
+                }
+            }
+
+            /* lift: two pixels up. The span that answers over the button's box at rest, further
+               down, goes as far the other way: without it a pointer resting on the last two pixels
+               is left by the button it lifted, which comes back down to it, and up again. */
+            @container ${unsafeCSS(drawn('hover-move', 'lift'))} {
+                ${control}${usable} {
+                    --ui-fx-lift: 2px;
+                }
+
+                ${pointed} {
+                    translate: 0 calc(-1 * var(--ui-fx-lift));
+                }
+
+                ${pointed} .edge > span {
+                    translate: 0 var(--ui-fx-lift);
+                }
+            }
+
+            /* zoom: a twentieth larger, away from the pointer on every side, so it stays on it. */
+            @container ${unsafeCSS(drawn('hover-move', 'zoom'))} {
+                ${control}${usable} {
+                    --ui-fx-zoom: 1.05;
+                }
+
+                ${pointed} {
+                    scale: var(--ui-fx-zoom);
+                }
+            }
+
+            /* blur: the page behind the button, through the glass a theme frosts its raised surfaces
+               with. Only a fill that lets the page through has anything to blur, and only a theme
+               that gives the glass blurs it, so elsewhere the button stays as it rests. */
+            @container ${unsafeCSS(drawn('hover-fill', 'blur'))} {
+                ${pointed} {
+                    backdrop-filter: ${reference('--ui-backdrop-raised')};
+                }
+            }
+
+            /* accent: the edge in the accent, away from the page as the lines are, since a glowing
+               theme's edge is the accent already. */
+            @container ${unsafeCSS(drawn('hover-border', 'accent'))} {
+                ${pointed}::after {
+                    border-color: var(--ui-fx-line);
+                }
+            }
+
+            @container ${unsafeCSS(drawn('hover-border', 'trace'))} {
+                ${pointed} .edge::before {
+                    --ui-fx-trace: 360deg;
+                }
+            }
+
+            @container ${lined} {
+                ${pointed} .edge::before {
+                    background-size: 100% 2px;
                 }
             }
         }
@@ -1095,12 +1261,8 @@ export function buttonEffects(
 
         /* inner: the light held inside the boundary, for as long as the focus stays. */
         @container ${unsafeCSS(drawn('focus-shadow', 'inner'))} {
-            ${control}.secondary:where(${usable}):focus-visible {
+            ${control}:where(${usable}):focus-visible {
                 box-shadow: ${inner};
-            }
-
-            ${control}.primary:where(${usable}):focus-visible {
-                box-shadow: ${innerOnPrimary};
             }
         }
 
@@ -1168,7 +1330,9 @@ export function buttonEffects(
            squish and 5% for the spring, measured in the three engines. A frame rather than a cover,
            so what the button holds keeps the pointer; and there at rest too, since WebKit ends a
            press that puts something new under the pointer, measured. A sliver wider than what the
-           squeeze takes, so no gap opens between the two.
+           squeeze takes, so no gap opens between the two; than what it takes from the zoom's size,
+           where the pointer chose one, since a press can land that far out; and wider by what the
+           lift leaves under the button.
 
            It comes back as the button does, on the transition it inherits from it: WebKit ends a
            tap's press before it says where the finger was lifted, so a frame that came back at once
@@ -1178,8 +1342,17 @@ export function buttonEffects(
                 scale: var(--ui-fx-squeeze);
             }
 
+            ${control}${usable}:active .edge > span {
+                scale: calc(var(--ui-fx-zoom, 1) / var(--ui-fx-squeeze));
+            }
+        }
+
+        @container ${withdrawn} {
             ${control}${usable} .edge > span {
-                --ui-fx-strip: calc(50.5% - 50% * var(--ui-fx-squeeze));
+                --ui-fx-strip: calc(
+                    50.5% + var(--ui-fx-lift, 0px) - 50% * var(--ui-fx-squeeze, 1) /
+                        var(--ui-fx-zoom, 1)
+                );
 
                 inset: -1px;
                 clip-path: polygon(
@@ -1195,10 +1368,6 @@ export function buttonEffects(
                     var(--ui-fx-strip) calc(100% - var(--ui-fx-strip)),
                     var(--ui-fx-strip) var(--ui-fx-strip)
                 );
-            }
-
-            ${control}${usable}:active .edge > span {
-                scale: calc(1 / var(--ui-fx-squeeze));
             }
         }
 
@@ -1450,11 +1619,6 @@ export function buttonEffects(
         }
 
         @keyframes ui-still-rubber {
-            0%,
-            100% {
-                scale: 1 1;
-            }
-
             30% {
                 scale: calc(1 / 1.25) calc(1 / 0.75);
             }
