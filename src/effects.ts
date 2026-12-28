@@ -78,12 +78,16 @@ const offPrimary = css`color-mix(
     ${reference('--ui-color-primary-contrast')} 40%
 )`;
 
-/** The accent three fifths of the way to a pole, white where it is darker than `turn`. */
-const farFrom = (turn: number): CSSResult => css`color-mix(
-    in oklab,
-    ${reference('--ui-color-accent')},
-    ${unsafeCSS(farPole(String(reference('--ui-color-accent')), turn))} 60%
-)`;
+/**
+ * The accent three fifths of the way to a pole, white where it is darker than `turn`. Text rather
+ * than a sheet, so one a mutant empties draws a colour no engine knows, which a test notices, where
+ * the `css` tag would refuse it and take the import down.
+ */
+const farFrom = (turn: number): string => {
+    const accent = String(reference('--ui-color-accent'));
+
+    return `color-mix(in oklab, ${accent}, ${farPole(accent, turn)} 60%)`;
+};
 
 /**
  * What a line on the edge of a filled button is drawn in: the accent moved away from the page, as a
@@ -95,7 +99,7 @@ const farFrom = (turn: number): CSSResult => css`color-mix(
  * scheme's. An accent with no room that way goes the other: one near black on a light page or near
  * white on a dark one, as the default theme's is for a reader who asks for more contrast.
  */
-const offPage = css`light-dark(${farFrom(0.03)}, ${farFrom(0.75)})`;
+const offPage = unsafeCSS(`light-dark(${farFrom(0.03)}, ${farFrom(0.75)})`);
 
 /** What the inner light is lit in: the accent, unless what draws it names another. */
 const innerLight = css`var(--ui-fx-inner, ${reference('--ui-color-accent')})`;
