@@ -267,17 +267,16 @@ function caret(): HTMLSpanElement {
 }
 
 /**
- * The span the button's effects ask of a button: the edge's band hangs from it, and what a press
- * that draws the trigger smaller goes on answering over. Hidden, as the caret is: it says nothing.
+ * A span the button's effects ask of a button, `edge` or `focal`: the pointer's band on the edge hangs
+ * from the first, and the focus's line from the second. Hidden, as the caret is: it says nothing.
  */
-function band(): HTMLSpanElement {
-    const edge = document.createElement('span');
+function layer(name: 'edge' | 'focal'): HTMLSpanElement {
+    const span = document.createElement('span');
 
-    edge.className = 'edge';
-    edge.setAttribute('aria-hidden', 'true');
-    edge.append(document.createElement('span'));
+    span.className = name;
+    span.setAttribute('aria-hidden', 'true');
 
-    return edge;
+    return span;
 }
 
 /**
@@ -988,7 +987,10 @@ export class UiMenu extends LitElement {
         trigger.addEventListener('pointerdown', pressed);
         trigger.addEventListener('keydown', pressed);
         trigger.addEventListener('click', clicked);
-        trigger.append(slot('trigger'), caret(), band());
+        const edge = layer('edge');
+        // What a press that draws the trigger smaller goes on answering over.
+        edge.append(document.createElement('span'));
+        trigger.append(slot('trigger'), caret(), edge, layer('focal'));
 
         panel.id = panelId;
         panel.setAttribute('part', 'menu');

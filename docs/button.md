@@ -399,18 +399,30 @@ the effect's name:
 | `--ui-motion-hover-border` | `shockwave`       | a thin circle thrown out from behind it                   |
 | `--ui-motion-hover-border` | `bloom`           | a disc of light thrown out from behind it                 |
 | `--ui-motion-focus-fill`   | `highlight`       | the hover colour, while the focus stays                   |
+| `--ui-motion-focus-fill`   | `tint`            | the pointer's tint, while the focus stays                 |
+| `--ui-motion-focus-fill`   | `blur`            | the page behind it blurred, while the focus stays         |
 | `--ui-motion-focus-fill`   | `shimmer`         | a sheen swept across it four times, at the focus          |
 | `--ui-motion-focus-fill`   | `ripple`          | a circle spread once from its middle                      |
 | `--ui-motion-focus-fill`   | `scan`            | a thin band of light crossing it once, top to bottom      |
+| `--ui-motion-focus-shadow` | `highlight`       | the glow a theme gives the pointer, at the focus          |
 | `--ui-motion-focus-shadow` | `raise`           | the same drop, while the focus stays                      |
+| `--ui-motion-focus-shadow` | `sink`            | the same shadow inside it, while the focus stays          |
+| `--ui-motion-focus-shadow` | `halo`            | the same soft band round it, while the focus stays        |
+| `--ui-motion-focus-shadow` | `glow`            | the same light round it, while the focus stays            |
 | `--ui-motion-focus-shadow` | `burst`           | light bursting out round the button as the focus arrives  |
 | `--ui-motion-focus-shadow` | `inner`           | a light along the inside of its edge, at the focus        |
 | `--ui-motion-focus-move`   | `lift`            | two pixels up, the focus ring with it                     |
+| `--ui-motion-focus-move`   | `zoom`            | a twentieth larger, the focus ring with it                |
 | `--ui-motion-focus-move`   | `heartbeat`       | two beats outward, the second smaller                     |
 | `--ui-motion-focus-move`   | `rubber`          | stretched and squashed by turns                           |
 | `--ui-motion-focus-move`   | `flip-vertical`   | turned in from edge-on, top over bottom                   |
 | `--ui-motion-focus-move`   | `flip-horizontal` | turned in from edge-on, side over side                    |
 | `--ui-motion-focus-move`   | `glitch`          | shaken, its label split in two                            |
+| `--ui-motion-focus-border` | `highlight`       | the edge a theme gives the pointer, at the focus          |
+| `--ui-motion-focus-border` | `accent`          | its edge gone to the accent, while the focus stays        |
+| `--ui-motion-focus-border` | `trace`           | a line drawn round its edge, while the focus stays        |
+| `--ui-motion-focus-border` | `underline`       | a line drawn along its foot, out from the middle          |
+| `--ui-motion-focus-border` | `sweep`           | the same line, drawn from where the text starts           |
 | `--ui-motion-focus-border` | `pulse`           | a ring in the focus ring's colour leaving its edge        |
 | `--ui-motion-focus-border` | `explode`         | a thick, soft ring thrown out from its edge               |
 | `--ui-motion-focus-border` | `shockwave`       | a thin circle thrown out from behind it                   |
@@ -457,12 +469,12 @@ reaches buttons alone, and outweighs the one every component reads — [Theme](t
 how. A name the button does not offer draws nothing, and the button does what it does today there.
 
 **`none` is nothing.** Where the button answered a moment with nothing before effects existed —
-every move, the ring's flight, the focus's fill and border, a press's shadow and border — `none`
-keeps it as it was. Where it answered with something of its own, `none` takes that away: the hover
-colour under the pointer (`hover-fill`), the pressed colour under a press (`press-fill`), a theme's
-glow under the pointer (`hover-shadow`), which Matrix alone lights, and a theme's edge under the
-pointer (`hover-border`), which Glass alone draws. `highlight` names what the button did there, and
-brings it back:
+every move, the ring's flight, the focus's fill, a press's shadow and border — `none` keeps it as it
+was. Where it answered with something of its own, `none` takes that away: the hover colour under the
+pointer (`hover-fill`), the pressed colour under a press (`press-fill`), a theme's glow under the
+pointer (`hover-shadow`), which Matrix alone lights, and a theme's edge under the pointer
+(`hover-border`), which Glass alone draws. `highlight` names what the button did there, and brings
+it back:
 
 ```css
 /* No movement under a press, on every button. */
@@ -482,16 +494,17 @@ may have left the pointer where it was. **A press is drawn over both**, and land
 pressed colour does; letting go runs each effect back, the squeeze along `--ui-easing-emphasis`,
 which springs past its rest. Drawn smaller, and until it is back to its size, the button still
 answers over the whole of its box at rest, so a pointer or a finger that pressed its edge clicks it
-as it lets go; where the pointer had made it larger, over that larger box. Lifted by the pointer, or
-drawn toward it, it goes on answering over what it left of that box, so a pointer resting there
-keeps it. The shadow, the move, the line, the light and the glass that hold while the pointer rests
-are drawn only where the pointer can hover, so a tap on a touch screen leaves none behind. A
-disabled button draws no effect.
+as it lets go; where the pointer or the focus had made it larger, over that larger box. Lifted by
+the pointer, or drawn toward it, it goes on answering over what it left of that box, so a pointer
+resting there keeps it. The shadow, the move, the line, the light and the glass that hold while the
+pointer rests are drawn only where the pointer can hover, so a tap on a touch screen leaves none
+behind. A disabled button draws no effect.
 
 **A theme's glow under the pointer is that moment's answer from before effects existed**, so any
 choice for the pointer's shadow takes its place and the glow the button rests with stays: under
 Matrix the button glows in the accent rather than its ring going solid. At the focus, a choice for
-the focus's shadow does the same.
+the focus's shadow does the same, but for `highlight`, which is that glow held while the focus
+stays.
 
 **The tint is held light** in the light scheme, so the label keeps the contrast the hover colour's
 darkening would have spent, and it stays at least 0.6 opaque over a fill a theme lets the page
@@ -502,9 +515,9 @@ same under the pointer as at the focus. Over the primary's fill, which is the ac
 accent is moved two fifths toward the label, which stands off that fill.
 
 **The blur is the glass a theme frosts its raised surfaces with**, `--ui-backdrop-raised`, laid
-behind the button in the hover colour's place. It shows where the theme gives that glass and through
-a fill the theme lets the page through: under [Glass](theme.md#glass) alone, of the shipped themes.
-Anywhere else the button stays as it rests.
+behind the button, under the pointer in the hover colour's place. It shows where the theme gives
+that glass and through a fill the theme lets the page through: under [Glass](theme.md#glass) alone,
+of the shipped themes. Anywhere else the button stays as it rests.
 
 **The spotlight, the shimmer, the scan and the ripple are drawn in one light**, on the layer under
 the label: the accent, with a fifth of the pole further from the label mixed in. On a button filled
@@ -545,10 +558,16 @@ one. On a button filled with the accent it is three fifths of the way to black o
 the other of the two where the accent is too near the first to show. `accent` puts the edge itself
 in it. `trace` draws a line 2px wide round the edge once, clockwise from the top. `underline` and
 `sweep` draw one along the button's foot, out from its middle or from where the text starts, which
-is the right where the page reads right to left; the three share a layer with the `explode`, and go
-out while its ring flies. Each of the four takes the place of the edge a theme gives the pointer,
-and goes back the way it came, from wherever it has got to, as the pointer leaves or the focus
-arrives. In forced colours none of them shows.
+is the right where the page reads right to left; the pointer's three share a layer with the
+`explode`, and go out while its ring flies. Each of the four takes the place of the edge a theme
+gives the pointer, and goes back the way it came, from wherever it has got to, as the pointer leaves
+or the focus arrives. In forced colours none of them shows.
+
+**The focus draws the same four on the edge, for as long as it stays.** Its line is on a layer of
+its own, over the pointer's, so as the focus leaves it goes back the way it came whatever the
+pointer draws there; where both chose the same line it is drawn once, and holds from one to the
+other. A choice for the focus's border puts aside the edge a theme gives the pointer, `none` among
+them, but for `highlight`, which is that edge.
 
 **The shimmer is a sheen swept across the button**, ten degrees off upright and three quarters as
 wide as the button. At the focus it sweeps four rounds of `--ui-duration-loop` and is then at rest

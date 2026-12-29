@@ -19,7 +19,8 @@
  * `::before` a theme's glow is drawn on and an `::after` under the label that carries the edge; a
  * `<span class="edge">` in the control, for the edge's band, the flood and the light round the
  * control, with an empty `<span>` in it, for what a press that draws the control smaller, or a
- * pointer that moves it, leaves it answering over; and the scripts bound as `ui-button` binds them —
+ * pointer that moves it, leaves it answering over; an empty `<span class="focal">` after it, for the
+ * line the focus draws on the edge; and the scripts bound as `ui-button` binds them —
  * {@link focused} to its `focus`, {@link entered} to its `pointerenter`, {@link pressed} to its
  * `pointerdown` and `keydown` and {@link clicked} to its `click`, the control handed to `follow()` as
  * it is drawn — with `watch()` called as it connects. The sheet comes after the component's own,
@@ -56,9 +57,14 @@ const moves = [
     ['hover-move', 'magnetic'],
     ['hover-move', 'tilt'],
     ['hover-move', 'breathe'],
+    ['focus-fill', 'blur'],
     ['focus-shadow', 'raise'],
+    ['focus-shadow', 'sink'],
+    ['focus-shadow', 'halo'],
+    ['focus-shadow', 'glow'],
     ['focus-shadow', 'inner'],
     ['focus-move', 'lift'],
+    ['focus-move', 'zoom'],
     ['press-move', 'squish'],
     ['press-move', 'spring'],
     ['press-shadow', 'raise'],
@@ -594,6 +600,31 @@ const ring = css`
 `;
 
 /**
+ * A line drawn round the edge: the band whole, from the top, clockwise, as far round as
+ * `--ui-fx-trace` has it. There at rest too, drawn no way round, so it goes on from wherever it is.
+ */
+const traced = css`
+    content: '';
+    background: conic-gradient(var(--ui-fx-line) var(--ui-fx-trace), transparent 0);
+    opacity: 1;
+    transition: --ui-fx-trace calc(${reference('--ui-duration-flourish')} * 1.5)
+        ${reference('--ui-easing-move')};
+`;
+
+/**
+ * A line of 2px along the bottom edge, of no length at rest. A picture on the band's layer rather than
+ * a box of its own, so the button's corners cut it, whatever their radius, and the explode's ring,
+ * drawn on the pointer's, is still round the button.
+ */
+const underlined = css`
+    content: '';
+    background: linear-gradient(var(--ui-fx-line) 0 0) bottom / 0 2px no-repeat;
+    opacity: 1;
+    transition: background-size ${reference('--ui-duration-effect')}
+        ${reference('--ui-easing-enter')};
+`;
+
+/**
  * What plays on the button itself, one list for all of it, since an element plays one: the burst of
  * the focus first, whose light takes the place of the button's shadow; then the pointer's, then the
  * rest of the focus's, whose move wins over the pointer's, then the press's, which is drawn over both;
@@ -834,6 +865,9 @@ export function buttonEffects(
     /** Where the fill at the focus is the hover colour. */
     const focusHighlight = unsafeCSS(drawn('focus-fill', 'highlight'));
 
+    /** Where it is the tint. */
+    const focusTint = unsafeCSS(drawn('focus-fill', 'tint'));
+
     /**
      * Where a press brings no colour of its own: `none`, and the ripple and the scan, whose circle
      * and band are the press's answer in the pressed colour's place. Parenthesised whole, so it can
@@ -888,10 +922,13 @@ export function buttonEffects(
             .join(' or '),
     );
 
-    /** Where the pointer draws a line along the button's bottom edge. */
-    const lined = unsafeCSS(
-        ['underline', 'sweep'].map((effect) => drawn('hover-border', effect)).join(' or '),
-    );
+    /** Where the pointer or the focus draws a line along the button's bottom edge. */
+    const lined = (moment: 'hover-border' | 'focus-border'): string =>
+        ['underline', 'sweep'].map((effect) => drawn(moment, effect)).join(' or ');
+
+    /** Where both draw the same one of those, or both the line round the edge. */
+    const shared = (effect: 'trace' | 'underline' | 'sweep'): string =>
+        `(${drawn('hover-border', effect)} and ${drawn('focus-border', effect)})`;
 
     /** The button under a pointer resting on it, unless the reader can see the focus on it, which wins. */
     const pointed = unsafeCSS(
@@ -1018,8 +1055,18 @@ export function buttonEffects(
 
     /** Where a choice for the focus's shadow does the same at the focus, which wins over the pointer. */
     const focusShadow = unsafeCSS(
-        ['none', 'raise', 'burst', 'inner']
+        ['none', 'raise', 'sink', 'halo', 'glow', 'inner', 'burst']
             .map((effect) => drawn('focus-shadow', effect))
+            .join(' or '),
+    );
+
+    /**
+     * And where one for the focus's edge does it to the edge a theme gives the pointer. Not the accent
+     * or the highlight, which bring a colour of their own there.
+     */
+    const focusBorder = unsafeCSS(
+        ['none', 'trace', 'underline', 'sweep', 'pulse', 'explode', 'shockwave', 'bloom']
+            .map((effect) => drawn('focus-border', effect))
             .join(' or '),
     );
 
@@ -1085,14 +1132,23 @@ export function buttonEffects(
             }
         }
 
-        /* highlight at the focus: the hover colour, for as long as the focus stays. */
-        @container ${focusHighlight} {
+        /* highlight at the focus: the hover colour, for as long as the focus stays. tint: the
+           pointer's, a little of the accent on a secondary button and the hover colour on a primary. */
+        @container ${focusHighlight} or ${focusTint} {
             ${control}.primary${usable}:focus-visible:not(:active) {
                 background: ${reference('--ui-color-primary-hover')};
             }
+        }
 
+        @container ${focusHighlight} {
             ${control}.secondary${usable}:focus-visible:not(:active) {
                 background: ${reference('--ui-color-hover')};
+            }
+        }
+
+        @container ${focusTint} {
+            ${control}.secondary${usable}:focus-visible:not(:active) {
+                background: ${tint};
             }
         }
 
@@ -1134,13 +1190,21 @@ export function buttonEffects(
             }
         }
 
-        @container ${pressRest} and ${focusHighlight} {
+        @container ${pressRest} and (${focusHighlight} or ${focusTint}) {
             ${control}.primary${usable}:focus-visible:active {
                 background: ${reference('--ui-color-primary-hover')};
             }
+        }
 
+        @container ${pressRest} and ${focusHighlight} {
             ${control}.secondary${usable}:focus-visible:active {
                 background: ${reference('--ui-color-hover')};
+            }
+        }
+
+        @container ${pressRest} and ${focusTint} {
+            ${control}.secondary${usable}:focus-visible:active {
+                background: ${tint};
             }
         }
 
@@ -1224,8 +1288,9 @@ export function buttonEffects(
            and the light's round the button, under it; and further down the one a press that draws the
            button smaller goes on answering over. With no box of its own, so it takes no pointer from
            the label, and what it hands down is the button's: a button the page took the pointer from
-           answers it nowhere. */
-        .edge {
+           answers it nowhere. And the span the focus's line hangs from, over the pointer's band. */
+        .edge,
+        .focal {
             display: contents;
             border-radius: inherit;
             transition: inherit;
@@ -1243,7 +1308,7 @@ export function buttonEffects(
         /* edge: a band on the edge from its outer side in, lit where the pointer is nearest and as
            strong as the pointer is near — on a layer of its own, since the band is cut to the edge
            and the layer under the label carries the lights cut to nothing. The focus wins. */
-        .edge::before {
+        :is(.edge, .focal)::before {
             position: absolute;
             inset: -1px;
             padding: 2px;
@@ -1274,16 +1339,11 @@ export function buttonEffects(
             }
         }
 
-        /* trace: the band whole, drawn round once from the top, clockwise, and undrawn the same way
-           as the pointer leaves or the focus arrives. There at rest too, drawn no way round, so it
-           goes on from wherever it is. */
+        /* trace: a line drawn round the edge once, and undrawn the same way as the pointer leaves or
+           the focus arrives. */
         @container ${unsafeCSS(drawn('hover-border', 'trace'))} {
             ${control}${usable} .edge::before {
-                content: '';
-                background: conic-gradient(var(--ui-fx-line) var(--ui-fx-trace), transparent 0);
-                opacity: 1;
-                transition: --ui-fx-trace calc(${reference('--ui-duration-flourish')} * 1.5)
-                    ${reference('--ui-easing-move')};
+                ${traced}
             }
         }
 
@@ -1344,17 +1404,11 @@ export function buttonEffects(
             }
         }
 
-        /* underline and sweep: a line of 2px along the bottom edge, drawn out from its middle, or
-           from where the text starts, and back again. A picture on the band's layer rather than a
-           box of its own, so the button's corners cut it, whatever their radius, and the explode's
-           ring, drawn on the same layer, is still round the button. */
-        @container ${lined} {
+        /* underline and sweep: a line along the bottom edge, drawn out from its middle, or from where
+           the text starts, and back again. */
+        @container ${unsafeCSS(lined('hover-border'))} {
             ${control}${usable} .edge::before {
-                content: '';
-                background: linear-gradient(var(--ui-fx-line) 0 0) bottom / 0 2px no-repeat;
-                opacity: 1;
-                transition: background-size ${reference('--ui-duration-effect')}
-                    ${reference('--ui-easing-enter')};
+                ${underlined}
             }
         }
 
@@ -1365,6 +1419,38 @@ export function buttonEffects(
 
             :host(:dir(rtl)) ${control}${usable} .edge::before {
                 background-position: 100% 100%;
+            }
+        }
+
+        /* The focus's trace, underline and sweep, on a layer of its own. On the pointer's, a line the
+           focus drew would be gone at once as it left wherever the pointer draws something else there,
+           since the layer goes back to that, rather than be undrawn. Where both draw the same line it
+           is the pointer's, so it is drawn once and holds from one to the other. */
+        @container ${unsafeCSS(drawn('focus-border', 'trace'))} {
+            ${control}${usable} .focal::before {
+                ${traced}
+            }
+        }
+
+        @container ${unsafeCSS(lined('focus-border'))} {
+            ${control}${usable} .focal::before {
+                ${underlined}
+            }
+        }
+
+        @container ${unsafeCSS(drawn('focus-border', 'sweep'))} {
+            ${control}${usable} .focal::before {
+                background-position: 0 100%;
+            }
+
+            :host(:dir(rtl)) ${control}${usable} .focal::before {
+                background-position: 100% 100%;
+            }
+        }
+
+        @container ${unsafeCSS(shared('trace'))} or ${unsafeCSS(shared('underline'))} or ${unsafeCSS(shared('sweep'))} {
+            ${control}${usable} .focal::before {
+                content: none;
             }
         }
 
@@ -1792,10 +1878,24 @@ export function buttonEffects(
                 }
             }
 
-            @container ${lined} {
+            @container ${unsafeCSS(lined('hover-border'))} {
                 ${pointed} .edge::before {
                     background-size: 100% 2px;
                 }
+            }
+        }
+
+        /* What holds while the focus stays, each what the pointer holds under the same name. */
+        @container ${unsafeCSS(drawn('focus-fill', 'blur'))} {
+            ${control}:where(${usable}):focus-visible {
+                backdrop-filter: ${reference('--ui-backdrop-raised')};
+            }
+        }
+
+        /* highlight: the glow a theme gives the pointer. */
+        @container ${unsafeCSS(drawn('focus-shadow', 'highlight'))} {
+            ${control}${usable}:focus-visible::before {
+                box-shadow: ${reference('--ui-elevation-control-hover')};
             }
         }
 
@@ -1805,10 +1905,72 @@ export function buttonEffects(
             }
         }
 
-        /* inner: the light held inside the boundary, for as long as the focus stays. */
+        @container ${unsafeCSS(drawn('focus-shadow', 'sink'))} {
+            ${control}:where(${usable}):focus-visible {
+                box-shadow: ${sink};
+            }
+        }
+
+        @container ${unsafeCSS(drawn('focus-shadow', 'halo'))} {
+            ${control}:where(${usable}):focus-visible {
+                box-shadow: ${halo};
+            }
+        }
+
+        @container ${unsafeCSS(drawn('focus-shadow', 'glow'))} {
+            ${control}:where(${usable}):focus-visible {
+                box-shadow: ${glow};
+            }
+        }
+
         @container ${unsafeCSS(drawn('focus-shadow', 'inner'))} {
             ${control}:where(${usable}):focus-visible {
                 box-shadow: ${inner};
+            }
+        }
+
+        /* The edge a theme gives the pointer steps aside for what the focus chose, none among it, as
+           its glow does. highlight is that edge, and accent the accent's, as under the pointer. */
+        @container ${focusBorder} {
+            ${control}${usable}:focus-visible::after {
+                border-color: ${reference('--ui-color-border-button')};
+            }
+        }
+
+        @container ${unsafeCSS(drawn('focus-border', 'highlight'))} {
+            ${control}${usable}:focus-visible::after {
+                border-color: ${reference('--ui-color-border-button-hover')};
+            }
+        }
+
+        @container ${unsafeCSS(drawn('focus-border', 'accent'))} {
+            ${control}${usable}:focus-visible::after {
+                border-color: var(--ui-fx-line);
+            }
+        }
+
+        /* The lines, drawn whole on whichever layer the focus's is on. */
+        @container ${unsafeCSS(drawn('focus-border', 'trace'))} {
+            ${control}:where(${usable}):focus-visible .focal::before {
+                --ui-fx-trace: 360deg;
+            }
+        }
+
+        @container ${unsafeCSS(shared('trace'))} {
+            ${control}:where(${usable}):focus-visible .edge::before {
+                --ui-fx-trace: 360deg;
+            }
+        }
+
+        @container ${unsafeCSS(lined('focus-border'))} {
+            ${control}:where(${usable}):focus-visible .focal::before {
+                background-size: 100% 2px;
+            }
+        }
+
+        @container ${unsafeCSS(shared('underline'))} or ${unsafeCSS(shared('sweep'))} {
+            ${control}:where(${usable}):focus-visible .edge::before {
+                background-size: 100% 2px;
             }
         }
 
@@ -1835,10 +1997,17 @@ export function buttonEffects(
             }
         }
 
-        /* Two pixels up, the ring with it, for as long as the focus stays. */
+        /* Two pixels up, or a twentieth larger, the ring with it, for as long as the focus stays. */
         @container ${unsafeCSS(drawn('focus-move', 'lift'))} {
             ${control}:where(${usable}):focus-visible {
                 translate: 0 -2px;
+            }
+        }
+
+        @container ${unsafeCSS(drawn('focus-move', 'zoom'))} {
+            ${control}:where(${usable}):focus-visible {
+                --ui-fx-zoom: 1.05;
+                scale: var(--ui-fx-zoom);
             }
         }
 
