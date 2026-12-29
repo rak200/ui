@@ -1,11 +1,12 @@
 /**
- * The ripple — RFC 0004's: a circle spread once from where the control was pressed, or from where the
- * pointer came in, out to its farthest corner, fading as it goes.
+ * The ripple — RFC 0004's: a circle spread once from where the control was pressed, from where the
+ * pointer came in, or from the middle as the focus arrives, out to its farthest corner, fading as it
+ * goes.
  *
  * **It starts at its moment and plays out on its own.** What a sheet draws under `:active` goes when
  * the press does, and a click is over in about 100ms — RFC 0004's S7 — so the circle is started from
- * here and finishes whatever comes after it. From where the pointer is, and from the middle for a
- * key, which is nowhere on the control.
+ * here and finishes whatever comes after it. From where the pointer is, and from the middle for a key
+ * and for the focus, which are nowhere on the control.
  *
  * **The sheet draws it, and this only moves it.** The circle is a picture the sheet paints on the
  * control's `::after`, by a registered number that runs from 0, a point as strong as the circle
@@ -16,10 +17,10 @@
  * the place of what that layer draws otherwise.
  *
  * **The sheet decides, and this only reads.** A component declares the time each moment's ripple
- * takes on its control, `--ui-fx-ripple-press` and `--ui-fx-ripple-enter`, under that moment's query,
- * while it can be used, and `--ui-fx-ripple-curve` beside it. So it ripples exactly where the sheet
- * chose it, and never in an engine without style queries; under reduced motion the time is the
- * collapse's 0.01ms, and nothing ripples.
+ * takes on its control, `--ui-fx-ripple-press`, `--ui-fx-ripple-enter` and `--ui-fx-ripple-focus`,
+ * under that moment's query, while it can be used, and `--ui-fx-ripple-curve` beside it. So it ripples
+ * exactly where the sheet chose it, and never in an engine without style queries; under reduced motion
+ * the time is the collapse's 0.01ms, and nothing ripples.
  *
  * Internal — it is not re-exported from `src/index.ts`.
  */
@@ -52,10 +53,13 @@ try {
 
 /**
  * Spreads the ripple on the control `event` reached, where its sheet chose it for that moment:
- * `press` as one lands, `enter` as the pointer arrives. One that comes while the last is still
- * spreading starts it over from there.
+ * `press` as one lands, `enter` as the pointer arrives, `focus` as the focus does. One that comes
+ * while the last is still spreading starts it over from there.
  */
-export function spread(event: PointerEvent | KeyboardEvent, moment: 'press' | 'enter'): void {
+export function spread(
+    event: PointerEvent | KeyboardEvent | FocusEvent,
+    moment: 'press' | 'enter' | 'focus',
+): void {
     const control = event.currentTarget as HTMLElement;
     const style = getComputedStyle(control);
     const time = milliseconds(style.getPropertyValue(`${kinds.animated}ripple-${moment}`));

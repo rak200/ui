@@ -934,11 +934,11 @@ is on top of each light, which cost Chromium up to 0.8ms a light where a box cos
 measured. Only a select's list, which has no box a page can read, is asked for, and only while it is
 open.
 **So is the ripple**, a circle the sheet draws and the script starts as a press lands, or as the
-pointer arrives, on the time and curve the sheet hands it: a click is over before an effect drawn
+pointer or the focus arrives, on the time and curve the sheet hands it: a click is over before an effect drawn
 under `:active` could play out, and RFC 0004's S7 measured it cut short.
-**So is what plays once**, at a press or as the pointer arrives, the heartbeat, the scan, the burst
-and the rings thrown past the button: the script marks the button, the sheet starts the animation
-under the mark, and the mark goes once what it started is over. **What takes the button from under
+**So is what plays once**, at a press or as the pointer or the focus arrives, the heartbeat, the scan,
+the burst and the rings thrown past the button: the script marks the button, the sheet starts the
+animation under the mark, and the mark goes once what it started is over. **What takes the button from under
 the pointer waits for the click**, at a press, the rubber, the flips and the glitch. A click is a
 press and a release over one element, and a button turned edge-on, or narrowed, is no longer under
 the pointer that pressed it near its edge: started as the press landed, a flip lost the click of a

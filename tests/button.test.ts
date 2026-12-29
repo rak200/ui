@@ -1914,6 +1914,31 @@ describe("the button's effects, which a link takes as the button does", () => {
         },
     );
 
+    it.each([
+        ['focus-move', 'rubber', '--ui-fx-play-focus'],
+        ['focus-border', 'bloom', '--ui-fx-play-focus'],
+        ['focus-fill', 'ripple', '--ui-fx-ripple-focus'],
+    ])(
+        'hands the scripts what the button hands them at the focus, where %s is %s',
+        async (moment, effect, name) => {
+            const handed = async (markup: string): Promise<string> => {
+                const element = await chosen(markup, { [moment]: effect });
+
+                await userEvent.tab();
+
+                const value = getComputedStyle(control(element)).getPropertyValue(name);
+
+                element.remove();
+
+                return value;
+            };
+            const linked = await handed('<ui-button href="#x">Save</ui-button>');
+
+            expect(linked, 'something handed').not.toBe('');
+            expect(linked).toBe(await handed('<ui-button>Save</ui-button>'));
+        },
+    );
+
     it.each(['glide', 'glitch', 'refocus'])(
         'hands the ring what the button hands it at the focus, where the ring is %s',
         async (effect) => {
@@ -3883,19 +3908,20 @@ describe("the effects Glass's taste names", () => {
     }
 
     it.each([
-        ['press-fill', ['520ms', '', 'ease-out'], ['520ms', '', 'ease-out']],
+        ['press-fill', ['520ms', '', '', 'ease-out'], ['520ms', '', '', 'ease-out']],
         // The focus wins over the pointer, whose arrival then spreads nothing.
-        ['hover-fill', ['', '520ms', 'ease-out'], ['', '', 'ease-out']],
+        ['hover-fill', ['', '520ms', '', 'ease-out'], ['', '', '', 'ease-out']],
+        ['focus-fill', ['', '', '', 'ease-out'], ['', '', '520ms', 'ease-out']],
     ] as const)(
         "hands the ripple a flourish's time and the curve an arrival takes for %s, while the button can be used",
         async (moment, chosen, focused) => {
             const element = await mount('<ui-button>Save</ui-button>');
             const handed = (): readonly string[] =>
-                ['press', 'enter', 'curve'].map((name) =>
+                ['press', 'enter', 'focus', 'curve'].map((name) =>
                     getComputedStyle(inner(element)).getPropertyValue(`--ui-fx-ripple-${name}`),
                 );
 
-            expect(handed(), 'nothing chosen').toEqual(['', '', '']);
+            expect(handed(), 'nothing chosen').toEqual(['', '', '', '']);
 
             element.style.setProperty(`--ui-motion-${moment}`, 'ripple');
 
@@ -3908,9 +3934,36 @@ describe("the effects Glass's taste names", () => {
             element.disabled = true;
             await element.updateComplete;
 
-            expect(handed(), 'disabled').toEqual(['', '', '']);
+            expect(handed(), 'disabled').toEqual(['', '', '', '']);
         },
     );
+
+    it('spreads the same circle from the middle as the focus arrives where the reader can see it, where the focus chose it', async () => {
+        const element = await followed({ 'focus-fill': 'ripple', 'press-fill': 'none' }, 30, 10);
+        const drawn = (): string => {
+            held(element, 0);
+
+            return getComputedStyle(inner(element), '::after').backgroundImage;
+        };
+
+        inner(element).focus({ focusVisible: false });
+
+        expect(circle(element), 'a focus nobody sees').toBeUndefined();
+
+        inner(element).blur();
+        inner(element).focus({ focusVisible: true });
+
+        const seen = drawn();
+
+        circle(element)?.cancel();
+
+        // As a key's press spreads it, which comes from nowhere on the button either.
+        element.style.setProperty('--ui-motion-press-fill', 'ripple');
+        inner(element).dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, key: ' ' }));
+
+        expect(seen).toMatch(/^radial-gradient\(circle, /);
+        expect(seen).toBe(drawn());
+    });
 
     it('spreads the same circle from where the pointer came in, where the pointer chose it', async () => {
         const element = await followed({ 'hover-fill': 'ripple', 'press-fill': 'none' }, 30, 10);
@@ -5336,6 +5389,43 @@ describe('the effects held while the pointer rests', () => {
             },
         );
 
+        it.each(['flip-vertical', 'flip-horizontal', 'glitch'])(
+            "keeps it let go while the focus's %s plays, wherever the focus has gone since",
+            async (effect) => {
+                const element = await chosen(
+                    { 'hover-move': 'tilt', 'focus-move': effect },
+                    undefined,
+                    timed,
+                );
+                const held = (): string => {
+                    land(element);
+
+                    return getComputedStyle(inner(element)).getPropertyValue('--ui-fx-held');
+                };
+
+                await userEvent.hover(inner(element));
+
+                expect(held(), 'under the pointer').toBe('1');
+
+                inner(element).focus({ focusVisible: true });
+
+                const [turn] = inner(element)
+                    .getAnimations()
+                    .filter((one) => one instanceof CSSAnimation);
+
+                expect(turn?.animationName).toBe(`ui-focus-${effect}`);
+                expect(held(), 'as the focus arrives').toBe('0');
+
+                inner(element).blur();
+
+                expect(held(), 'the focus gone, and the pointer still there').toBe('0');
+
+                turn?.finish();
+
+                await expect.poll(held, { message: 'once it is over' }).toBe('1');
+            },
+        );
+
         it("flies the explode's ring off the button's own edge over a comet, which goes on", async () => {
             const element = await chosen(
                 { 'hover-border': 'comet', 'press-border': 'explode' },
@@ -5520,6 +5610,7 @@ describe('the effects that play once', () => {
         '--ui-color-accent': 'rgb(0, 0, 255)',
         '--ui-color-danger': 'rgb(255, 0, 0)',
         '--ui-color-info': 'rgb(0, 255, 255)',
+        '--ui-color-focus': 'rgb(255, 0, 255)',
     } as const;
 
     /** Mounts `markup` with those values and the effects `choices` names. */
@@ -5567,6 +5658,12 @@ describe('the effects that play once', () => {
     /** The pointer arriving on the button, which each engine says once an arrival. */
     function arrive(element: UiButton): void {
         control(element).dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
+    }
+
+    /** The focus arriving on the button, where the reader can see it unless told otherwise. */
+    function focus(element: UiButton, focusVisible = true): void {
+        control(element).blur();
+        control(element).focus({ focusVisible });
     }
 
     /**
@@ -5756,6 +5853,69 @@ describe('the effects that play once', () => {
         },
     );
 
+    /**
+     * And as the focus arrives, but for the burst, which the sheet plays on its own: the same, under
+     * names of the focus's.
+     */
+    const landings = arrivals
+        .filter(([, effect]) => effect !== 'burst')
+        .map(
+            ([moment, effect, name, time, curve, press, pressName]) =>
+                [
+                    moment.replace('hover', 'focus'),
+                    effect,
+                    name.replace('hover', 'focus'),
+                    time,
+                    curve,
+                    press,
+                    pressName,
+                ] as const,
+        );
+
+    it.each(landings)(
+        'starts the %s %s as the reader sees the focus arrive, and nothing at another moment',
+        async (moment, effect, name, time, curve) => {
+            const element = await chosen({ [moment]: effect });
+
+            arrive(element);
+            focus(element, false);
+
+            expect(names(element), 'under the pointer, and at a focus nobody sees').toEqual([]);
+
+            focus(element);
+
+            expect(names(element), 'as it is seen').toEqual([name]);
+
+            const [played] = playing(element);
+
+            expect(played?.effect?.getComputedTiming().duration).toBeCloseTo(time, 3);
+            expect((played?.effect as KeyframeEffect).getKeyframes()[0]?.easing).toBe(curve);
+
+            control(element).blur();
+
+            expect(playing(element), 'playing on once the focus has gone').toEqual([played]);
+
+            focus(element);
+            played?.finish();
+
+            const [again, ...others] = playing(element);
+
+            expect([again?.animationName, others], 'started over as it comes back').toEqual([
+                name,
+                [],
+            ]);
+            expect(again).not.toBe(played);
+
+            again?.finish();
+            await again?.finished;
+            strike(element);
+            control(element).click();
+
+            // But for the band, which a press that goes to its own colour puts out.
+            expect(names(element), 'at a press').toEqual(effect === 'scan' ? ['ui-unlit'] : []);
+        },
+    );
+
     /** Everything these effects draw a button with: on it, on its two layers and under it. */
     function picture(element: UiButton): readonly string[] {
         const wave = element.shadowRoot?.querySelector('.wave');
@@ -5788,14 +5948,22 @@ describe('the effects that play once', () => {
         });
     }
 
-    it.each(arrivals)(
+    it.each([
+        ...arrivals,
+        // The focus's pulse is in the colour of its ring, which a test below holds it to.
+        ...landings.filter(([, effect]) => effect !== 'pulse'),
+    ])(
         'draws the %s %s as a press draws it',
         async (moment, effect, name, _time, _curve, press, pressName) => {
             const arrived = await chosen({ [moment]: effect });
             const pressed = await chosen({ [press]: effect });
             const resting = picture(arrived);
 
-            arrive(arrived);
+            if (moment.startsWith('focus')) {
+                focus(arrived);
+            } else {
+                arrive(arrived);
+            }
 
             for (const part of [0, 0.5]) {
                 held(arrived, name, part);
@@ -5826,6 +5994,72 @@ describe('the effects that play once', () => {
             expect([arrived, others], 'the same one, still there').toEqual([first, []]);
             expect(landed?.animationName).toBe(pressName);
             expect(landed?.currentTime).toBe(0);
+        },
+    );
+
+    it.each([
+        ['heartbeat', 'move'],
+        ['rubber', 'move'],
+        ['flip-vertical', 'move'],
+        ['flip-horizontal', 'move'],
+        ['glitch', 'move'],
+        ['scan', 'fill'],
+        ['explode', 'border'],
+    ] as const)(
+        "draws a press's %s over the focus's, and the focus's over the pointer's",
+        async (effect, kind) => {
+            const element = await chosen({
+                [`hover-${kind}`]: effect,
+                [`focus-${kind}`]: effect,
+                [`press-${kind}`]: effect,
+            });
+            const alone = await chosen({ [`press-${kind}`]: effect });
+            /** What a press alone draws at `part` of its way, where the frames say all they draw. */
+            const drawn = (part: number): readonly string[] => {
+                held(alone, `ui-${effect}`, part);
+
+                return picture(alone);
+            };
+
+            arrive(element);
+            focus(element);
+            held(element, `ui-hover-${effect}`, 0.1);
+
+            const seen = held(element, `ui-focus-${effect}`, 0.3);
+            const landed = held(element, `ui-${effect}`, 0.4);
+
+            expect(picture(element), "the press's").toEqual(drawn(0.4));
+
+            landed.finish();
+
+            expect(picture(element), "the focus's").toEqual(drawn(0.3));
+
+            seen.finish();
+
+            expect(picture(element), "the pointer's").toEqual(drawn(0.1));
+        },
+    );
+
+    it.each([...landings.map(([moment, effect]) => [moment, effect]), ['focus-fill', 'ripple']])(
+        'plays the %s %s for no button that cannot be used, nor for less motion',
+        async (moment = '', effect = '') => {
+            for (const [why, markup, values] of [
+                ['marked aria-disabled', '<ui-button aria-disabled="true">Save</ui-button>', own],
+                [
+                    "the collapse's time",
+                    '<ui-button>Save</ui-button>',
+                    { '--ui-duration-effect': '0.01ms', '--ui-duration-flourish': '0.01ms' },
+                ],
+            ] as const) {
+                const element = await chosen({ [moment]: effect }, markup, values);
+
+                focus(element);
+
+                expect(control(element).matches(':focus-visible'), 'the focus seen').toBe(true);
+                expect(names(element), why).toEqual([]);
+                expect(control(element).hasAttribute('data-ripple'), why).toBe(false);
+                expect(element.shadowRoot?.querySelector('.wave'), why).toBeNull();
+            }
         },
     );
 
@@ -5863,26 +6097,36 @@ describe('the effects that play once', () => {
         },
     );
 
-    it.each([
+    /** What a press does over the band an arrival left, with what it plays and what is then drawn. */
+    const over = [
         ['goes to the pressed colour', {}, 'ui-unlit', /^none$/],
         ['spreads a circle', { 'press-fill': 'ripple' }, undefined, /^radial-gradient\(/],
         ['sends a band across', { 'press-fill': 'scan' }, 'ui-scan', /^linear-gradient\(/],
         ['leaves the fill alone', { 'press-fill': 'none' }, undefined, /^linear-gradient\(/],
-    ] as const)(
-        'draws a press that %s over the band the arrival left crossing',
-        async (_what, choices, name, drawn) => {
-            const element = await chosen({ 'hover-fill': 'scan', ...choices });
+    ] as const;
+
+    it.each([
+        ...over.map((row) => [...row, 'hover'] as const),
+        ...over.map((row) => [...row, 'focus'] as const),
+    ])(
+        'draws a press that %s over the band the arrival left crossing, $4',
+        async (_what, choices, name, drawn, arrival) => {
+            const element = await chosen({ [`${arrival}-fill`]: 'scan', ...choices });
             const layer = getComputedStyle(control(element), '::after');
 
-            arrive(element);
+            if (arrival === 'focus') {
+                focus(element);
+            } else {
+                arrive(element);
+            }
 
-            const band = held(element, 'ui-hover-scan', 0.5);
+            const band = held(element, `ui-${arrival}-scan`, 0.5);
             const crossing = layer.backgroundPosition;
 
             strike(element);
 
             expect(names(element)).toEqual([
-                'ui-hover-scan',
+                `ui-${arrival}-scan`,
                 ...(name === undefined ? [] : [name]),
             ]);
             expect(layer.backgroundImage).toMatch(drawn);
@@ -5899,38 +6143,44 @@ describe('the effects that play once', () => {
         },
     );
 
-    it('puts out the circle the arrival is spreading where a press goes to the pressed colour', async () => {
-        const element = await chosen({ 'hover-fill': 'ripple' });
-        const layer = getComputedStyle(control(element), '::after');
+    it.each([
+        ["the pointer's arrival", 'hover-fill', arrive],
+        ["the focus's", 'focus-fill', focus],
+    ] as const)(
+        'puts out the circle %s is spreading where a press goes to the pressed colour',
+        async (_whose, moment, come) => {
+            const element = await chosen({ [moment]: 'ripple' });
+            const layer = getComputedStyle(control(element), '::after');
 
-        arrive(element);
+            come(element);
 
-        const circle = layer.backgroundImage;
+            const circle = layer.backgroundImage;
 
-        expect(circle, 'spreading').toMatch(/^radial-gradient\(circle/);
+            expect(circle, 'spreading').toMatch(/^radial-gradient\(circle/);
 
-        strike(element);
+            strike(element);
 
-        expect(names(element)).toEqual(['ui-unlit']);
-        expect(layer.backgroundImage, 'put out').toBe('none');
+            expect(names(element)).toEqual(['ui-unlit']);
+            expect(layer.backgroundImage, 'put out').toBe('none');
 
-        // As long as a whole circle takes, so the one the press found spreading is over first.
-        for (const { effect } of control(element).getAnimations({ subtree: true })) {
-            if (effect?.getComputedTiming().duration !== 0) {
-                expect(effect?.getComputedTiming().duration).toBeCloseTo(200, 3);
+            // As long as a whole circle takes, so the one the press found spreading is over first.
+            for (const { effect } of control(element).getAnimations({ subtree: true })) {
+                if (effect?.getComputedTiming().duration !== 0) {
+                    expect(effect?.getComputedTiming().duration).toBeCloseTo(200, 3);
+                }
             }
-        }
 
-        const alone = await chosen({ 'hover-fill': 'ripple', 'press-fill': 'none' });
+            const alone = await chosen({ [moment]: 'ripple', 'press-fill': 'none' });
 
-        arrive(alone);
-        strike(alone);
+            come(alone);
+            strike(alone);
 
-        expect(
-            getComputedStyle(control(alone), '::after').backgroundImage,
-            'left spreading by a press that leaves the fill alone',
-        ).toMatch(/^radial-gradient\(circle/);
-    });
+            expect(
+                getComputedStyle(control(alone), '::after').backgroundImage,
+                'left spreading by a press that leaves the fill alone',
+            ).toMatch(/^radial-gradient\(circle/);
+        },
+    );
 
     it("goes on with the arrival's ring under a press's, and never starts it over after that", async () => {
         const element = await chosen(
@@ -5966,6 +6216,7 @@ describe('the effects that play once', () => {
         taking.flatMap(([effect, parts]) => [
             ['press-move', effect, `ui-${effect}`, parts] as const,
             ['hover-move', effect, `ui-hover-${effect}`, parts] as const,
+            ['focus-move', effect, `ui-focus-${effect}`, parts] as const,
         ]),
     )(
         'goes on answering over its box at rest while the %s %s takes the button from there',
@@ -5976,6 +6227,8 @@ describe('the effects that play once', () => {
 
             if (moment === 'hover-move') {
                 arrive(element);
+            } else if (moment === 'focus-move') {
+                focus(element);
             }
 
             for (const part of parts) {
@@ -6202,19 +6455,22 @@ describe('the effects that play once', () => {
     });
 
     it.each([
-        ['press-shadow', 'burst', 'ui-press-burst', 0.8, [15, 10]],
-        ['press-border', 'pulse', 'ui-pulse', 0.5, [0, 6]],
+        ['press-shadow', 'burst', 'ui-press-burst', 0.8, [15, 10], '0, 0, 255'],
+        ['press-border', 'pulse', 'ui-pulse', 0.5, [0, 6], '0, 0, 255'],
+        // In the colour of the ring, which it goes out across.
+        ['focus-border', 'pulse', 'ui-focus-pulse', 0.5, [0, 6], '255, 0, 255'],
     ] as const)(
         'throws the light of the %s %s out round the button, and it fades as it goes',
-        async (moment, effect, name, strength, [blur, spread]) => {
+        async (moment, effect, name, strength, [blur, spread], ink) => {
             const element = await chosen({ [moment]: effect });
             element.style.setProperty('--ui-easing-enter', 'linear');
+            focus(element);
             const shadow = getComputedStyle(control(element));
             const lit = (alpha: number, soft: number, out: number): readonly number[] => [
                 ...numbers(
                     resolved(
                         'color',
-                        `color-mix(in oklab, rgb(0, 0, 255) ${String(alpha * 100)}%, transparent)`,
+                        `color-mix(in oklab, rgb(${ink}) ${String(alpha * 100)}%, transparent)`,
                     ),
                 ),
                 0,
@@ -6238,6 +6494,7 @@ describe('the effects that play once', () => {
                 'hover-shadow': 'burst',
                 'hover-border': 'pulse',
                 'focus-shadow': 'burst',
+                'focus-border': 'pulse',
                 'press-shadow': 'burst',
                 'press-border': 'pulse',
                 'press-move': 'heartbeat',
@@ -6256,8 +6513,12 @@ describe('the effects that play once', () => {
         await userEvent.tab();
 
         const [thrown, ...others] = playing(element);
+        const seen = others.pop();
 
-        expect(thrown?.animationName).toBe('ui-burst');
+        expect([thrown?.animationName, seen?.animationName]).toEqual([
+            'ui-burst',
+            'ui-focus-pulse',
+        ]);
         expect(others, 'the arrival still going').toEqual(arrived);
 
         strike(element);
@@ -6267,24 +6528,26 @@ describe('the effects that play once', () => {
             'ui-hover-rubber',
             'ui-hover-burst',
             'ui-hover-pulse',
+            'ui-focus-pulse',
             'ui-heartbeat',
             'ui-press-burst',
             'ui-pulse',
         ]);
-        expect(playing(element).slice(0, 4), 'the same ones, still going').toEqual([
+        expect(playing(element).slice(0, 5), 'the same ones, still going').toEqual([
             thrown,
             ...arrived,
+            seen,
         ]);
 
         for (const { animationName } of playing(element)) {
             held(element, animationName, animationName === 'ui-hover-rubber' ? 0.3 : 0);
         }
 
-        // The focus's takes the place of the button's shadow, as it does alone; the others add.
+        // The focus's burst takes the place of the button's shadow, as it does alone; the others add.
         expect(
             getComputedStyle(control(element)).boxShadow.match(/\/ 0\.\d+\)/g),
-            'five lights, one shadow',
-        ).toEqual(['/ 0.8)', '/ 0.8)', '/ 0.5)', '/ 0.8)', '/ 0.5)']);
+            'six lights, one shadow',
+        ).toEqual(['/ 0.8)', '/ 0.8)', '/ 0.5)', '/ 0.5)', '/ 0.8)', '/ 0.5)']);
         expect(
             getComputedStyle(control(element)).scale,
             'and the press beats from the size the arrival has it at',
@@ -6461,6 +6724,9 @@ describe('the effects that play once', () => {
                     'hover-fill': 'ripple',
                     'hover-shadow': 'burst',
                     'hover-border': 'bloom',
+                    'focus-move': 'rubber',
+                    'focus-fill': 'ripple',
+                    'focus-border': 'bloom',
                     'press-move': 'rubber',
                     'press-fill': 'scan',
                     'press-shadow': 'burst',
@@ -6471,6 +6737,7 @@ describe('the effects that play once', () => {
             );
 
             arrive(element);
+            focus(element);
             strike(element);
             control(element).click();
 
@@ -6489,9 +6756,14 @@ describe('the effects that play once', () => {
 
         try {
             for (const effect of ['explode', 'shockwave', 'bloom']) {
-                const element = await chosen({ 'hover-border': effect, 'press-border': effect });
+                const element = await chosen({
+                    'hover-border': effect,
+                    'focus-border': effect,
+                    'press-border': effect,
+                });
 
                 arrive(element);
+                focus(element);
                 strike(element);
 
                 expect(playing(element), effect).toEqual([]);
@@ -6895,12 +7167,15 @@ describe('the effects that play once', () => {
         }
     });
 
-    it('leaves nothing on the button once what the pointer and a press played is over', async () => {
+    it('leaves nothing on the button once what the pointer, the focus and a press played is over', async () => {
         const element = await chosen({
             'hover-move': 'flip-vertical',
             'hover-fill': 'scan',
             'hover-shadow': 'burst',
             'hover-border': 'bloom',
+            'focus-move': 'flip-horizontal',
+            'focus-fill': 'scan',
+            'focus-border': 'shockwave',
             'press-move': 'rubber',
             'press-fill': 'scan',
             'press-shadow': 'burst',
@@ -6918,6 +7193,7 @@ describe('the effects that play once', () => {
         const before = look();
 
         arrive(element);
+        focus(element);
         strike(element);
         control(element).click();
 
@@ -6925,12 +7201,12 @@ describe('the effects that play once', () => {
         await expect.poll(() => playing(element).length).toBe(0);
         await expect
             .poll(() => [
-                ...['enter', 'press', 'click'].map((moment) =>
+                ...['enter', 'focus', 'press', 'click'].map((moment) =>
                     control(element).hasAttribute(`data-${moment}`),
                 ),
                 element.shadowRoot?.querySelectorAll('.wave').length,
             ])
-            .toEqual([false, false, false, 0]);
+            .toEqual([false, false, false, false, 0]);
 
         expect(look()).toEqual(before);
         await expectAccessible(element.parentElement ?? element);

@@ -400,10 +400,21 @@ the effect's name:
 | `--ui-motion-hover-border` | `bloom`           | a disc of light thrown out from behind it                 |
 | `--ui-motion-focus-fill`   | `highlight`       | the hover colour, while the focus stays                   |
 | `--ui-motion-focus-fill`   | `shimmer`         | a sheen swept across it four times, at the focus          |
+| `--ui-motion-focus-fill`   | `ripple`          | a circle spread once from its middle                      |
+| `--ui-motion-focus-fill`   | `scan`            | a thin band of light crossing it once, top to bottom      |
 | `--ui-motion-focus-shadow` | `raise`           | the same drop, while the focus stays                      |
 | `--ui-motion-focus-shadow` | `burst`           | light bursting out round the button as the focus arrives  |
 | `--ui-motion-focus-shadow` | `inner`           | a light along the inside of its edge, at the focus        |
 | `--ui-motion-focus-move`   | `lift`            | two pixels up, the focus ring with it                     |
+| `--ui-motion-focus-move`   | `heartbeat`       | two beats outward, the second smaller                     |
+| `--ui-motion-focus-move`   | `rubber`          | stretched and squashed by turns                           |
+| `--ui-motion-focus-move`   | `flip-vertical`   | turned in from edge-on, top over bottom                   |
+| `--ui-motion-focus-move`   | `flip-horizontal` | turned in from edge-on, side over side                    |
+| `--ui-motion-focus-move`   | `glitch`          | shaken, its label split in two                            |
+| `--ui-motion-focus-border` | `pulse`           | a ring in the focus ring's colour leaving its edge        |
+| `--ui-motion-focus-border` | `explode`         | a thick, soft ring thrown out from its edge               |
+| `--ui-motion-focus-border` | `shockwave`       | a thin circle thrown out from behind it                   |
+| `--ui-motion-focus-border` | `bloom`           | a disc of light thrown out from behind it                 |
 | `--ui-motion-focus-ring`   | `glide`           | the ring glided over from the control seen last           |
 | `--ui-motion-focus-ring`   | `glitch`          | the ring shaken and split in two as the focus arrives     |
 | `--ui-motion-focus-ring`   | `refocus`         | the ring out of a blur as the focus arrives, and into one |
@@ -446,12 +457,12 @@ reaches buttons alone, and outweighs the one every component reads — [Theme](t
 how. A name the button does not offer draws nothing, and the button does what it does today there.
 
 **`none` is nothing.** Where the button answered a moment with nothing before effects existed —
-every move, the ring's flight, the focus's fill, a press's shadow and border — `none` keeps it as it
-was. Where it answered with something of its own, `none` takes that away: the hover colour under the
-pointer (`hover-fill`), the pressed colour under a press (`press-fill`), a theme's glow under the
-pointer (`hover-shadow`), which Matrix alone lights, and a theme's edge under the pointer
-(`hover-border`), which Glass alone draws. `highlight` names what the button did there, and brings
-it back:
+every move, the ring's flight, the focus's fill and border, a press's shadow and border — `none`
+keeps it as it was. Where it answered with something of its own, `none` takes that away: the hover
+colour under the pointer (`hover-fill`), the pressed colour under a press (`press-fill`), a theme's
+glow under the pointer (`hover-shadow`), which Matrix alone lights, and a theme's edge under the
+pointer (`hover-border`), which Glass alone draws. `highlight` names what the button did there, and
+brings it back:
 
 ```css
 /* No movement under a press, on every button. */
@@ -566,21 +577,22 @@ flood or the light that breathes.
 own and leaves nothing behind while the focus stays. Only the light round the button moves, so the
 label keeps its contrast throughout.
 
-**The glide, the glitch and the refocus are flown by a ring of the page's own.** An outline is drawn round its
-own element and moves only with it, so a ring that leaves one control and lands on the button, or
-jumps about the button's own, is a popover laid in the top layer: it takes the button's outline,
-width and colour, follows the button frame by frame — lifting with it — and hides as it lands, where
-the button's own outline is back. It is `aria-hidden` and takes no pointer, and it is styled on
-itself, so your page needs no sheet for it. The glide starts where the ring the reader saw last was,
-and leaves only from a ring the reader saw, for where the focus went: a click, a script's focus or
-the page's first focus brings the ring at once. The glitch starts on the button's own ring, wherever
-the focus came from, jumps a pixel or three each way about every twelfth of its time, and splits
-three times into two lines thrown 3px either way, in `--ui-color-danger` and `--ui-color-info`. The
-refocus starts on the button's own ring too, out of a 3px blur, and as the focus leaves it blurs away
-on a second ring, fading over the second half, while the next control's ring may be coming into
-focus; both take a quarter again `--ui-duration-effect`, on `--ui-easing-enter` and
-`--ui-easing-exit`. The button binds one internal helper, `arrive()` in `src/ring.ts`, to its focus,
-and calls `watch()` as it connects, so the ring seen before its first focus is already recorded.
+**The glide, the glitch and the refocus are flown by a ring of the page's own.** An outline is drawn
+round its own element and moves only with it, so a ring that leaves one control and lands on the
+button, or jumps about the button's own, is a popover laid in the top layer: it takes the button's
+outline, width and colour, follows the button frame by frame — lifting with it — and hides as it
+lands, where the button's own outline is back. It is `aria-hidden` and takes no pointer, and it is
+styled on itself, so your page needs no sheet for it. The glide starts where the ring the reader saw
+last was, and leaves only from a ring the reader saw, for where the focus went: a click, a script's
+focus or the page's first focus brings the ring at once. The glitch starts on the button's own ring,
+wherever the focus came from, jumps a pixel or three each way about every twelfth of its time, and
+splits three times into two lines thrown 3px either way, in `--ui-color-danger` and
+`--ui-color-info`. The refocus starts on the button's own ring too, out of a 3px blur, and as the
+focus leaves it blurs away on a second ring, fading over the second half, while the next control's
+ring may be coming into focus; both take a quarter again `--ui-duration-effect`, on
+`--ui-easing-enter` and `--ui-easing-exit`. One internal helper flies it, `arrive()` in
+`src/ring.ts`, and the button calls `watch()` beside it as it connects, so the ring seen before its
+first focus is already recorded.
 
 **The shatter is a filter over the button**, which no sheet can draw: it cuts the button as it is
 drawn into a dozen or so pieces, smallest where the pointer struck it — the middle, for Space — and
@@ -597,16 +609,17 @@ pointer struck it, no nearer an end than a quarter of the way, and holds the hal
 pixels apart, one a little higher than the other, until the press is let go.
 
 **The ripple is a circle spread once from where the button was pressed** — the middle, for Space and
-for Enter — or from where the pointer came in, out to its farthest corner, strongest as it starts
-and faded to nothing as it gets there. A click is over in about 100ms, so the circle starts as the
-press lands and plays out on its own, and it takes the pressed colour's place, or the hover
-colour's. It is drawn over the spotlight, and in the shimmer's place while it spreads, the sweep
-running on underneath. Enter, which makes no `:active`, ripples all the same, as the reader pressing
-the button; a key held down spreads one circle.
+for Enter — from where the pointer came in, or from the middle as the focus arrives, out to its
+farthest corner, strongest as it starts and faded to nothing as it gets there. A click is over in
+about 100ms, so the circle starts as the press lands and plays out on its own, and it takes the
+pressed colour's place, or the hover colour's. It is drawn over the spotlight, and in the shimmer's
+place while it spreads, the sweep running on underneath. Enter, which makes no `:active`, ripples
+all the same, as the reader pressing the button; a key held down spreads one circle.
 
-**Eleven effects play once, to their own end**, as the ripple does, whatever the pointer or the
-press does after it, and start over for the next. The pointer starts each as it arrives, and a press
-starts each as it lands or on the click it makes:
+**Eleven effects play once, to their own end**, as the ripple does, whatever the pointer, the focus
+or the press does after it, and start over for the next. The pointer starts each as it arrives, the
+focus each but the burst, which it has one of its own for, and a press starts each as it lands or on
+the click it makes:
 
 | Effect                                 | At a press         | Over                           | Along               |
 | -------------------------------------- | ------------------ | ------------------------------ | ------------------- |
@@ -624,32 +637,38 @@ a drag, plays nothing. What it draws takes the place of what the pointer brought
 existed: the ripple and the scan, of the hover colour; the burst, of the glow a theme lights; and
 the four rings, of the edge a theme draws. A press is drawn over whatever the arrival still plays.
 
+**The focus's arrival draws them too, each time the reader sees the focus come to the button**, by a
+key or by a script. A click's focus, which shows no ring, plays nothing. What it starts plays on
+once the focus has gone, and is drawn over what the pointer's arrival still plays. The focus ring
+stays round the button throughout, and moves as the button does. The pulse is in that ring's colour,
+`--ui-color-focus`, on every variant, since it goes out across the ring and past it.
+
 **The rubber, the flips and the glitch take the button from under the pointer**, so at a press they
 wait for the click: a press whose pointer is no longer on the button as it is let go is no click,
 and started as it landed, they could lose a quick one near the button's edge. So a press let go off
 the button plays none of the four, and a click your script makes plays them as a reader's does.
-While one of them plays, at either moment, the button goes on answering over the whole of its box at
+While one of them plays, at any moment, the button goes on answering over the whole of its box at
 rest: a pointer resting there is still on the button, and a click there is the button's, even
-edge-on. The button binds three internal helpers from `src/effects.ts`, `entered()` to its
-`pointerenter`, `pressed()` to its `pointerdown` and its `keydown` and `clicked()` to its `click`,
-and all three reach `play()` in `src/play.ts`, which marks the button for as long as an effect
-plays.
+edge-on. The button binds four internal helpers from `src/effects.ts`, `entered()` to its
+`pointerenter`, `focused()` to its `focus`, `pressed()` to its `pointerdown` and its `keydown` and
+`clicked()` to its `click`, and all four reach `play()` in `src/play.ts`, which marks the button for
+as long as an effect plays.
 
 **The scan's band is two fifths of the button's height**, and never more than `1rem`. It crosses the
 button in the place of the spotlight and of the shimmer, whose sweep runs on underneath, and it
 takes the pressed colour's place, or the hover colour's. A press that goes to the pressed colour
-puts out the band or the circle the arrival sent, which over that colour could cost the label its
+puts out the band or the circle an arrival sent, which over that colour could cost the label its
 4.5:1.
 
-**The rings are in the accent and take no room.** The pulse reaches 12px past the button, the
-explode 3rem past its edge, and the shockwave and the bloom 4.5rem past its corner, as far on a
-full-width button as on a small one. They are drawn as an outline or a shadow, so they widen no
-page; a container that clips what it holds cuts them at its edge, the shockwave and the bloom only
-where it is positioned. Those two are drawn on an empty element laid behind the button in its shadow
-root while they play. The shockwave's line is cut out where the button stands, so it never passes
-under the label; the bloom's disc shows through a fill a theme lets the page through, and leaves the
-label its 4.5:1 there too. In forced colours no light, band or ring is drawn, and the button still
-moves.
+**The rings are in the accent, but for the focus's pulse, and take no room.** The pulse reaches 12px
+past the button, the explode 3rem past its edge, and the shockwave and the bloom 4.5rem past its
+corner, as far on a full-width button as on a small one. They are drawn as an outline or a shadow,
+so they widen no page; a container that clips what it holds cuts them at its edge, the shockwave and
+the bloom only where it is positioned. Those two are drawn on an empty element laid behind the
+button in its shadow root while they play. The shockwave's line is cut out where the button stands,
+so it never passes under the label; the bloom's disc shows through a fill a theme lets the page
+through, and leaves the label its 4.5:1 there too. In forced colours no light, band or ring is
+drawn, and the button still moves.
 
 **What a press throws leaves the button's edge as the press lands**, each particle its own way at
 random, and fades: sixteen sparks, up to 56px out; twelve beams, up to 90px; eighteen fragments of
@@ -668,8 +687,8 @@ back along `--ui-easing-move`, and the lines along the button's foot along `--ui
 trace over one and a half of `--ui-duration-flourish` along `--ui-easing-move`, and the flood over
 one along the same; the magnetic and the tilt over `--ui-duration-follow`, as what follows the
 pointer does; the blur and the accent of the edge over `--ui-duration-state`, as a colour does; the
-glide over `--ui-duration-travel` along `--ui-easing-move`; the focus's burst and glitch, the ripple
-and the spring a press lets go on over `--ui-duration-flourish`, the ripple along
+glide over `--ui-duration-travel` along `--ui-easing-move`; the focus's burst, the ring's glitch,
+the ripple and the spring a press lets go on over `--ui-duration-flourish`, the ripple along
 `--ui-easing-enter` and the spring along a curve of its own; and the shimmer at the focus over
 `--ui-duration-loop`, `--ui-iteration-settle` rounds of it. All of them collapse with every other
 duration under `prefers-reduced-motion: reduce`: the button still rises, lifts, grows and sinks, a
@@ -681,10 +700,10 @@ floor](../ARCHITECTURE.md#the-browser-floor) — matches no effect, and the butt
 before effects existed.
 
 **Every effect here is drawn by one internal sheet**, `buttonEffects()` in `src/effects.ts`, which
-the button adopts after its own, built under the button's taste name; the
-[menu's trigger](menu.md#motion) adopts the same sheet under the menu's. The shatter's `press()`,
-the ripple's `spread()`, in `src/ripple.ts`, and `play()` reach the button through the listeners of
-the same module, `pressed()`, `clicked()` and `entered()`.
+the button adopts after its own, built under the button's taste name; the [menu's
+trigger](menu.md#motion) adopts the same sheet under the menu's. The shatter's `press()`, the
+ripple's `spread()`, in `src/ripple.ts`, and `play()` reach the button through the listeners of the
+same module, `pressed()`, `clicked()`, `entered()` and `focused()`.
 
 ## Styling
 
