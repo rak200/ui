@@ -1,9 +1,17 @@
 import { LitElement, css, html, unsafeCSS, type CSSResult, type TemplateResult } from 'lit';
 import { Description } from './description.js';
-import { buttonEffects, clicked, entered, panelEffects, pressed, type Panel } from './effects.js';
+import {
+    buttonEffects,
+    clicked,
+    entered,
+    focused,
+    panelEffects,
+    pressed,
+    type Panel,
+} from './effects.js';
 import { cover, follow } from './pointer.js';
 import { reference } from './reference.js';
-import { arrive, watch } from './ring.js';
+import { watch } from './ring.js';
 
 /** Which of the trigger's edges the panel hangs from: its leading edge, or its trailing one. */
 export type MenuAlign = 'start' | 'end';
@@ -974,7 +982,7 @@ export class UiMenu extends LitElement {
         // sheet draws them by the class and on the band, and the scripts they need are bound
         // as ui-button binds them — src/effects.ts says what it asks of a button.
         trigger.className = 'secondary';
-        trigger.addEventListener('focus', arrive);
+        trigger.addEventListener('focus', focused);
         follow(trigger);
         trigger.addEventListener('pointerenter', entered);
         trigger.addEventListener('pointerdown', pressed);

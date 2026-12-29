@@ -58,7 +58,7 @@ src/
 ├── rain.ts          # the scrim's rain — internal, falling code drawn on a canvas in the accent
 ├── reach.ts         # whether the keys reach an element — internal, read off its kind
 ├── ring.ts          # the focus ring the page flies — internal, the one popover laid in the page
-├── ripple.ts        # the ripple — internal, a circle the sheet draws, from a press or the pointer
+├── ripple.ts        # the ripple — internal, a circle the sheet draws, from a press or an arrival
 ├── shatter.ts       # the press's shatter and split — internal, a filter over the button it breaks
 ├── stack.ts         # the toaster's stack — internal, how its toasts spring into their place
 ├── start.ts         # where the focus starts — internal, in a dialog or a popover that takes it in

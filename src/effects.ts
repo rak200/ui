@@ -20,7 +20,7 @@
  * `<span class="edge">` in the control, for the edge's band, the flood and the light round the
  * control, with an empty `<span>` in it, for what a press that draws the control smaller, or a
  * pointer that moves it, leaves it answering over; and the scripts bound as `ui-button` binds them —
- * `arrive()` to its focus, {@link entered} to its `pointerenter`, {@link pressed} to its
+ * {@link focused} to its `focus`, {@link entered} to its `pointerenter`, {@link pressed} to its
  * `pointerdown` and `keydown` and {@link clicked} to its `click`, the control handed to `follow()` as
  * it is drawn — with `watch()` called as it connects. The sheet comes after the component's own,
  * which it is drawn over where the two weigh the same.
@@ -34,6 +34,7 @@ import { choices, query } from './motion.js';
 import { scatter } from './particles.js';
 import { landed, play } from './play.js';
 import { reference } from './reference.js';
+import { arrive } from './ring.js';
 import { spread } from './ripple.js';
 import { press } from './shatter.js';
 import { farPole, lightOn } from './tokens.js';
@@ -385,6 +386,20 @@ const runs = {
 } as const;
 
 /**
+ * The frames of a pulse: a ring of `colour` leaving the edge and fading. Text rather than a sheet, for
+ * the reason {@link farFrom} gives.
+ */
+const pulsed = (colour: string): string => `
+    from {
+        box-shadow: 0 0 0 0 rgb(from ${colour} r g b / 0.5);
+    }
+
+    to {
+        box-shadow: 0 0 0 12px rgb(from ${colour} r g b / 0);
+    }
+`;
+
+/**
  * The frames of what plays once on the button itself or on a layer of it, each for every moment that
  * plays it, under a name of that moment's own: an element matches an animation by its name, so under
  * one name a press that starts what the pointer's arrival is still playing goes on from where that
@@ -527,16 +542,11 @@ const frames = {
             box-shadow: 0 0 30px 20px rgb(from ${reference('--ui-color-accent')} r g b / 0);
         }
     `,
-    /** pulse: a ring of the accent leaving the edge and fading. */
-    pulse: css`
-        from {
-            box-shadow: 0 0 0 0 rgb(from ${reference('--ui-color-accent')} r g b / 0.5);
-        }
-
-        to {
-            box-shadow: 0 0 0 12px rgb(from ${reference('--ui-color-accent')} r g b / 0);
-        }
-    `,
+    /** pulse: in the accent, for the pointer and a press. */
+    pulse: unsafeCSS(pulsed(String(reference('--ui-color-accent')))),
+    /** And in the focus ring's own colour for the focus: out across the ring, which is there at once,
+     *  and past it, so it adds to the ring and never stands in for it. */
+    ringed: unsafeCSS(pulsed(String(reference('--ui-color-focus')))),
     /** explode: a ring from the edge out to 3rem, blurring further as it goes. Gone by nine tenths: the
      *  last tenth only brings the blur back down. */
     explode: css`
@@ -565,7 +575,7 @@ const frames = {
 
 /**
  * The explode's ring as it is drawn on the edge's layer, whose band is put away while it flies, back
- * on the button's own edge where the comet's stood off it. One list for both moments: with a rule for
+ * on the button's own edge where the comet's stood off it. One list for every moment: with a rule for
  * each, a press's ring cancelled the arrival's, which started over once the press's was gone; and what
  * the pointer turns round the edge is first in it, so it goes on underneath.
  */
@@ -580,24 +590,26 @@ const ring = css`
     opacity: 0;
     animation:
         var(--ui-fx-run-hover-band, none), var(--ui-fx-run-hover-ring, none),
-        var(--ui-fx-run-press-ring, none);
+        var(--ui-fx-run-focus-ring, none), var(--ui-fx-run-press-ring, none);
 `;
 
 /**
- * What plays on the button itself, one list for all of it, since an element plays one: what the focus
- * started first, then the pointer's, then the press's, which is drawn over both, and last the swell
- * the pointer holds, which draws nothing itself. Each goes on from where it was as the others come and
- * go. The lights are added to the shadow the button has rather than written over it, so what the
- * pointer, the focus or the press itself gave it stays under them; and they are the button's, so they
- * are drawn at the size a press holds it at.
+ * What plays on the button itself, one list for all of it, since an element plays one: the burst of
+ * the focus first, whose light takes the place of the button's shadow; then the pointer's, then the
+ * rest of the focus's, whose move wins over the pointer's, then the press's, which is drawn over both;
+ * and last the swell the pointer holds, which draws nothing itself. Each goes on from where it was as
+ * the others come and go. The other lights are added to the shadow the button has rather than written
+ * over it, so what the pointer, the focus or the press itself gave it stays under them; and they are
+ * the button's, so they are drawn at the size a press holds it at.
  */
 const playing = css`
     animation:
         var(--ui-fx-run-focus-shadow, none), var(--ui-fx-run-hover-move, none),
         var(--ui-fx-run-hover-shadow, none), var(--ui-fx-run-hover-border, none),
+        var(--ui-fx-run-focus-move, none), var(--ui-fx-run-focus-border, none),
         var(--ui-fx-run-press-move, none), var(--ui-fx-run-press-shadow, none),
         var(--ui-fx-run-press-border, none), var(--ui-fx-run-hover-swell, none);
-    animation-composition: replace, replace, add, add, replace, add, add, replace;
+    animation-composition: replace, replace, add, add, replace, add, replace, add, add, replace;
 `;
 
 /**
@@ -632,7 +644,9 @@ const shockwave = css`
 const still = css`
     inset: -1px -1px calc(-1px - 2 * var(--ui-fx-lift, 0px));
     clip-path: none;
-    animation: var(--ui-fx-run-hover-still, none), var(--ui-fx-run-press-still, none);
+    animation:
+        var(--ui-fx-run-hover-still, none), var(--ui-fx-run-focus-still, none),
+        var(--ui-fx-run-press-still, none);
 `;
 
 /**
@@ -702,6 +716,17 @@ export function entered(event: PointerEvent): void {
         spread(event, 'enter');
         play(event.currentTarget as HTMLElement, 'enter');
     }
+}
+
+/**
+ * The focus arriving on a button: flies the page's ring there, spreads its ripple and plays what the
+ * arrival starts, wherever its sheet chose any of them. Bound to the button's `focus`, and the sheet
+ * chooses them only while the reader can see the focus, so a click's focus plays nothing.
+ */
+export function focused(event: FocusEvent): void {
+    arrive(event);
+    spread(event, 'focus');
+    play(event.currentTarget as HTMLElement, 'focus');
 }
 
 /**
@@ -781,6 +806,7 @@ export function buttonEffects(
         'focus-fill',
         'focus-shadow',
         'focus-move',
+        'focus-border',
         'press-fill',
         'press-move',
         'press-shadow',
@@ -818,11 +844,13 @@ export function buttonEffects(
     );
 
     /**
-     * Where a press goes to the pressed colour, with the band or the circle the arrival left perhaps
-     * still there.
+     * Where a press goes to the pressed colour, with the band or the circle an arrival left perhaps
+     * still there, the pointer's or the focus's.
      */
     const outshone = unsafeCSS(
-        `(${drawn('hover-fill', 'scan')} or ${drawn('hover-fill', 'ripple')}) and (not ${String(pressRest)})`,
+        `(${(['hover-fill', 'focus-fill'] as const)
+            .flatMap((moment) => ['scan', 'ripple'].map((effect) => drawn(moment, effect)))
+            .join(' or ')}) and (not ${String(pressRest)})`,
     );
 
     /**
@@ -901,48 +929,52 @@ export function buttonEffects(
         `${String(squeezed)} or ${drawn('hover-move', 'lift')} or ${drawn('hover-move', 'magnetic')}`,
     );
 
-    /** Where a press spreads a circle from where it lands, or the pointer from where it comes in. */
+    /**
+     * Where a circle spreads from where a press lands, from where the pointer comes in or from the
+     * middle as the focus arrives.
+     */
     const rippling = unsafeCSS(
-        [drawn('press-fill', 'ripple'), drawn('hover-fill', 'ripple')].join(' or '),
-    );
-
-    /** Where the pointer's arrival plays once, but for the rings below, and for the ripple. */
-    const arriving = unsafeCSS(
-        [
-            drawn('hover-fill', 'scan'),
-            drawn('hover-move', 'heartbeat'),
-            drawn('hover-move', 'rubber'),
-            drawn('hover-move', 'flip-vertical'),
-            drawn('hover-move', 'flip-horizontal'),
-            drawn('hover-move', 'glitch'),
-            drawn('hover-shadow', 'burst'),
-            drawn('hover-border', 'pulse'),
-        ].join(' or '),
-    );
-
-    /** Where the pointer's arrival throws a ring out past the button. */
-    const ringing = unsafeCSS(
-        ['explode', 'shockwave', 'bloom']
-            .map((effect) => drawn('hover-border', effect))
+        (['press-fill', 'hover-fill', 'focus-fill'] as const)
+            .map((moment) => drawn(moment, 'ripple'))
             .join(' or '),
     );
 
     /** Where a move that takes the button from under the pointer is chosen for `moment`. */
-    const taken = (moment: 'hover-move' | 'press-move'): string =>
+    const taken = (moment: 'hover-move' | 'focus-move' | 'press-move'): string =>
         ['rubber', 'flip-vertical', 'flip-horizontal', 'glitch']
             .map((effect) => drawn(moment, effect))
             .join(' or ');
 
     /** Where one of them is a turn in depth. */
-    const turned = (moment: 'hover-move' | 'press-move'): string =>
+    const turned = (moment: 'hover-move' | 'focus-move' | 'press-move'): string =>
         ['flip-vertical', 'flip-horizontal'].map((effect) => drawn(moment, effect)).join(' or ');
 
-    /** Where a press writes the button's transform, which the pointer's tilt and its breath do too. */
-    const twisted = unsafeCSS(
+    /**
+     * Where the focus or a press writes the button's transform, which the pointer's tilt and its
+     * breath do too.
+     */
+    const twisted = (moment: 'focus-move' | 'press-move'): string =>
         ['flip-vertical', 'flip-horizontal', 'glitch']
-            .map((effect) => drawn('press-move', effect))
-            .join(' or '),
-    );
+            .map((effect) => drawn(moment, effect))
+            .join(' or ');
+
+    /**
+     * Where an arrival, the pointer's or the focus's, plays once — but for the rings below, for the
+     * ripple, and for the bursts: the focus's plays by the sheet alone.
+     */
+    const arriving = (arrival: 'hover' | 'focus'): string =>
+        [
+            drawn(`${arrival}-fill`, 'scan'),
+            drawn(`${arrival}-move`, 'heartbeat'),
+            taken(`${arrival}-move`),
+            drawn(`${arrival}-border`, 'pulse'),
+        ].join(' or ');
+
+    /** Where an arrival throws a ring out past the button. */
+    const ringing = (arrival: 'hover' | 'focus'): string =>
+        ['explode', 'shockwave', 'bloom']
+            .map((effect) => drawn(`${arrival}-border`, effect))
+            .join(' or ');
 
     /** Where a press brings a shadow of its own. */
     const shadowed = unsafeCSS(
@@ -954,14 +986,11 @@ export function buttonEffects(
         ['shockwave', 'bloom'].map((effect) => drawn('press-border', effect)).join(' or '),
     );
 
-    /** Where the pointer's arrival or a press does. */
+    /** Where a press does, or an arrival. */
     const circling = unsafeCSS(
-        [
-            drawn('hover-border', 'shockwave'),
-            drawn('hover-border', 'bloom'),
-            drawn('press-border', 'shockwave'),
-            drawn('press-border', 'bloom'),
-        ].join(' or '),
+        (['hover-border', 'focus-border', 'press-border'] as const)
+            .flatMap((moment) => ['shockwave', 'bloom'].map((effect) => drawn(moment, effect)))
+            .join(' or '),
     );
 
     /** Where a press breaks the button, and puts it back together once let go. */
@@ -1522,14 +1551,14 @@ export function buttonEffects(
             }
         }
 
-        /* ripple: a circle spread once from where the press landed, or from where the pointer came
-           in, which src/ripple.ts starts there and then. The sheet decides and the script only
-           reads: the time and curve on a button that can be used, so a host's own time reaches the
-           circle and the collapse takes it to nothing — a flourish's, on the curve an arrival
-           takes. While the circle spreads it is the picture on the layer under the label, in the
-           place of the shimmer's sweep, which runs on underneath and shows again once it is over;
-           and over the spotlight, and the label keeps its 4.5:1 under the two at once. After the
-           shimmer and the spotlight, which it outranks there. */
+        /* ripple: a circle spread once from where the press landed, from where the pointer came
+           in, or from the middle as the focus arrives, which src/ripple.ts starts there and then.
+           The sheet decides and the script only reads: the time and curve on a button that can be
+           used, so a host's own time reaches the circle and the collapse takes it to nothing — a
+           flourish's, on the curve an arrival takes. While the circle spreads it is the picture on
+           the layer under the label, in the place of the shimmer's sweep, which runs on underneath
+           and shows again once it is over; and over the spotlight, and the label keeps its 4.5:1
+           under the two at once. After the shimmer and the spotlight, which it outranks there. */
         @container ${unsafeCSS(drawn('press-fill', 'ripple'))} {
             ${control}${usable} {
                 --ui-fx-ripple-press: ${reference('--ui-duration-flourish')};
@@ -1539,6 +1568,12 @@ export function buttonEffects(
         @container ${unsafeCSS(drawn('hover-fill', 'ripple'))} {
             ${control}${usable}:where(:not(:focus-visible)) {
                 --ui-fx-ripple-enter: ${reference('--ui-duration-flourish')};
+            }
+        }
+
+        @container ${unsafeCSS(drawn('focus-fill', 'ripple'))} {
+            ${control}:where(${usable}):focus-visible {
+                --ui-fx-ripple-focus: ${reference('--ui-duration-flourish')};
             }
         }
 
@@ -1899,13 +1934,13 @@ export function buttonEffects(
         }
 
         /* What plays once, to its own end whatever comes after it: src/play.ts marks the button as
-           the pointer arrives, as a press lands and as it is let go, and takes each mark off once
-           what it started is over. Each effect hands the script a duration it reads no other way,
-           under the moment that starts it, while the button can be used: the choice, and the
-           collapse, which takes it to nothing.
+           the pointer arrives, as the focus does, as a press lands and as it is let go, and takes
+           each mark off once what it started is over. Each effect hands the script a duration it
+           reads no other way, under the moment that starts it, while the button can be used: the
+           choice, and the collapse, which takes it to nothing.
 
            One list for all of them, playing above. */
-        ${control}:is([data-enter], [data-press], [data-click]) {
+        ${control}:is([data-enter], [data-focus], [data-press], [data-click]) {
             ${playing}
         }
 
@@ -1913,9 +1948,9 @@ export function buttonEffects(
            otherwise — the shimmer's sweep, which runs on underneath, and the spotlight — steps aside
            while a band crosses and is there again once it has: two lights at once would take the
            label under its 4.5:1. */
-        ${control}:is([data-enter], [data-press])::after {
+        ${control}:is([data-enter], [data-focus], [data-press])::after {
             animation:
-                var(--ui-fx-run-focus-fill, none), var(--ui-fx-run-hover-fill, none),
+                var(--ui-fx-run-hover-fill, none), var(--ui-fx-run-focus-fill, none),
                 var(--ui-fx-run-press-fill, none);
         }
 
@@ -1929,7 +1964,7 @@ export function buttonEffects(
 
         /* The pointer's arrival: what a press plays, played as the pointer comes in. The focus wins,
            so nothing plays on a button the reader can see the focus on. */
-        @container ${arriving} {
+        @container ${unsafeCSS(arriving('hover'))} or ${unsafeCSS(drawn('hover-shadow', 'burst'))} {
             ${control}${usable}:where(:not(:focus-visible)) {
                 --ui-fx-play-enter: ${reference('--ui-duration-effect')};
             }
@@ -2019,6 +2054,89 @@ export function buttonEffects(
             ${frames.pulse}
         }
 
+        /* The focus's arrival: the same, played as the reader sees the focus come in, by a key or by a
+           script. Under names of their own, as the pointer's are, so one still playing as the focus
+           arrives is not gone on with. */
+        @container ${unsafeCSS(arriving('focus'))} {
+            ${control}:where(${usable}):focus-visible {
+                --ui-fx-play-focus: ${reference('--ui-duration-effect')};
+            }
+        }
+
+        @container ${unsafeCSS(drawn('focus-move', 'heartbeat'))} {
+            ${control}[data-focus] {
+                --ui-fx-run-focus-move: ui-focus-heartbeat ${runs.heartbeat};
+            }
+        }
+
+        @container ${unsafeCSS(drawn('focus-move', 'rubber'))} {
+            ${control}[data-focus] {
+                --ui-fx-run-focus-move: ui-focus-rubber ${runs.rubber};
+                --ui-fx-run-focus-still: ui-still-rubber ${runs.rubber};
+            }
+        }
+
+        @container ${unsafeCSS(drawn('focus-move', 'flip-vertical'))} {
+            ${control}[data-focus] {
+                --ui-fx-run-focus-move: ui-focus-flip-vertical ${runs.flip};
+                --ui-fx-run-focus-still: ui-still-flip-vertical ${runs.flip};
+            }
+        }
+
+        @container ${unsafeCSS(drawn('focus-move', 'flip-horizontal'))} {
+            ${control}[data-focus] {
+                --ui-fx-run-focus-move: ui-focus-flip-horizontal ${runs.flip};
+                --ui-fx-run-focus-still: ui-still-flip-horizontal ${runs.flip};
+            }
+        }
+
+        @container ${unsafeCSS(drawn('focus-move', 'glitch'))} {
+            ${control}[data-focus] {
+                --ui-fx-run-focus-move: ui-focus-glitch ${runs.glitch};
+                --ui-fx-run-focus-still: ui-still-glitch ${runs.glitch};
+            }
+        }
+
+        @container ${unsafeCSS(drawn('focus-fill', 'scan'))} {
+            ${control}[data-focus]::after {
+                --ui-fx-run-focus-fill: ui-focus-scan ${runs.crossing};
+            }
+        }
+
+        @container ${unsafeCSS(drawn('focus-border', 'pulse'))} {
+            ${control}[data-focus] {
+                --ui-fx-run-focus-border: ui-focus-pulse ${runs.leaving};
+            }
+        }
+
+        @keyframes ui-focus-heartbeat {
+            ${frames.heartbeat}
+        }
+
+        @keyframes ui-focus-rubber {
+            ${frames.rubber}
+        }
+
+        @keyframes ui-focus-flip-vertical {
+            ${frames.vertical}
+        }
+
+        @keyframes ui-focus-flip-horizontal {
+            ${frames.horizontal}
+        }
+
+        @keyframes ui-focus-glitch {
+            ${frames.glitch}
+        }
+
+        @keyframes ui-focus-scan {
+            ${frames.scan}
+        }
+
+        @keyframes ui-focus-pulse {
+            ${frames.ringed}
+        }
+
         /* heartbeat, as the press lands: the button only grows, so it stays under the pointer that
            pressed it. */
         @container ${unsafeCSS(drawn('press-move', 'heartbeat'))} {
@@ -2100,6 +2218,12 @@ export function buttonEffects(
             }
         }
 
+        @container ${unsafeCSS(taken('focus-move'))} {
+            ${control}[data-focus] .edge > span {
+                ${still}
+            }
+        }
+
         @container ${unsafeCSS(taken('press-move'))} {
             ${control}[data-click] .edge > span {
                 ${still}
@@ -2116,6 +2240,13 @@ export function buttonEffects(
             }
         }
 
+        @container ${unsafeCSS(turned('focus-move'))} {
+            ${control}[data-focus] {
+                isolation: auto;
+                transform-style: preserve-3d;
+            }
+        }
+
         @container ${unsafeCSS(turned('press-move'))} {
             ${control}[data-click] {
                 isolation: auto;
@@ -2125,7 +2256,13 @@ export function buttonEffects(
 
         /* The flips and the glitch write the button's turn themselves, so what the pointer draws there
            lets go as one starts and comes back once it is over, rather than all at once. */
-        @container ${twisted} {
+        @container ${unsafeCSS(twisted('focus-move'))} {
+            ${control}[data-focus] {
+                --ui-fx-held: 0;
+            }
+        }
+
+        @container ${unsafeCSS(twisted('press-move'))} {
             ${control}[data-click] {
                 --ui-fx-held: 0;
             }
@@ -2234,12 +2371,12 @@ export function buttonEffects(
             ${frames.scan}
         }
 
-        /* A press is drawn over the light the arrival left there. Its circle outranks what an
+        /* A press is drawn over the light an arrival left there. Its circle outranks what an
            animation draws. And the pressed colour comes with a run of its own that leaves the layer
            empty for as long as a band or a circle takes, so the one it found there is over first:
            across that colour the band took a secondary button's label on Matrix's dark page to
            4.02:1, and the circle can take a filled button's to 3.78. */
-        @container ${unsafeCSS(drawn('press-fill', 'ripple'))} and ${unsafeCSS(drawn('hover-fill', 'scan'))} {
+        @container ${unsafeCSS(drawn('press-fill', 'ripple'))} and (${unsafeCSS(drawn('hover-fill', 'scan'))} or ${unsafeCSS(drawn('focus-fill', 'scan'))}) {
             ${control}[data-ripple]::after {
                 background: ${ripple} no-repeat !important;
             }
@@ -2295,9 +2432,15 @@ export function buttonEffects(
            button as round a small one, and never widens the page. Never in forced colours, which
            would draw a ring in one solid colour and take the shadow away. */
         @media (forced-colors: none) {
-            @container ${ringing} {
+            @container ${unsafeCSS(ringing('hover'))} {
                 ${control}${usable}:where(:not(:focus-visible)) {
                     --ui-fx-play-enter: ${reference('--ui-duration-effect')};
+                }
+            }
+
+            @container ${unsafeCSS(ringing('focus'))} {
+                ${control}:where(${usable}):focus-visible {
+                    --ui-fx-play-focus: ${reference('--ui-duration-effect')};
                 }
             }
 
@@ -2310,6 +2453,13 @@ export function buttonEffects(
                 ${control}[data-enter] .edge::before {
                     ${ring}
                     --ui-fx-run-hover-ring: ui-hover-explode ${runs.crossing};
+                }
+            }
+
+            @container ${unsafeCSS(drawn('focus-border', 'explode'))} {
+                ${control}[data-focus] .edge::before {
+                    ${ring}
+                    --ui-fx-run-focus-ring: ui-focus-explode ${runs.crossing};
                 }
             }
 
@@ -2358,6 +2508,12 @@ export function buttonEffects(
                 }
             }
 
+            @container ${unsafeCSS(drawn('focus-border', 'shockwave'))} {
+                .wave[data-focus] {
+                    ${shockwave}
+                }
+            }
+
             @container ${unsafeCSS(drawn('press-border', 'shockwave'))} {
                 .wave[data-press] {
                     ${shockwave}
@@ -2370,6 +2526,12 @@ export function buttonEffects(
                 }
             }
 
+            @container ${unsafeCSS(drawn('focus-border', 'bloom'))} {
+                .wave[data-focus] {
+                    animation: ui-bloom ${runs.leaving};
+                }
+            }
+
             @container ${unsafeCSS(drawn('press-border', 'bloom'))} {
                 .wave[data-press] {
                     animation: ui-bloom ${runs.leaving};
@@ -2378,6 +2540,10 @@ export function buttonEffects(
         }
 
         @keyframes ui-hover-explode {
+            ${frames.explode}
+        }
+
+        @keyframes ui-focus-explode {
             ${frames.explode}
         }
 

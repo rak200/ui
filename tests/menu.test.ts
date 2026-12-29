@@ -4435,6 +4435,37 @@ describe("the button's effects, which the trigger answers as a secondary button 
         },
     );
 
+    it('plays on the trigger what starts as the focus arrives, as a secondary button plays it', async () => {
+        const choices = {
+            'focus-move': 'heartbeat',
+            'focus-fill': 'ripple',
+            'focus-border': 'explode',
+        };
+        const played = async (host: HTMLElement): Promise<readonly unknown[]> => {
+            await userEvent.tab();
+
+            const target = control(host);
+
+            return [
+                target.hasAttribute('data-focus'),
+                target.style.getPropertyValue('--ui-fx-ripple-x'),
+                target
+                    .getAnimations({ subtree: true })
+                    .filter((one) => one instanceof CSSAnimation)
+                    .map(({ animationName }) => animationName),
+            ];
+        };
+        const trigger = await chosen(fixture, choices);
+        const mine = await played(trigger);
+
+        trigger.remove();
+
+        const button = await chosen(secondary, choices);
+
+        expect(mine).toEqual([true, '50%', ['ui-focus-heartbeat', 'ui-focus-explode']]);
+        expect(mine).toEqual(await played(button));
+    });
+
     it("flies the page's ring to the trigger as the focus arrives there", async () => {
         await chosen(fixture, { 'focus-ring': 'glitch' });
 

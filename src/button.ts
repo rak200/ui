@@ -1,11 +1,11 @@
 import { LitElement, css, nothing, unsafeCSS, type TemplateResult } from 'lit';
 import { html, literal } from 'lit/static-html.js';
 import { Description } from './description.js';
-import { buttonEffects, clicked, entered, pressed, usable } from './effects.js';
+import { buttonEffects, clicked, entered, focused, pressed, usable } from './effects.js';
 import { reference } from './reference.js';
 import { followed } from './pointer.js';
 import './progress.js';
-import { arrive, watch } from './ring.js';
+import { watch } from './ring.js';
 
 /**
  * How long a busy button waits before it draws its ring in its label's place, in seconds: Spectrum's
@@ -681,7 +681,7 @@ export class UiButton extends LitElement {
                 aria-describedby=${this.#description.described()}
                 ?data-busy=${this.busy}
                 part="button"
-                @focus=${arrive}
+                @focus=${focused}
                 ${followed()}
                 @pointerenter=${entered}
                 @pointerdown=${pressed}

@@ -2,12 +2,17 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { spread } from '../src/ripple.js';
 
 /**
- * A control 100px by 40px a sheet chose the ripple for, at a press and as the pointer arrives, each
- * over a time of its own, as a component's sheet hands them over, with the layer the circle is drawn
+ * A control 100px by 40px a sheet chose the ripple for, at a press, as the pointer arrives and as the
+ * focus does, each over a time of its own, as a component's sheet hands them over, with the layer the circle is drawn
  * on. Laid away from the page's corner, so where it was pressed in its own box is not where it was
  * pressed in the page.
  */
-function mount(press = '520ms', curve = 'linear', enter = '300ms'): HTMLButtonElement {
+function mount(
+    press = '520ms',
+    curve = 'linear',
+    enter = '300ms',
+    focus = '400ms',
+): HTMLButtonElement {
     const style = document.createElement('style');
     style.textContent = 'button::after { content: ""; }';
     document.body.append(style);
@@ -18,12 +23,14 @@ function mount(press = '520ms', curve = 'linear', enter = '300ms'): HTMLButtonEl
         'display: block; box-sizing: border-box; width: 100px; height: 40px; margin: 20px 0 0 30px';
     control.style.setProperty('--ui-fx-ripple-press', press);
     control.style.setProperty('--ui-fx-ripple-enter', enter);
+    control.style.setProperty('--ui-fx-ripple-focus', focus);
     control.style.setProperty('--ui-fx-ripple-curve', curve);
 
     for (const [type, moment] of [
         ['pointerdown', 'press'],
         ['keydown', 'press'],
         ['pointerenter', 'enter'],
+        ['focus', 'focus'],
     ] as const) {
         control.addEventListener(type, (event) => {
             spread(event, moment);
@@ -119,6 +126,29 @@ describe('the ripple', () => {
         expect(start(control)).toEqual(['0%', '75%']);
         expect(control.hasAttribute('data-ripple'), 'marked the same way').toBe(true);
         expect(ripples(control).map(({ effect }) => effect?.getTiming().duration)).toEqual([300]);
+    });
+
+    it('spreads from the middle as the focus arrives, over the time that moment is handed', () => {
+        const control = mount();
+
+        control.focus();
+
+        expect(start(control)).toEqual(['50%', '50%']);
+        expect(control.hasAttribute('data-ripple'), 'marked the same way').toBe(true);
+        expect(ripples(control).map(({ effect }) => effect?.getTiming().duration)).toEqual([400]);
+    });
+
+    it('spreads as the focus arrives alone where that is the moment the sheet chose it for', () => {
+        const control = mount('', 'linear', '');
+
+        point(control, 30, 10);
+        point(control, 30, 10, 'pointerenter');
+
+        expect(ripples(control)).toEqual([]);
+
+        control.focus();
+
+        expect(ripples(control)).toHaveLength(1);
     });
 
     it.each([
