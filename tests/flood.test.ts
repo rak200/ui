@@ -2,9 +2,10 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { flood } from '../src/flood.js';
 
 /**
- * A control 100px by 40px a sheet chose the flood for, over `time`, as a component's sheet hands it
- * over, with the layer the circle is drawn on, spread as far as `spread` has it. Laid away from the
- * page's corner, so where the pointer is in the control's box is not where it is in the page.
+ * A control 100px by 40px a sheet chose the flood for at both moments, over `time`, as a component's
+ * sheet hands it over, with the layer the circle is drawn on, spread as far as `spread` has it. Laid
+ * away from the page's corner, so where the pointer is in the control's box is not where it is in the
+ * page.
  */
 function mount(time = '520ms', spread = '0'): HTMLButtonElement {
     const style = document.createElement('style');
@@ -15,9 +16,15 @@ function mount(time = '520ms', spread = '0'): HTMLButtonElement {
     control.innerHTML = 'Floods<span class="edge"></span>';
     control.style.cssText =
         'display: block; box-sizing: border-box; width: 100px; height: 40px; margin: 20px 0 0 30px';
-    control.style.setProperty('--ui-fx-flood-time', time);
+    control.style.setProperty('--ui-fx-flood-enter', time);
+    control.style.setProperty('--ui-fx-flood-focus', time);
     control.style.setProperty('--spread', spread);
-    control.addEventListener('pointerenter', flood);
+    control.addEventListener('pointerenter', (event) => {
+        flood(event, 'enter');
+    });
+    control.addEventListener('focus', (event) => {
+        flood(event, 'focus');
+    });
     document.body.append(control);
 
     return control;
@@ -33,6 +40,11 @@ function point(
     const box = control.getBoundingClientRect();
 
     control.dispatchEvent(new PointerEvent(type, { clientX: box.left + x, clientY: box.top + y }));
+}
+
+/** The focus come to the control, or gone from it. */
+function see(control: HTMLElement, type: 'focus' | 'blur'): void {
+    control.dispatchEvent(new FocusEvent(type));
 }
 
 /** Where the circle's middle is, as the control was handed it. */
@@ -85,11 +97,70 @@ describe('the flood', () => {
         point(control, 'pointerleave', 80, 30);
 
         // Not chosen any more: the arrival writes nothing, and neither does the leaving after it.
-        control.style.setProperty('--ui-fx-flood-time', '');
+        control.style.setProperty('--ui-fx-flood-enter', '');
         point(control, 'pointerenter', 50, 20);
         point(control, 'pointerleave', 10, 0);
 
         expect(middle(control)).toEqual(['80%', '75%']);
+    });
+
+    it('spreads from the middle for the focus and drains back to it, wherever the pointer is', () => {
+        const control = mount();
+
+        point(control, 'pointerenter', 5, 10);
+        point(control, 'pointerleave', 80, 30);
+        see(control, 'focus');
+
+        expect(middle(control), 'in').toEqual(['50%', '50%']);
+
+        point(control, 'pointerenter', 5, 10);
+
+        expect(middle(control), 'the pointer over it').toEqual(['5%', '25%']);
+
+        see(control, 'blur');
+
+        expect(middle(control), 'out').toEqual(['50%', '50%']);
+
+        // Not chosen any more: once an arrival, as the pointer's is.
+        control.style.setProperty('--ui-fx-flood-focus', '');
+        point(control, 'pointerenter', 5, 10);
+        see(control, 'focus');
+        see(control, 'blur');
+
+        expect(middle(control), 'nothing of the next one').toEqual(['5%', '25%']);
+    });
+
+    it('says nothing at the moment a sheet chose none for, and all it says at the other', () => {
+        const focused = mount();
+        focused.style.setProperty('--ui-fx-flood-enter', '');
+
+        point(focused, 'pointerenter', 5, 10);
+        point(focused, 'pointerleave', 80, 30);
+
+        expect(middle(focused), "the pointer's, not chosen").toEqual(['', '']);
+
+        see(focused, 'focus');
+
+        expect(middle(focused), "the focus's").toEqual(['50%', '50%']);
+
+        const pointed = mount();
+        pointed.style.setProperty('--ui-fx-flood-focus', '');
+
+        see(pointed, 'focus');
+        see(pointed, 'blur');
+
+        expect(middle(pointed), "the focus's, not chosen").toEqual(['', '']);
+    });
+
+    it('glides the middle back from where the pointer left it as the focus leaves', () => {
+        const control = mount(undefined, '1');
+
+        see(control, 'focus');
+        point(control, 'pointerenter', 5, 10);
+        control.removeAttribute('data-gliding');
+        see(control, 'blur');
+
+        expect(control.hasAttribute('data-gliding')).toBe(true);
     });
 
     it('glides the middle of a circle that shows, and moves one that does not at once', () => {
@@ -120,6 +191,8 @@ describe('the flood', () => {
 
         point(control, 'pointerenter', 5, 10);
         point(control, 'pointerleave', 80, 30);
+        see(control, 'focus');
+        see(control, 'blur');
 
         expect(middle(control)).toEqual(['', '']);
         expect(control.hasAttribute('data-gliding')).toBe(false);

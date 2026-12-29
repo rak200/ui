@@ -400,7 +400,9 @@ the effect's name:
 | `--ui-motion-hover-border` | `bloom`           | a disc of light thrown out from behind it                 |
 | `--ui-motion-focus-fill`   | `highlight`       | the hover colour, while the focus stays                   |
 | `--ui-motion-focus-fill`   | `tint`            | the pointer's tint, while the focus stays                 |
+| `--ui-motion-focus-fill`   | `spotlight`       | the pointer's light, from its middle                      |
 | `--ui-motion-focus-fill`   | `blur`            | the page behind it blurred, while the focus stays         |
+| `--ui-motion-focus-fill`   | `flood`           | the hover colour, spread from its middle                  |
 | `--ui-motion-focus-fill`   | `shimmer`         | a sheen swept across it four times, at the focus          |
 | `--ui-motion-focus-fill`   | `ripple`          | a circle spread once from its middle                      |
 | `--ui-motion-focus-fill`   | `scan`            | a thin band of light crossing it once, top to bottom      |
@@ -411,8 +413,11 @@ the effect's name:
 | `--ui-motion-focus-shadow` | `glow`            | the same light round it, while the focus stays            |
 | `--ui-motion-focus-shadow` | `burst`           | light bursting out round the button as the focus arrives  |
 | `--ui-motion-focus-shadow` | `inner`           | a light along the inside of its edge, at the focus        |
+| `--ui-motion-focus-shadow` | `neon`            | the same lit line, its glow swelling twice, then out      |
+| `--ui-motion-focus-shadow` | `breathe`         | the same light come and gone twice, at the focus          |
 | `--ui-motion-focus-move`   | `lift`            | two pixels up, the focus ring with it                     |
 | `--ui-motion-focus-move`   | `zoom`            | a twentieth larger, the focus ring with it                |
+| `--ui-motion-focus-move`   | `breathe`         | swelling and settling twice, the focus ring with it       |
 | `--ui-motion-focus-move`   | `heartbeat`       | two beats outward, the second smaller                     |
 | `--ui-motion-focus-move`   | `rubber`          | stretched and squashed by turns                           |
 | `--ui-motion-focus-move`   | `flip-vertical`   | turned in from edge-on, top over bottom                   |
@@ -420,9 +425,13 @@ the effect's name:
 | `--ui-motion-focus-move`   | `glitch`          | shaken, its label split in two                            |
 | `--ui-motion-focus-border` | `highlight`       | the edge a theme gives the pointer, at the focus          |
 | `--ui-motion-focus-border` | `accent`          | its edge gone to the accent, while the focus stays        |
+| `--ui-motion-focus-border` | `edge`            | a band lit along the whole edge, from its middle          |
 | `--ui-motion-focus-border` | `trace`           | a line drawn round its edge, while the focus stays        |
 | `--ui-motion-focus-border` | `underline`       | a line drawn along its foot, out from the middle          |
 | `--ui-motion-focus-border` | `sweep`           | the same line, drawn from where the text starts           |
+| `--ui-motion-focus-border` | `rainbow`         | its edge gone twice round the colours, back to its own    |
+| `--ui-motion-focus-border` | `orbit`           | a light run three times round its edge, then out          |
+| `--ui-motion-focus-border` | `comet`           | a light run twice round it, clear of the edge, then out   |
 | `--ui-motion-focus-border` | `pulse`           | a ring in the focus ring's colour leaving its edge        |
 | `--ui-motion-focus-border` | `explode`         | a thick, soft ring thrown out from its edge               |
 | `--ui-motion-focus-border` | `shockwave`       | a thin circle thrown out from behind it                   |
@@ -544,12 +553,21 @@ behind a modal dialog, which leaves only what it holds within the pointer's reac
 open panel](menu.md#motion), a tip, a toast or a select's list, and the focus wins over all five.
 The button hands its control to one internal helper, `follow()` in `src/pointer.ts`, as it draws it.
 
+**At the focus the spotlight and the edge are lit from the middle of the button**, since the focus
+is nowhere on it, for as long as the focus stays, each half as strong again as with the pointer on
+the middle of the button, since nothing moves there to show it; and on a dark page the edge's light
+is twice as strong, but where a theme names `--ui-color-border-button`. The spotlight lies over the
+fill as the button rests, whatever colour the pointer resting there would give it. The cast, the
+magnetic and the tilt need a place to answer, so the focus has none of the three.
+
 **The flood is the hover colour spread over the button's fill**, a circle from where the pointer
 came in out to the farthest corner, and drained toward where it leaves; coming back before it has
 gone, it glides to where the pointer came in again. A press takes it to the pressed colour, where
 the press brings one. It lies over the fill rather than in its place, so where a theme lets the page
 through a primary, as Glass does, the hover colour is moved some way toward the label: as it is, the
-two would come to about what was there. The label keeps its 4.5:1 on it. The button hands its sheet
+two would come to about what was there. The label keeps its 4.5:1 on it. At the focus the circle
+spreads from the middle of the button and drains back to it, over the fill as the button rests;
+where both moments chose it, the button stays full from one to the other. The button hands its sheet
 the point through one internal helper, `flood()` in `src/flood.ts`.
 
 **A line on the edge is drawn in the accent moved away from the page**, so it stands off what is
@@ -590,12 +608,22 @@ size, the light round it or the neon's glow, swells over one `--ui-duration-loop
 the next, and holds still while a press does; the button grows by up to 6% and is never smaller than
 it rests. The rainbow and the comet go round in two loops, and the orbit in four thirds of one.
 
+**At the focus the same seven settle**, for the reason the shimmer does: each runs
+`--ui-iteration-settle` rounds of `--ui-duration-loop`, and again each time the reader sees the
+focus arrive. The other six keep the pace they have under the pointer, and take one round more where
+that count is odd, so what swells comes back to where it rests. The light round the button comes in
+at its strongest and takes a round fewer, since from nothing it would be a round before it showed
+that the focus had come. The rainbow ends on the accent's own hue, and stays there while the focus
+does; the orbit, the comet and the neon go out as they come to their end. If the focus leaves first,
+the six go out from where they were. The button begins them through one internal helper, `stay()` in
+`src/play.ts`.
+
 **The colours that go round the edge start at the accent's hue** and are as light as each other: the
 rainbow takes the whole band through them, and the orbit and the comet run a light with a tail in
 the accent's hue and a head in the others. The orbit's runs on the edge itself, and the comet's on a
-track 3px wide that stands 2px clear of the button, where the focus ring is drawn. Never on the
-fill, so the label keeps its contrast; and in forced colours none of them shows, nor the neon, the
-flood or the light that breathes.
+track 3px wide that stands 2px clear of the button, where the focus ring is drawn, and over that
+ring at the focus. Never on the fill, so the label keeps its contrast; and in forced colours none of
+them shows, nor the neon, the flood or the light that breathes.
 
 **The burst is an animation**: it starts each time the reader sees the focus arrive, plays out on its
 own and leaves nothing behind while the focus stays. Only the light round the button moves, so the
@@ -713,21 +741,21 @@ one along the same; the magnetic and the tilt over `--ui-duration-follow`, as wh
 pointer does; the blur and the accent of the edge over `--ui-duration-state`, as a colour does; the
 glide over `--ui-duration-travel` along `--ui-easing-move`; the focus's burst, the ring's glitch,
 the ripple and the spring a press lets go on over `--ui-duration-flourish`, the ripple along
-`--ui-easing-enter` and the spring along a curve of its own; and the shimmer at the focus over
+`--ui-easing-enter` and the spring along a curve of its own; and what loops at the focus over
 `--ui-duration-loop`, `--ui-iteration-settle` rounds of it. All of them collapse with every other
 duration under `prefers-reduced-motion: reduce`: the button still rises, lifts, grows and sinks, a
-line is still drawn, the flood is whole and the neon lit, at once; nothing goes round, breathes or
-follows the pointer, the ring does not fly, no burst shows, no circle spreads, nothing breaks or is
-thrown, and nothing plays once. Nor does the ring fly or the burst show in forced colours. An engine
-without container style queries — Firefox before 151, inside the [browser
-floor](../ARCHITECTURE.md#the-browser-floor) — matches no effect, and the button does what it did
-before effects existed.
+line is still drawn, the flood is whole, the pointer's neon lit, and the focus's light and band from
+the middle, at once; nothing goes round, breathes or follows the pointer, the ring does not fly, no
+burst shows, no circle spreads, nothing breaks or is thrown, and nothing plays once. Nor does the
+ring fly or the burst show in forced colours. An engine without container style queries — Firefox
+before 151, inside the [browser floor](../ARCHITECTURE.md#the-browser-floor) — matches no effect,
+and the button does what it did before effects existed.
 
 **Every effect here is drawn by one internal sheet**, `buttonEffects()` in `src/effects.ts`, which
 the button adopts after its own, built under the button's taste name; the [menu's
 trigger](menu.md#motion) adopts the same sheet under the menu's. The shatter's `press()`, the
-ripple's `spread()`, in `src/ripple.ts`, and `play()` reach the button through the listeners of the
-same module, `pressed()`, `clicked()`, `entered()` and `focused()`.
+ripple's `spread()`, in `src/ripple.ts`, `flood()`, `play()` and `stay()` reach the button through
+the listeners of the same module, `pressed()`, `clicked()`, `entered()` and `focused()`.
 
 ## Styling
 

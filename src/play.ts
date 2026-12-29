@@ -17,17 +17,24 @@
  * the pointer on the control, which the platform calls capture, saves a mouse's click and loses a
  * finger's, and clicks a button let go of far outside it.
  *
+ * **What loops while the focus stays is begun again, and no more.** It runs its rounds and settles, so
+ * each arrival has to start them over; and as the focus leaves, what it draws goes out from where it
+ * was, so the sheet cannot take its animation away there, which would send it back to its start at
+ * once. It is declared under a mark of its own, `data-stay`, run while the reader can see the focus and
+ * held where it is after that; {@link stay} takes the mark off and puts it back, which is what begins
+ * it again. The mark is left there, since nothing moves under it until the focus is back.
+ *
  * **What a sheet has no way to is done for it.** It cannot measure, so the control's size is handed
  * over in `--ui-fx-width` and `--ui-fx-height`, for a turn as deep as the side it turns and a circle
  * as wide as the control. And nothing in a control is drawn under the control's own fill, so an
  * empty span is laid before it, `.wave`, under the moment's mark and for as long as it plays.
  *
  * **The sheet decides, and this only reads.** A component declares `--ui-fx-play-enter`,
- * `--ui-fx-play-focus`, `--ui-fx-play-press` and `--ui-fx-play-click` on its control, under the query
- * of each effect that moment starts, while it can be used, and the focus's while the reader can see
- * it. So it plays exactly what the sheet chose, and nothing in an engine without style queries; under
- * reduced motion the time is the collapse's 0.01ms, and nothing plays, where one frame of a turn begun
- * edge-on would blink the control away.
+ * `--ui-fx-play-focus`, `--ui-fx-play-press`, `--ui-fx-play-click` and `--ui-fx-play-stay` on its
+ * control, under the query of each effect that moment starts, while it can be used, and the focus's two
+ * while the reader can see it. So it plays exactly what the sheet chose, and nothing in an engine
+ * without style queries; under reduced motion the time is the collapse's 0.01ms, and nothing plays,
+ * where one frame of a turn begun edge-on would blink the control away.
  *
  * Internal — it is not re-exported from `src/index.ts`.
  */
@@ -56,15 +63,36 @@ export function landed(event: PointerEvent | KeyboardEvent): boolean {
         : !event.repeat && (event.key === ' ' || event.key === 'Enter');
 }
 
+/** Whether the control's sheet starts anything at `moment`: it gives it a time, and the collapse left it one. */
+function starts(control: HTMLElement, moment: keyof typeof laid | 'stay'): boolean {
+    const time = getComputedStyle(control).getPropertyValue(`${kinds.animated}play-${moment}`);
+
+    return milliseconds(time) > collapsed;
+}
+
+/**
+ * Takes the mark off the control and puts it back, so what the sheet declares under it starts over, and
+ * hands back what plays there without it.
+ */
+function renew(control: HTMLElement, mark: string): readonly Animation[] {
+    control.removeAttribute(mark);
+
+    // Asked with the mark off, so the platform sees it gone: an animation whose name never left the
+    // element goes on from where it was rather than starting over.
+    const others = control.getAnimations({ subtree: true });
+
+    control.toggleAttribute(mark, true);
+
+    return others;
+}
+
 /**
  * Plays, from the start, what the control's sheet starts at that moment: `enter` as the pointer
  * arrives, `focus` as the focus does, `press` as a press lands, `click` as it is let go. A moment that
  * comes while its last is still playing starts it over.
  */
-export function play(control: HTMLElement, moment: 'enter' | 'focus' | 'press' | 'click'): void {
-    const time = getComputedStyle(control).getPropertyValue(`${kinds.animated}play-${moment}`);
-
-    if (!(milliseconds(time) > collapsed)) {
+export function play(control: HTMLElement, moment: keyof typeof laid): void {
+    if (!starts(control, moment)) {
         return;
     }
 
@@ -79,13 +107,8 @@ export function play(control: HTMLElement, moment: 'enter' | 'focus' | 'press' |
         style.setProperty(`${kinds.animated}height`, `${String(control.offsetHeight)}px`);
     }
 
-    control.removeAttribute(mark);
+    const playing = renew(control, mark);
 
-    // Asked with the mark off, so the platform sees it gone: an animation whose name never left the
-    // element goes on from where it was rather than starting over.
-    const playing = control.getAnimations({ subtree: true });
-
-    control.toggleAttribute(mark, true);
     control.before(wave);
     laid[moment].set(control, wave);
 
@@ -101,4 +124,14 @@ export function play(control: HTMLElement, moment: 'enter' | 'focus' | 'press' |
             control.removeAttribute(mark);
         }
     });
+}
+
+/**
+ * Begins again, from the start, what the control's sheet keeps going while the focus stays: called as
+ * the focus arrives.
+ */
+export function stay(control: HTMLElement): void {
+    if (starts(control, 'stay')) {
+        renew(control, 'data-stay');
+    }
 }

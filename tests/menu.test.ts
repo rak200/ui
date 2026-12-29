@@ -4236,8 +4236,8 @@ describe("the button's effects, which the trigger answers as a secondary button 
     }
 
     /**
-     * What they paint on the layer its edge is drawn on and on the one the focus draws its line on, and
-     * where the span it answers over is.
+     * What they paint on the layers its edge is drawn on, the pointer's and the focus's, and where the
+     * span it answers over is.
      */
     function layered(target: HTMLElement): readonly string[] {
         const edge = target.querySelector('.edge');
@@ -4255,11 +4255,16 @@ describe("the button's effects, which the trigger answers as a secondary button 
         const { translate, scale, clipPath } = getComputedStyle(span);
         const under = getComputedStyle(edge, '::after');
         const over = getComputedStyle(focal, '::before');
+        const round = getComputedStyle(focal, '::after');
 
         return [
             over.content,
+            over.opacity,
             over.backgroundImage,
             over.backgroundSize,
+            round.content,
+            round.backgroundImage,
+            round.boxShadow,
             content,
             opacity,
             backgroundImage,
@@ -4278,12 +4283,16 @@ describe("the button's effects, which the trigger answers as a secondary button 
         // What loops is held at one place of its round, so both controls are read there: a hue goes
         // on turning between two reads, and a button that breathes is never still enough for the
         // driver to bring the pointer to it.
-        for (const animation of target.getAnimations({ subtree: true })) {
-            if (animation instanceof CSSAnimation) {
-                animation.pause();
-                animation.currentTime = 400;
+        const hold = (): void => {
+            for (const animation of target.getAnimations({ subtree: true })) {
+                if (animation instanceof CSSAnimation) {
+                    animation.pause();
+                    animation.currentTime = 400;
+                }
             }
-        }
+        };
+
+        hold();
 
         const rest = painted(target);
 
@@ -4293,6 +4302,7 @@ describe("the button's effects, which the trigger answers as a secondary button 
 
         await parkPointer();
         await userEvent.tab();
+        hold();
 
         const focused = painted(target);
 
@@ -4400,6 +4410,19 @@ describe("the button's effects, which the trigger answers as a secondary button 
                 'focus-border': 'sweep',
             },
         ],
+        [
+            'what the focus keeps going until it settles',
+            {
+                'focus-fill': 'flood',
+                'focus-move': 'breathe',
+                'focus-shadow': 'neon',
+                'focus-border': 'rainbow',
+            },
+        ],
+        [
+            'the rest of that, from the middle',
+            { 'focus-fill': 'spotlight', 'focus-shadow': 'breathe', 'focus-border': 'comet' },
+        ],
     ])('draws the trigger as a secondary button, under %s', async (_whose, choices) => {
         const trigger = await chosen(fixture, choices, tuned);
         const mine = await states(control(trigger));
@@ -4491,6 +4514,45 @@ describe("the button's effects, which the trigger answers as a secondary button 
 
         expect(mine).toEqual([true, '50%', ['ui-focus-heartbeat', 'ui-focus-explode']]);
         expect(mine).toEqual(await played(button));
+    });
+
+    it('begins on the trigger what loops while the focus stays, as a secondary button begins it', async () => {
+        const choices = {
+            'focus-move': 'breathe',
+            'focus-fill': 'flood',
+            'focus-shadow': 'neon',
+            'focus-border': 'comet',
+        };
+        const begun = async (host: HTMLElement): Promise<readonly unknown[]> => {
+            await userEvent.tab();
+
+            const target = control(host);
+
+            return [
+                target.style.getPropertyValue('--ui-fx-flood-x'),
+                target
+                    .getAnimations({ subtree: true })
+                    .filter((one) => one instanceof CSSAnimation)
+                    .map(({ animationName, playState }) => [animationName, playState]),
+            ];
+        };
+        const trigger = await chosen(fixture, choices);
+        const mine = await begun(trigger);
+
+        trigger.remove();
+
+        const button = await chosen(secondary, choices);
+
+        expect(mine).toEqual([
+            '50%',
+            [
+                ['ui-focus-swell', 'running'],
+                ['ui-focus-turn', 'running'],
+                ['ui-swell', 'running'],
+                ['ui-focus-turn', 'running'],
+            ],
+        ]);
+        expect(mine).toEqual(await begun(button));
     });
 
     it("flies the page's ring to the trigger as the focus arrives there", async () => {

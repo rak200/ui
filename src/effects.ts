@@ -19,8 +19,9 @@
  * `::before` a theme's glow is drawn on and an `::after` under the label that carries the edge; a
  * `<span class="edge">` in the control, for the edge's band, the flood and the light round the
  * control, with an empty `<span>` in it, for what a press that draws the control smaller, or a
- * pointer that moves it, leaves it answering over; an empty `<span class="focal">` after it, for the
- * line the focus draws on the edge; and the scripts bound as `ui-button` binds them —
+ * pointer that moves it, leaves it answering over; an empty `<span class="focal">` after it, for what
+ * the focus draws on the edge, under the label and round the control; and the scripts bound as
+ * `ui-button` binds them —
  * {@link focused} to its `focus`, {@link entered} to its `pointerenter`, {@link pressed} to its
  * `pointerdown` and `keydown` and {@link clicked} to its `click`, the control handed to `follow()` as
  * it is drawn — with `watch()` called as it connects. The sheet comes after the component's own,
@@ -33,7 +34,7 @@ import { css, unsafeCSS, type CSSResult } from 'lit';
 import { flood } from './flood.js';
 import { choices, query } from './motion.js';
 import { scatter } from './particles.js';
-import { landed, play } from './play.js';
+import { landed, play, stay } from './play.js';
 import { reference } from './reference.js';
 import { arrive } from './ring.js';
 import { spread } from './ripple.js';
@@ -65,6 +66,7 @@ const moves = [
     ['focus-shadow', 'inner'],
     ['focus-move', 'lift'],
     ['focus-move', 'zoom'],
+    ['focus-move', 'breathe'],
     ['press-move', 'squish'],
     ['press-move', 'spring'],
     ['press-shadow', 'raise'],
@@ -218,27 +220,59 @@ const swell = css`ui-swell ${reference('--ui-duration-loop')} ${reference('--ui-
     ${reference('--ui-iteration-loop')} alternate var(--ui-fx-stir, paused)`;
 
 /**
- * The neon: a lit line of the accent round the button, as a tube is, and a glow from it that swells
- * from close round it to a wide halo and back. Written out from the one number that swells, rather
- * than as the two shadows an engine would go between, so another number brings it in and out: as it
- * leaves, Chromium starts a transition of the shadow from what it would be without the animation, so
- * one left to the shadow's own transition was out at once — measured.
+ * How many rounds a loop runs at the focus, where it settles: a host's count, and one more where that
+ * is odd, so a swell always comes back to where it started, and a hue to its own.
  */
-const neon = css`0 0 0 1px rgb(from ${reference('--ui-color-accent')} r g b / var(--ui-fx-lit)),
-    0 0 calc(4px + 4px * var(--ui-fx-swell)) calc(1px + 1px * var(--ui-fx-swell))
-        rgb(
-            from ${reference('--ui-color-accent')} r g b /
-                calc((0.7 + 0.3 * var(--ui-fx-swell)) * var(--ui-fx-lit))
-        ),
-    0 0 calc(10px + 14px * var(--ui-fx-swell)) calc(2px + 4px * var(--ui-fx-swell))
-        rgb(
-            from ${reference('--ui-color-accent')} r g b /
-                calc((0.35 + 0.15 * var(--ui-fx-swell)) * var(--ui-fx-lit))
-        )`;
+const rounds = css`round(up, ${reference('--ui-iteration-settle')}, 2)`;
+
+/** The time they take together. */
+const settling = css`calc(${reference('--ui-duration-loop')} * ${rounds})`;
+
+/**
+ * How far what goes round the edge has to go yet, in turns, below nothing: what its animation says,
+ * times the turns that animation is for, which is one for the pointer and all of them for the focus. A
+ * product rather than keyframes that count them, since Firefox takes a registered number from one
+ * keyframe to the next in a single step where either is written with a `var()` — measured.
+ */
+const going = 'var(--ui-fx-turn) * var(--ui-fx-laps, 1)';
+
+/**
+ * How strong a light that goes round is: whole until the last eighth of a turn before it settles, out
+ * over that, and nothing at no turn at all, so one the collapse took is not left standing at the top of
+ * the button. What goes round without end never comes to it.
+ */
+const strength = `min(1, ${going} * -8)`;
+
+/**
+ * The neon: a lit line of the accent round the button, as a tube is, and a glow from it that swells
+ * from close round it to a wide halo and back, `light` of its strength. Written out from the one
+ * number that swells, rather than as the two shadows an engine would go between, so another number
+ * brings it in and out: as it leaves, Chromium starts a transition of the shadow from what it would be
+ * without the animation, so one left to the shadow's own transition was out at once — measured.
+ *
+ * Text rather than a sheet, for the reason {@link farFrom} gives.
+ */
+const neon = (light: string): string => {
+    const lit = (alpha: string): string =>
+        `rgb(from ${String(reference('--ui-color-accent'))} r g b / calc((${alpha}) * ${light}))`;
+
+    return [
+        `0 0 0 1px ${lit('1')}`,
+        `0 0 calc(4px + 4px * var(--ui-fx-swell)) calc(1px + 1px * var(--ui-fx-swell)) ${lit('0.7 + 0.3 * var(--ui-fx-swell)')}`,
+        `0 0 calc(10px + 14px * var(--ui-fx-swell)) calc(2px + 4px * var(--ui-fx-swell)) ${lit('0.35 + 0.15 * var(--ui-fx-swell)')}`,
+    ].join(', ');
+};
 
 /** The breath: a light of the accent that comes and goes round the button, wider as it strengthens. */
 const breath = css`0 0 calc(15px * var(--ui-fx-swell))
     rgb(from ${reference('--ui-color-accent')} r g b / calc(var(--ui-fx-swell) * var(--ui-fx-lit)))`;
+
+/**
+ * How much larger the focus's breath draws the button. By numbers of its own, so the pointer's lets go
+ * from where it was while this one comes in; and beside whatever the pointer turns or swells the
+ * button by, since an element has one transform.
+ */
+const heaved = css`scale(calc(1 + 0.06 * var(--ui-fx-swell-focus) * var(--ui-fx-held-focus)))`;
 
 /**
  * A colour of what goes round the edge, `by` degrees round the hue wheel from the accent's own: as
@@ -256,12 +290,6 @@ const hued = (by: string, alpha: string): string =>
         .join(', ')})`;
 
 /**
- * How strong the light that runs round the edge is: whole while it turns, and nothing at no turn at
- * all, so one the collapse took is not left standing at the top of the button.
- */
-const strength = 'min(1, var(--ui-fx-turn))';
-
-/**
  * The light that runs round the edge, the orbit's and the comet's: a tail in the accent's own hue,
  * fading to nothing behind it, and a head that goes on round the hue wheel from there. Over a fill of
  * the accent the hues nearest the fill's are at the light's two ends, and the hue opposite it in the
@@ -269,7 +297,7 @@ const strength = 'min(1, var(--ui-fx-turn))';
  * are as strong as the two.
  */
 const running = unsafeCSS(
-    `conic-gradient(in oklch from calc(var(--ui-fx-turn) * 1turn), transparent 0 55%, ${hued('0', strength)} 75%, ${[
+    `conic-gradient(in oklch from calc(${going} * 1turn), transparent 0 55%, ${hued('0', strength)} 75%, ${[
         '30',
         '90',
         '150',
@@ -280,6 +308,9 @@ const running = unsafeCSS(
         .map((by, at) => `${hued(by, strength)} ${String(78.5 + 3.5 * at)}%`)
         .join(', ')}, transparent)`,
 );
+
+/** The band whole, its hue as far round the wheel from the accent's own as it has turned. */
+const rainbowed = unsafeCSS(`linear-gradient(${hued(`${going} * 360`, '1')} 0 0)`);
 
 /** The sheen over a secondary button, whose label is the text. */
 const sheenOverSurface = css`rgb(
@@ -302,14 +333,21 @@ for (const [name, syntax, initialValue, inherits = false] of [
     ['--ui-fx-shimmer', '<percentage>', '150%'],
     ['--ui-fx-trace', '<angle>', '0deg'],
     // How far a breath has swelled; how far round the edge a light or its hue has gone, in turns;
-    // and how much there is of what the pointer does to the button's shape, and of a light it holds
-    // there, which bring each in and let it go.
+    // and how much there is of what the pointer does to the button's shape, and of a light held
+    // there, which bring each in and let it go. The focus's own, where both are the button's.
     ['--ui-fx-swell', '<number>', '0'],
+    ['--ui-fx-swell-focus', '<number>', '0'],
     ['--ui-fx-turn', '<number>', '0'],
     ['--ui-fx-held', '<number>', '0'],
+    ['--ui-fx-held-focus', '<number>', '0'],
     ['--ui-fx-lit', '<number>', '0'],
-    // How far the flood has spread, in what colour, and where from. The point is written on the
-    // button and moves on the layer the circle is drawn on, so it is handed down.
+    // How strongly the pointer tilts the button, and how far each way.
+    ['--ui-fx-tilt', '<number>', '0'],
+    ['--ui-fx-tilt-x', '<number>', '0'],
+    ['--ui-fx-tilt-y', '<number>', '0'],
+    // How far the flood has spread, in what colour, and where from; the colour is a spotlight's too.
+    // The point is written on the button and moves on the layer the circle is drawn on, so it is
+    // handed down.
     ['--ui-fx-flood', '<number>', '0'],
     ['--ui-fx-ink', '<color>', 'transparent'],
     ['--ui-fx-flood-x', '<percentage>', '50%', true],
@@ -647,6 +685,17 @@ const shaded = css`
 `;
 
 /**
+ * The comet's track, 3px wide and 2px clear of the button, over where the focus ring is drawn, so it
+ * reads apart from any ring a theme draws on the edge.
+ */
+const track = css`
+    inset: -6px;
+    padding: 3px;
+    border-radius: calc(${reference('--ui-radius')} + 5px);
+    background: ${running};
+`;
+
+/**
  * A line of 2px along the bottom edge, of no length at rest. A picture on the band's layer rather than
  * a box of its own, so the button's corners cut it, whatever their radius, and the explode's ring,
  * drawn on the pointer's, is still round the button.
@@ -663,10 +712,10 @@ const underlined = css`
  * What plays on the button itself, one list for all of it, since an element plays one: the burst of
  * the focus first, whose light takes the place of the button's shadow; then the pointer's, then the
  * rest of the focus's, whose move wins over the pointer's, then the press's, which is drawn over both;
- * and last the swell the pointer holds, which draws nothing itself. Each goes on from where it was as
- * the others come and go. The other lights are added to the shadow the button has rather than written
- * over it, so what the pointer, the focus or the press itself gave it stays under them; and they are
- * the button's, so they are drawn at the size a press holds it at.
+ * and last the swells the pointer and the focus hold, which draw nothing themselves. Each goes on from
+ * where it was as the others come and go. The other lights are added to the shadow the button has
+ * rather than written over it, so what the pointer, the focus or the press itself gave it stays under
+ * them; and they are the button's, so they are drawn at the size a press holds it at.
  */
 const playing = css`
     animation:
@@ -674,8 +723,10 @@ const playing = css`
         var(--ui-fx-run-hover-shadow, none), var(--ui-fx-run-hover-border, none),
         var(--ui-fx-run-focus-move, none), var(--ui-fx-run-focus-border, none),
         var(--ui-fx-run-press-move, none), var(--ui-fx-run-press-shadow, none),
-        var(--ui-fx-run-press-border, none), var(--ui-fx-run-hover-swell, none);
-    animation-composition: replace, replace, add, add, replace, add, replace, add, add, replace;
+        var(--ui-fx-run-press-border, none), var(--ui-fx-run-hover-swell, none),
+        var(--ui-fx-run-focus-swell, none);
+    animation-composition:
+        replace, replace, add, add, replace, add, replace, add, add, replace, replace;
 `;
 
 /**
@@ -776,7 +827,7 @@ const fieldMoves = [
  * so neither plays anything, while the flood is there for any pointer the button answers as under it.
  */
 export function entered(event: PointerEvent): void {
-    flood(event);
+    flood(event, 'enter');
 
     if (event.pointerType !== 'touch' && event.buttons === 0) {
         spread(event, 'enter');
@@ -785,14 +836,19 @@ export function entered(event: PointerEvent): void {
 }
 
 /**
- * The focus arriving on a button: flies the page's ring there, spreads its ripple and plays what the
- * arrival starts, wherever its sheet chose any of them. Bound to the button's `focus`, and the sheet
- * chooses them only while the reader can see the focus, so a click's focus plays nothing.
+ * The focus arriving on a button: flies the page's ring there, has its flood spread from the middle,
+ * spreads its ripple, plays what the arrival starts and begins what loops while the focus stays,
+ * wherever its sheet chose any of them. Bound to the button's `focus`, and the sheet chooses them only
+ * while the reader can see the focus, so a click's focus plays nothing.
  */
 export function focused(event: FocusEvent): void {
+    const control = event.currentTarget as HTMLElement;
+
     arrive(event);
+    flood(event, 'focus');
     spread(event, 'focus');
-    play(event.currentTarget as HTMLElement, 'focus');
+    play(control, 'focus');
+    stay(control);
 }
 
 /**
@@ -903,6 +959,21 @@ export function buttonEffects(
     /** Where it is the tint. */
     const focusTint = unsafeCSS(drawn('focus-fill', 'tint'));
 
+    /** Where it floods. */
+    const focusFlood = unsafeCSS(drawn('focus-fill', 'flood'));
+
+    /**
+     * Where the focus leaves the fill as it rests, whatever the pointer gave it: the spotlight, whose
+     * light takes the hover colour's place there as the pointer's does, and the flood, which brings
+     * that colour itself. Parenthesised whole, so it can be joined to another condition by `and`.
+     */
+    const focusRest = unsafeCSS(
+        `(${['spotlight', 'flood'].map((effect) => drawn('focus-fill', effect)).join(' or ')})`,
+    );
+
+    /** Where the pointer or the focus does. Parenthesised whole, so it can be joined by `and`. */
+    const flooding = unsafeCSS(`(${drawn('hover-fill', 'flood')} or ${String(focusFlood)})`);
+
     /**
      * Where a press brings no colour of its own: `none`, and the ripple and the scan, whose circle
      * and band are the press's answer in the pressed colour's place. Parenthesised whole, so it can
@@ -1011,6 +1082,22 @@ export function buttonEffects(
     /** Where that number runs, for those lights or for the button's own size. */
     const swelling = unsafeCSS(`${String(lighting)} or ${drawn('hover-move', 'breathe')}`);
 
+    /** Where the focus turns something round the edge, and where it lights it. */
+    const focusTurning = unsafeCSS(
+        ['rainbow', 'orbit', 'comet'].map((effect) => drawn('focus-border', effect)).join(' or '),
+    );
+    const focusBand = unsafeCSS(`${String(focusTurning)} or ${drawn('focus-border', 'edge')}`);
+
+    /** Where it lights the button from round it by a number that swells and settles. */
+    const focusLighting = unsafeCSS(
+        ['neon', 'breathe'].map((effect) => drawn('focus-shadow', effect)).join(' or '),
+    );
+
+    /** Where that number runs, for those lights or for the button's own size. */
+    const focusSwelling = unsafeCSS(
+        `${String(focusLighting)} or ${drawn('focus-move', 'breathe')}`,
+    );
+
     /** Where a press draws the button smaller. */
     const squeezed = unsafeCSS(
         ['squish', 'spring'].map((effect) => drawn('press-move', effect)).join(' or '),
@@ -1042,10 +1129,10 @@ export function buttonEffects(
         ['flip-vertical', 'flip-horizontal'].map((effect) => drawn(moment, effect)).join(' or ');
 
     /**
-     * Where the focus or a press writes the button's transform, which the pointer's tilt and its
-     * breath do too.
+     * Where what plays once writes the button's transform, which the pointer's tilt and its breath do
+     * too, and the focus's breath.
      */
-    const twisted = (moment: 'focus-move' | 'press-move'): string =>
+    const twisted = (moment: 'hover-move' | 'focus-move' | 'press-move'): string =>
         ['flip-vertical', 'flip-horizontal', 'glitch']
             .map((effect) => drawn(moment, effect))
             .join(' or ');
@@ -1110,7 +1197,7 @@ export function buttonEffects(
 
     /** Where a choice for the focus's shadow does the same at the focus, which wins over the pointer. */
     const focusShadow = unsafeCSS(
-        ['none', 'raise', 'sink', 'halo', 'glow', 'inner', 'burst']
+        ['none', 'raise', 'sink', 'halo', 'glow', 'inner', 'burst', 'neon', 'breathe']
             .map((effect) => drawn('focus-shadow', effect))
             .join(' or '),
     );
@@ -1120,7 +1207,20 @@ export function buttonEffects(
      * or the highlight, which bring a colour of their own there.
      */
     const focusBorder = unsafeCSS(
-        ['none', 'trace', 'underline', 'sweep', 'pulse', 'explode', 'shockwave', 'bloom']
+        [
+            'none',
+            'edge',
+            'trace',
+            'underline',
+            'sweep',
+            'rainbow',
+            'orbit',
+            'comet',
+            'pulse',
+            'explode',
+            'shockwave',
+            'bloom',
+        ]
             .map((effect) => drawn('focus-border', effect))
             .join(' or '),
     );
@@ -1142,23 +1242,27 @@ export function buttonEffects(
         @container ${moving} {
             ${control} {
                 transition-property:
-                    background-color, box-shadow, translate, scale, backdrop-filter, transform,
-                    --ui-fx-held;
-                /* One list, in which an effect gives the place, the size or the turn a time and a
-                   curve of its own by name, so no two of them write the list over each other. The
-                   turn takes none until one does: what an animation turns or swells is written frame
-                   by frame, and a transition begun at each would trail it. */
+                    background-color, box-shadow, translate, scale, backdrop-filter, --ui-fx-tilt,
+                    --ui-fx-tilt-x, --ui-fx-tilt-y, --ui-fx-held, --ui-fx-held-focus;
+                /* One list, in which an effect gives the place or the size a time and a curve of its
+                   own by name, so no two of them write the list over each other. Never the transform,
+                   which is written frame by frame out of numbers, some of them an animation's: a
+                   transition begun at each would trail it, and Chromium begins one from what the
+                   button would be without the animations that run, so the pointer's tilt coming back
+                   as the focus left cut the focus's breath off — measured. */
                 transition-duration:
                     ${reference('--ui-duration-state')}, ${reference('--ui-duration-effect')},
                     var(--ui-fx-place-time, ${reference('--ui-duration-effect')}),
                     var(--ui-fx-size-time, ${reference('--ui-duration-effect')}),
-                    ${reference('--ui-duration-state')}, var(--ui-fx-turn-time, 0s),
-                    ${reference('--ui-duration-effect')};
+                    ${reference('--ui-duration-state')}, ${reference('--ui-duration-follow')},
+                    ${reference('--ui-duration-follow')}, ${reference('--ui-duration-follow')},
+                    ${reference('--ui-duration-effect')}, ${reference('--ui-duration-effect')};
                 transition-timing-function:
                     ${reference('--ui-easing-state')}, ${reference('--ui-easing-enter')},
                     var(--ui-fx-place-curve, ${reference('--ui-easing-enter')}),
                     var(--ui-fx-size-curve, ${reference('--ui-easing-emphasis')}),
-                    ${reference('--ui-easing-state')}, linear, ${reference('--ui-easing-enter')};
+                    ${reference('--ui-easing-state')}, linear, linear, linear,
+                    ${reference('--ui-easing-enter')}, ${reference('--ui-easing-enter')};
             }
         }
 
@@ -1204,6 +1308,19 @@ export function buttonEffects(
         @container ${focusTint} {
             ${control}.secondary${usable}:focus-visible:not(:active) {
                 background: ${tint};
+            }
+        }
+
+        /* spotlight and flood at the focus: the fill as it rests, whatever the pointer gave it. Over
+           the pointer's, the spotlight was lost where that colour goes the way the light does: on
+           Matrix's light page a primary goes lighter under the pointer, and its light is white. */
+        @container ${focusRest} {
+            ${control}.primary${usable}:focus-visible:not(:active) {
+                background: ${reference('--ui-color-primary')};
+            }
+
+            ${control}.secondary${usable}:focus-visible:not(:active) {
+                background: ${reference('--ui-color-surface-control')};
             }
         }
 
@@ -1260,6 +1377,16 @@ export function buttonEffects(
         @container ${pressRest} and ${focusTint} {
             ${control}.secondary${usable}:focus-visible:active {
                 background: ${tint};
+            }
+        }
+
+        @container ${pressRest} and ${focusRest} {
+            ${control}.primary${usable}:focus-visible:active {
+                background: ${reference('--ui-color-primary')};
+            }
+
+            ${control}.secondary${usable}:focus-visible:active {
+                background: ${reference('--ui-color-surface-control')};
             }
         }
 
@@ -1344,7 +1471,8 @@ export function buttonEffects(
            and the light's round the button, under it; and further down the one a press that draws the
            button smaller goes on answering over. With no box of its own, so it takes no pointer from
            the label, and what it hands down is the button's: a button the page took the pointer from
-           answers it nowhere. And the span the focus's line hangs from, over the pointer's band. */
+           answers it nowhere. And the span what the focus draws hangs from, each layer of it over the
+           pointer's own. */
         .edge,
         .focal {
             display: contents;
@@ -1431,15 +1559,15 @@ export function buttonEffects(
             }
         }
 
-        /* From one to two rather than from nothing to one, which is the same way round: at nothing the
-           light it turns is not there, and one the collapse took is not left standing. */
+        /* Up to one turn short of nothing rather than from nothing up, which is the same way round:
+           nearing nothing the light it turns goes out, and at nothing it is not there. */
         @keyframes ui-turn {
             from {
-                --ui-fx-turn: 1;
+                --ui-fx-turn: -2;
             }
 
             to {
-                --ui-fx-turn: 2;
+                --ui-fx-turn: -1;
             }
         }
 
@@ -1449,7 +1577,7 @@ export function buttonEffects(
            page. Never the fill, whose label would lose its contrast. */
         @container ${unsafeCSS(drawn('hover-border', 'rainbow'))} {
             ${control}${usable} .edge::before {
-                background: linear-gradient(${unsafeCSS(hued('var(--ui-fx-turn) * 360', '1'))} 0 0);
+                background: ${rainbowed};
             }
         }
 
@@ -1461,14 +1589,10 @@ export function buttonEffects(
             }
         }
 
-        /* comet: the running light on a track of 3px that stands 2px clear of the button, over where
-           the focus ring is drawn, so it reads apart from any ring a theme draws on the edge. */
+        /* comet: the running light on a track of its own, clear of the button. */
         @container ${unsafeCSS(drawn('hover-border', 'comet'))} {
             ${control}${usable} .edge::before {
-                inset: -6px;
-                padding: 3px;
-                border-radius: calc(${reference('--ui-radius')} + 5px);
-                background: ${running};
+                ${track}
             }
         }
 
@@ -1522,14 +1646,95 @@ export function buttonEffects(
             }
         }
 
-        /* The layer over the button's fill and under its other lights, for the flood's circle and the
-           light round the button. On the button's own box to the pixel, by a border as wide as the
-           button's and laid by its middle: an engine draws a border in whole pixels of the screen and
-           an inset in parts of one, so on a page zoomed by a quarter a layer drawn out by the
-           border's width lay past the fill, or short of it — measured in WebKit. The inset is what
-           lays it in an engine that aligns no such box, where the two come to the same on a screen of
-           whole pixels. */
-        .edge::after {
+        /* The focus's edge, rainbow, orbit and comet, on that layer: the band lit from the middle of
+           the button, since the focus is nowhere on it, and what goes round as it goes for the
+           pointer. It turns for as long as a loop that settles does: three quarters of a turn a round
+           for the orbit and half of one for the others, which is the pace they keep under the pointer.
+           The orbit and the comet are out by the end of it, and the rainbow is back on the accent's own
+           hue, where it rests while the focus stays. Begun again by src/play.ts at each arrival, and
+           held where it is as the focus leaves, so it goes out from there. */
+        ${control}${usable} .focal {
+            --ui-fx-laps: calc(${rounds} / 2);
+        }
+
+        @container ${focusBand} {
+            ${control}${usable} .focal::before {
+                content: '';
+                transition: opacity ${reference('--ui-duration-effect')}
+                    ${reference('--ui-easing-state')};
+            }
+        }
+
+        /* Whole for a third of the way out, so three quarters as strong where the edge is nearest,
+           half as strong again as a pointer in the middle lights it: under the pointer the light
+           moves, and here it lies still. On a dark page it is whole there too, where the edge is the
+           button's own colour. */
+        @container ${unsafeCSS(drawn('focus-border', 'edge'))} {
+            ${control}${usable} .focal::before {
+                background: radial-gradient(
+                    ellipse 100% 100%,
+                    var(--ui-fx-band) calc(100% / 3),
+                    transparent
+                );
+            }
+        }
+
+        @container ${unsafeCSS(drawn('focus-border', 'edge'))} and ${unsoftened} {
+            ${control}${usable} .focal::before {
+                ${shaded}
+                --ui-fx-fade: radial-gradient(
+                    ellipse 100% 100%,
+                    #000 calc(100% / 3),
+                    light-dark(rgb(0 0 0 / 0.75), #000) 50%,
+                    transparent
+                );
+            }
+        }
+
+        @container ${focusTurning} {
+            ${control}[data-stay] .focal::before {
+                animation: ui-focus-turn ${settling} linear var(--ui-fx-roll-focus, paused);
+            }
+        }
+
+        @keyframes ui-focus-turn {
+            from {
+                --ui-fx-turn: -1;
+            }
+
+            to {
+                --ui-fx-turn: 0;
+            }
+        }
+
+        @container ${unsafeCSS(drawn('focus-border', 'rainbow'))} {
+            ${control}${usable} .focal::before {
+                background: ${rainbowed};
+            }
+        }
+
+        @container ${unsafeCSS(drawn('focus-border', 'orbit'))} {
+            ${control}${usable} .focal::before {
+                --ui-fx-laps: calc(${rounds} * 3 / 4);
+                background: ${running};
+            }
+        }
+
+        @container ${unsafeCSS(drawn('focus-border', 'comet'))} {
+            ${control}${usable} .focal::before {
+                ${track}
+            }
+        }
+
+        /* The layers over the button's fill and under its other lights: the first for the flood's
+           circle and the light the pointer holds round the button, the second for the light the focus
+           holds there and its spotlight, so neither moment's is cut off as the other takes over. On
+           the button's own box to the pixel, by a border as wide as the button's and laid by its
+           middle: an engine draws a border in whole pixels of the screen and an inset in parts of
+           one, so on a page zoomed by a quarter a layer drawn out by the border's width lay past the
+           fill, or short of it — measured in WebKit. The inset is what lays it in an engine that
+           aligns no such box, where the two come to the same on a screen of whole pixels. */
+        :is(.edge, .focal)::after {
             position: absolute;
             z-index: -1;
             inset: -1px;
@@ -1560,10 +1765,24 @@ export function buttonEffects(
         }
 
         /* flood: the hover colour spread from where the pointer came in, and drained toward where it
-           leaves, over the fill as it rests, so the label stands on an opaque one as it stands without
-           it. Over the time src/flood.ts reads, which moves the circle's middle as well while the
-           circle shows. */
+           leaves, or from the middle and back to it for the focus, over the fill as it rests, so the
+           label stands on an opaque one as it stands without it. One circle for the two, so a button
+           both flood is full from one to the other. Over the time src/flood.ts reads under the name
+           of the moment that chose it, which moves the circle's middle as well while the circle
+           shows. */
         @container ${unsafeCSS(drawn('hover-fill', 'flood'))} {
+            ${control}${usable} {
+                --ui-fx-flood-enter: ${reference('--ui-duration-flourish')};
+            }
+        }
+
+        @container ${focusFlood} {
+            ${control}:where(${usable}):focus-visible {
+                --ui-fx-flood-focus: ${reference('--ui-duration-flourish')};
+            }
+        }
+
+        @container ${flooding} {
             ${control}${usable} {
                 --ui-fx-flood-time: ${reference('--ui-duration-flourish')};
             }
@@ -1580,7 +1799,7 @@ export function buttonEffects(
         }
 
         /* And the pressed colour while it is held, where the press brings one. */
-        @container ${unsafeCSS(drawn('hover-fill', 'flood'))} and (not ${pressRest}) {
+        @container ${flooding} and (not ${pressRest}) {
             ${control}.primary${usable}:active {
                 --ui-fx-flood-ink: ${reference('--ui-color-primary-pressed')};
             }
@@ -1602,7 +1821,7 @@ export function buttonEffects(
 
         @container ${unsafeCSS(drawn('hover-shadow', 'neon'))} {
             ${control}${usable} .edge::after {
-                box-shadow: ${neon};
+                box-shadow: ${unsafeCSS(neon('var(--ui-fx-lit)'))};
             }
         }
 
@@ -1612,12 +1831,73 @@ export function buttonEffects(
             }
         }
 
+        /* The focus's, for the rounds of a loop that settles. */
+        @container ${focusLighting} {
+            ${control}${usable} .focal::after {
+                content: '';
+            }
+        }
+
+        /* Its line goes out as what goes round the edge does. */
+        @container ${unsafeCSS(drawn('focus-shadow', 'neon'))} {
+            ${control}${usable} .focal::after {
+                box-shadow: ${unsafeCSS(neon(`var(--ui-fx-lit) * ${strength}`))};
+            }
+
+            ${control}[data-stay] .focal::after {
+                animation:
+                    ui-swell ${reference('--ui-duration-loop')} ${reference('--ui-easing-state')}
+                        ${rounds} alternate var(--ui-fx-stir-focus, paused),
+                    ui-focus-turn ${settling} linear var(--ui-fx-stir-focus, paused);
+            }
+        }
+
+        /* In at its strongest and out from there, or the light would take a whole period to say that
+           the focus had come. A round fewer, so it still ends at nothing. */
+        @container ${unsafeCSS(drawn('focus-shadow', 'breathe'))} {
+            ${control}${usable} .focal::after {
+                box-shadow: ${breath};
+            }
+
+            ${control}[data-stay] .focal::after {
+                animation: ui-swell ${reference('--ui-duration-loop')}
+                    ${reference('--ui-easing-state')} calc(${rounds} - 1) alternate-reverse
+                    var(--ui-fx-stir-focus, paused);
+            }
+        }
+
+        /* spotlight at the focus: the pointer's light from the middle, for as long as the focus stays,
+           and half as strong again, since under the pointer it moves and here it lies still: at the
+           pointer's 0.24 it was hard to see on Matrix's light page, in the glow round the button.
+           0.36 is the whole of the light on a button filled with the accent, and leaves the label
+           4.64:1 at the least, over the pressed colour on Matrix's dark page. */
+        @container ${unsafeCSS(drawn('focus-fill', 'spotlight'))} {
+            ${control}${usable} .focal::after {
+                content: '';
+                background: radial-gradient(circle 4rem at 50% 50%, var(--ui-fx-ink), transparent)
+                    border-box;
+            }
+        }
+
         /* breathe: the button swelling and settling, a seventeenth larger at most. Never smaller than
-           it rests, so the pointer resting on it stays on it. */
+           it rests, so the pointer resting on it stays on it. The focus's first, which is the whole of
+           the transform where the pointer chose nothing that turns or swells the button. */
+        @container ${unsafeCSS(drawn('focus-move', 'breathe'))} {
+            ${control}${usable} {
+                transform: ${heaved};
+            }
+
+            ${control}[data-stay] {
+                --ui-fx-run-focus-swell: ui-focus-swell ${reference('--ui-duration-loop')}
+                    ${reference('--ui-easing-state')} ${rounds} alternate
+                    var(--ui-fx-stir-focus, paused);
+            }
+        }
+
         @container ${unsafeCSS(drawn('hover-move', 'breathe'))} {
             ${control}${usable} {
                 --ui-fx-run-hover-swell: ${swell};
-                transform: scale(calc(1 + 0.06 * var(--ui-fx-swell) * var(--ui-fx-held)));
+                transform: scale(calc(1 + 0.06 * var(--ui-fx-swell) * var(--ui-fx-held))) ${heaved};
                 ${playing}
             }
         }
@@ -1629,6 +1909,16 @@ export function buttonEffects(
 
             to {
                 --ui-fx-swell: 1;
+            }
+        }
+
+        @keyframes ui-focus-swell {
+            from {
+                --ui-fx-swell-focus: 0;
+            }
+
+            to {
+                --ui-fx-swell-focus: 1;
             }
         }
 
@@ -1895,14 +2185,15 @@ export function buttonEffects(
                that turned it — measured in Firefox. */
             @container ${unsafeCSS(drawn('hover-move', 'tilt'))} {
                 ${control}${usable} {
-                    --ui-fx-turn-time: ${reference('--ui-duration-follow')};
-                    --ui-fx-tilt: calc(var(--ui-fx-pointer-near, 0) * var(--ui-fx-held));
+                    --ui-fx-tilt: var(--ui-fx-pointer-near, 0);
+                    --ui-fx-tilt-x: calc(var(--ui-fx-pointer-nx, 0) * var(--ui-fx-pointer-near, 0));
+                    --ui-fx-tilt-y: calc(var(--ui-fx-pointer-ny, 0) * var(--ui-fx-pointer-near, 0));
                     transform: perspective(
                             calc(max(var(--ui-fx-width, 100vw), var(--ui-fx-height, 0px)) * 5)
                         )
-                        rotateY(calc(var(--ui-fx-pointer-nx, 0) * var(--ui-fx-tilt) * 12deg))
-                        rotateX(calc(var(--ui-fx-pointer-ny, 0) * var(--ui-fx-tilt) * -12deg))
-                        scale(calc(1 + 0.06 * var(--ui-fx-tilt)));
+                        rotateY(calc(var(--ui-fx-tilt-x) * var(--ui-fx-held) * 12deg))
+                        rotateX(calc(var(--ui-fx-tilt-y) * var(--ui-fx-held) * -12deg))
+                        scale(calc(1 + 0.06 * var(--ui-fx-tilt) * var(--ui-fx-held))) ${heaved};
                 }
 
                 ${control}${usable}:where(:not(:focus-visible)) {
@@ -2046,6 +2337,63 @@ export function buttonEffects(
         @container ${unsafeCSS(drawn('focus-border', 'accent'))} {
             ${control}${usable}:focus-visible::after {
                 border-color: var(--ui-fx-line);
+            }
+        }
+
+        /* What loops there runs while the focus stays, what swells until a press holds it, as under the
+           pointer; and src/play.ts begins it again at each arrival, wherever a loop is chosen. */
+        @container ${focusTurning} or ${focusSwelling} {
+            ${control}:where(${usable}):focus-visible {
+                --ui-fx-play-stay: ${reference('--ui-duration-loop')};
+                --ui-fx-roll-focus: running;
+            }
+
+            ${control}:where(${usable}):focus-visible:not(:active) {
+                --ui-fx-stir-focus: running;
+            }
+        }
+
+        @container ${unsafeCSS(drawn('focus-move', 'breathe'))} {
+            ${control}:where(${usable}):focus-visible {
+                --ui-fx-held-focus: 1;
+            }
+        }
+
+        @container ${focusLighting} {
+            ${control}:where(${usable}):focus-visible .focal::after {
+                --ui-fx-lit: 1;
+            }
+        }
+
+        @container ${focusBand} {
+            ${control}:where(${usable}):focus-visible .focal::before {
+                opacity: 1;
+            }
+        }
+
+        @container ${focusFlood} {
+            ${control}:where(${usable}):focus-visible .edge::after {
+                --ui-fx-flood: 1;
+            }
+        }
+
+        /* The spotlight goes out while a band of light crosses the button, as the pointer's does: two
+           lights at once would take the label under its 4.5:1. */
+        @container ${unsafeCSS(drawn('focus-fill', 'spotlight'))} {
+            ${control}:where(${usable}):focus-visible .focal::after {
+                --ui-fx-ink: rgb(from var(--ui-fx-sheen) r g b / min(alpha, 0.36));
+            }
+        }
+
+        @container ${unsafeCSS(drawn('focus-fill', 'spotlight'))} and ${unsafeCSS(drawn('hover-fill', 'scan'))} {
+            ${control}[data-enter] .focal::after {
+                --ui-fx-ink: transparent;
+            }
+        }
+
+        @container ${unsafeCSS(drawn('focus-fill', 'spotlight'))} and ${unsafeCSS(drawn('press-fill', 'scan'))} {
+            ${control}[data-press] .focal::after {
+                --ui-fx-ink: transparent;
             }
         }
 
@@ -2196,10 +2544,10 @@ export function buttonEffects(
             }
         }
 
-        /* A shadow the press brings takes the place of the pointer's light round the button too, which
-           is on a layer of its own. */
+        /* A shadow the press brings takes the place of the light the pointer or the focus holds round
+           the button too, each on a layer of its own. */
         @container ${shadowed} {
-            ${control}${usable}:active .edge::after {
+            ${control}${usable}:active :is(.edge, .focal)::after {
                 --ui-fx-lit: 0;
             }
         }
@@ -2210,8 +2558,8 @@ export function buttonEffects(
            reads no other way, under the moment that starts it, while the button can be used: the
            choice, and the collapse, which takes it to nothing.
 
-           One list for all of them, playing above. */
-        ${control}:is([data-enter], [data-focus], [data-press], [data-click]) {
+           One list for all of them, playing above, and for the swell the focus holds. */
+        ${control}:is([data-enter], [data-focus], [data-stay], [data-press], [data-click]) {
             ${playing}
         }
 
@@ -2525,8 +2873,14 @@ export function buttonEffects(
             }
         }
 
-        /* The flips and the glitch write the button's turn themselves, so what the pointer draws there
-           lets go as one starts and comes back once it is over, rather than all at once. */
+        /* The flips and the glitch write the button's turn themselves, so what the pointer or the focus
+           holds there lets go as one starts and comes back once it is over, rather than all at once. */
+        @container ${unsafeCSS(twisted('hover-move'))} {
+            ${control}[data-enter] {
+                --ui-fx-held-focus: 0;
+            }
+        }
+
         @container ${unsafeCSS(twisted('focus-move'))} {
             ${control}[data-focus] {
                 --ui-fx-held: 0;
@@ -2536,6 +2890,7 @@ export function buttonEffects(
         @container ${unsafeCSS(twisted('press-move'))} {
             ${control}[data-click] {
                 --ui-fx-held: 0;
+                --ui-fx-held-focus: 0;
             }
         }
 
