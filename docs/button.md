@@ -556,13 +556,17 @@ the point through one internal helper, `flood()` in `src/flood.ts`.
 round the button as well as off its fill, and a glow a theme lights there never seems to run into
 the button. On a secondary button it is a step darker on a light page and a step lighter on a dark
 one. On a button filled with the accent it is three fifths of the way to black or to white, or to
-the other of the two where the accent is too near the first to show. `accent` puts the edge itself
-in it. `trace` draws a line 2px wide round the edge once, clockwise from the top. `underline` and
-`sweep` draw one along the button's foot, out from its middle or from where the text starts, which
-is the right where the page reads right to left; the pointer's three share a layer with the
-`explode`, and go out while its ring flies. Each of the four takes the place of the edge a theme
-gives the pointer, and goes back the way it came, from wherever it has got to, as the pointer leaves
-or the focus arrives. In forced colours none of them shows.
+the other of the two where the accent is too near the first to show. The light of the `edge` goes
+the same way, and on a dark page all the way, to white itself: a light fades where a line is whole,
+and a fill as bright as a dark page's has less room above it. There a line of the accent in shade
+lies along its inside too, and sets the two apart; but where a theme names
+`--ui-color-border-button`, as Glass does, the light is alone. `accent` puts the edge itself in it.
+`trace` draws a line 2px wide round the edge once, clockwise from the top. `underline` and `sweep`
+draw one along the button's foot, out from its middle or from where the text starts, which is the
+right where the page reads right to left; the pointer's three share a layer with the `explode`, and
+go out while its ring flies. Each of the four takes the place of the edge a theme gives the pointer,
+and goes back the way it came, from wherever it has got to, as the pointer leaves or the focus
+arrives. In forced colours none of them shows.
 
 **The focus draws the same four on the edge, for as long as it stays.** Its line is on a layer of
 its own, over the pointer's, so as the focus leaves it goes back the way it came whatever the

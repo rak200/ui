@@ -2275,7 +2275,7 @@ describe("a drawn control's effects", () => {
         );
     });
 
-    it('lays the edge on the frame, a band on the boundary lit where the pointer is nearest, in the accent pushed off the page and off a full fill', () => {
+    it('lays the edge on the frame, a band on the boundary lit where the pointer is nearest, in the accent pushed off the page, and further over a full fill', () => {
         const empty = framed('checkbox', { 'hover-border': 'edge' });
         const full = framed('checkbox', { 'hover-border': 'edge' }, 'checked');
 
@@ -2299,11 +2299,17 @@ describe("a drawn control's effects", () => {
                 'radial-gradient(ellipse 100% 100% at 5px 6px, light-dark(oklch(from rgb(0, 0, 200) calc(l - 0.1) c h), oklch(from rgb(0, 0, 200) calc(l + 0.2) c h)), transparent)',
             ),
         );
-        expect(getComputedStyle(full.frame, '::after').backgroundImage, 'full').toBe(
-            picture(
-                'radial-gradient(ellipse 100% 100% at 5px 6px, color-mix(in oklab, rgb(0, 0, 200), rgb(255, 255, 255) 40%), transparent)',
-            ),
-        );
+
+        for (const [scheme, lit] of [
+            ['light', 'color-mix(in oklab, rgb(0, 0, 200), color(srgb-linear 0 0 0) 60%)'],
+            ['dark', 'color(srgb-linear 1 1 1)'],
+        ] as const) {
+            full.host.style.colorScheme = scheme;
+
+            expect(getComputedStyle(full.frame, '::after').backgroundImage, `full, ${scheme}`).toBe(
+                picture(`radial-gradient(ellipse 100% 100% at 5px 6px, ${lit}, transparent)`),
+            );
+        }
     });
 
     it('lights the edge as strongly as the pointer is near, and never round a control that cannot be used, has the focus or is in error', async () => {

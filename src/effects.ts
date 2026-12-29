@@ -112,6 +112,17 @@ const farFrom = (turn: number): string => {
  */
 const offPage = unsafeCSS(`light-dark(${farFrom(0.03)}, ${farFrom(0.75)})`);
 
+/**
+ * What the light on the edge of a filled button or a full control is drawn in: away from the page as
+ * a line there is, and on a dark one all the way, to white itself, since a fill is bright there and
+ * has half as far to go. Toward the label or the mark, a danger button's on a light page went to a
+ * pink that hardly showed on its red, and not at all on the edge Glass gives it, and on a dark page
+ * the light came to the colour of the ring a glowing theme lights.
+ */
+const lightOffPage = unsafeCSS(
+    `light-dark(${farFrom(0.03)}, ${farPole(String(reference('--ui-color-accent')), 0.75)})`,
+);
+
 /** What the inner light is lit in: the accent, unless what draws it names another. */
 const innerLight = css`var(--ui-fx-inner, ${reference('--ui-color-accent')})`;
 
@@ -590,6 +601,7 @@ const ring = css`
     inset: -1px;
     border-radius: inherit;
     background: none;
+    box-shadow: none;
     -webkit-mask: none;
     mask: none;
     outline: 8px solid ${reference('--ui-color-accent')};
@@ -609,6 +621,29 @@ const traced = css`
     opacity: 1;
     transition: --ui-fx-trace calc(${reference('--ui-duration-flourish')} * 1.5)
         ${reference('--ui-easing-move')};
+`;
+
+/**
+ * The light on the edge where the edge is the button's own colour, faded by `--ui-fx-fade`; and on a
+ * dark page, along its inside, a line of what `--ui-fx-shade` names. A button the accent fills names
+ * the accent in shade: the fill is bright there, and white itself stood 2.5:1 off the default theme's
+ * and 1.4:1 off Matrix's, where it stands 6.2:1 off that line at the least. 3px of the band rather
+ * than 2, the light the outer two, and a mask that fades both alike. The line is a picture, which
+ * forced colours drop: a colour they would force to the canvas's.
+ */
+const shaded = css`
+    padding: 3px;
+    background: linear-gradient(light-dark(transparent, var(--ui-fx-shade, transparent)) 0 0);
+    box-shadow: inset 0 0 0 2px var(--ui-fx-band);
+    -webkit-mask:
+        var(--ui-fx-fade),
+        linear-gradient(#000 0 0) content-box,
+        linear-gradient(#000 0 0);
+    -webkit-mask-composite: source-in, xor;
+    mask:
+        var(--ui-fx-fade) intersect,
+        linear-gradient(#000 0 0) content-box exclude,
+        linear-gradient(#000 0 0);
 `;
 
 /**
@@ -937,6 +972,11 @@ export function buttonEffects(
             .join(' or '),
     );
 
+    /** Where a button's edge is its own colour, the fill's or the text's, for no theme softens it. */
+    const unsoftened = unsafeCSS(
+        '((not style(--ui-color-border-button)) or style(--ui-color-border-button: currentColor))',
+    );
+
     /** Where the pointer or the focus draws a line along the button's bottom edge. */
     const lined = (moment: 'hover-border' | 'focus-border'): string =>
         ['underline', 'sweep'].map((effect) => drawn(moment, effect)).join(' or ');
@@ -1229,7 +1269,8 @@ export function buttonEffects(
         ${control}.primary {
             --ui-fx-sheen: ${sheenOnPrimary};
             --ui-fx-ripple-light: 0.5;
-            --ui-fx-band: ${offPrimary};
+            --ui-fx-band: ${lightOffPage};
+            --ui-fx-shade: color-mix(in oklab, ${reference('--ui-color-accent')}, black 45%);
             --ui-fx-line: ${offPage};
             --ui-fx-inner: ${offPrimary};
             --ui-fx-flood-ink: ${floodOnPrimary};
@@ -1351,6 +1392,18 @@ export function buttonEffects(
             ${control}${usable}:where(:not(:focus-visible)) .edge::before {
                 content: '';
                 opacity: var(--ui-fx-pointer-near, 0);
+            }
+        }
+
+        @container ${unsafeCSS(drawn('hover-border', 'edge'))} and ${unsoftened} {
+            ${control}${usable} .edge::before {
+                ${shaded}
+                --ui-fx-fade: radial-gradient(
+                    ellipse 100% 100% at var(--ui-fx-pointer-x, -999px)
+                        var(--ui-fx-pointer-y, -999px),
+                    #000,
+                    transparent
+                );
             }
         }
 
@@ -3846,11 +3899,11 @@ export function controlEffects(component: string): CSSResult {
             /* edge: a band on the boundary from its outer side in, lit where the pointer is nearest
                and as strong as it is near, on the frame's own layer — the control's two are its
                mark and its lights, and a band cut to the boundary would cut the lights with it. In
-               the accent pushed off the page, and over a full control in the accent moved toward
-               its mark, as over a primary button. After the control, so drawn over its boundary,
-               and taking no pointer, so the control keeps its hover to its edge. Cut to the band as
-               the button's is, Safari's prefixed mask first. Never round a control in error, which
-               keeps its red, and the focus wins. */
+               the accent pushed off the page, and over a full control as far as over a primary
+               button. After the control, so drawn over its boundary, and taking no pointer, so the
+               control keeps its hover to its edge. Cut to the band as the button's is, Safari's
+               prefixed mask first. Never round a control in error, which keeps its red, and the
+               focus wins. */
             @container ${unsafeCSS(drawn('hover-border', 'edge'))} {
                 .frame {
                     position: relative;
@@ -3882,7 +3935,7 @@ export function controlEffects(component: string): CSSResult {
 
                 .frame:has(> input:checked)::after,
                 .frame:has(> input[type='checkbox']:indeterminate)::after {
-                    --ui-fx-band: ${offAccent};
+                    --ui-fx-band: ${lightOffPage};
                 }
 
                 .frame:has(> input:not(:disabled):not(:focus-visible))::after {
