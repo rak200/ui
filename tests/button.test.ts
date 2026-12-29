@@ -1711,6 +1711,7 @@ describe("the button's effects, which a link takes as the button does", () => {
             own.animationName,
             own.isolation,
             before.boxShadow,
+            after.boxShadow,
             after.borderTopColor,
             after.backgroundImage,
             after.animationName,
@@ -3382,6 +3383,11 @@ describe("the effects Glass's taste names", () => {
         await away();
     });
 
+    /** The shadow on the layer the button's edge is drawn on, where the inner light is. */
+    function within(element: UiButton): string {
+        return getComputedStyle(inner(element), '::after').boxShadow;
+    }
+
     it('holds a light inside the boundary at the focus, in the accent on a secondary button', async () => {
         const element = await still('<ui-button variant="secondary">Cancel</ui-button>');
         element.style.setProperty('--ui-motion-focus-shadow', 'inner');
@@ -3389,7 +3395,7 @@ describe("the effects Glass's taste names", () => {
 
         await userEvent.tab();
 
-        expect(moved(element)[0]).toBe(
+        expect(within(element)).toBe(
             'rgb(10, 20, 30) 0px 0px 0px 1px inset, color(srgb 0.0392157 0.0784314 0.117647 / 0.5) 0px 0px 12px 2px inset',
         );
     });
@@ -3407,8 +3413,126 @@ describe("the effects Glass's taste names", () => {
             'color-mix(in oklab, rgb(10, 20, 30), rgb(250, 250, 250) 40%)',
         );
 
-        expect(moved(element)[0].startsWith(`${line} 0px 0px 0px 1px inset, `)).toBe(true);
+        expect(within(element).startsWith(`${line} 0px 0px 0px 1px inset, `)).toBe(true);
     });
+
+    /** What brings the inner light: the moment, how it comes and how it goes. */
+    const lining = [
+        [
+            'hover-shadow',
+            async (element: UiButton): Promise<void> => userEvent.hover(inner(element)),
+            away,
+        ],
+        [
+            'focus-shadow',
+            async (): Promise<void> => userEvent.tab(),
+            (element: UiButton): void => {
+                inner(element).blur();
+            },
+        ],
+    ] as const;
+
+    /** The light in `rgb(10, 20, 30)`, the lift a theme gives a button, and that light's place at rest. */
+    const lit =
+        'rgb(10, 20, 30) 0px 0px 0px 1px inset, color(srgb 0.0392157 0.0784314 0.117647 / 0.5) 0px 0px 12px 2px inset';
+    const lift = 'rgb(4, 5, 6) 0px 1px 0px 0px inset, rgb(7, 8, 9) 0px 1px 3px 0px';
+    const place = 'rgba(0, 0, 0, 0) 0px 0px 0px 0px inset, rgba(0, 0, 0, 0) 0px 0px 0px 0px inset';
+
+    it.each(
+        lining.flatMap(([moment, come, go]) =>
+            (
+                [
+                    [
+                        'over the lift a theme gives it',
+                        lift,
+                        `${place}, ${lift}`,
+                        `${lit}, ${lift}`,
+                    ],
+                    ['where a theme gives it none', 'none', 'none', lit],
+                    ['where no theme says', undefined, 'none', lit],
+                ] as const
+            ).map(([where, given, rest, held]) => ({ moment, where, given, rest, held, come, go })),
+        ),
+    )(
+        "draws the $moment's inner light on the edge's layer, $where",
+        async ({ moment, given, rest, held, come, go }) => {
+            const element = await still('<ui-button variant="secondary">Cancel</ui-button>');
+            element.style.setProperty(`--ui-motion-${moment}`, 'inner');
+            element.style.setProperty('--ui-color-accent', 'rgb(10, 20, 30)');
+
+            if (given !== undefined) {
+                element.style.setProperty('--ui-elevation-button', given);
+            }
+
+            expect(within(element), 'at rest').toBe(rest);
+
+            await come(element);
+
+            expect(within(element), 'held').toBe(held);
+            expect(moved(element)[0], "nothing on the button's own box").toBe('none');
+
+            await go(element);
+
+            expect(within(element), 'once it has gone').toBe(rest);
+        },
+    );
+
+    it.each([
+        ['raise', 'none', / 0px 2px 4px -1px, /],
+        ['sink', 'none', / 0px 2px 5px 0px inset$/],
+        ['none', lit, /^none$/],
+    ] as const)(
+        'lets a press whose shadow is %s take the place of the inner light, and brings it back',
+        async (effect, held, shadow) => {
+            const element = await still('<ui-button variant="secondary">Cancel</ui-button>');
+            element.style.setProperty('--ui-motion-focus-shadow', 'inner');
+            element.style.setProperty('--ui-motion-press-shadow', effect);
+            element.style.setProperty('--ui-color-accent', 'rgb(10, 20, 30)');
+
+            await userEvent.tab();
+
+            expect(within(element), 'at the focus').toBe(lit);
+
+            await press(inner(element), true);
+
+            try {
+                expect(within(element), 'pressed').toBe(held);
+                expect(moved(element)[0], "the press's own").toMatch(shadow);
+            } finally {
+                await press(inner(element), false);
+            }
+
+            expect(within(element), 'let go').toBe(lit);
+        },
+    );
+
+    it.each(['hover-shadow', 'focus-shadow'] as const)(
+        "moves the %s's inner light on the effect's time beside the edge, and a press takes it at once",
+        async (moment) => {
+            const element = await mount('<ui-button>Save</ui-button>');
+            const layer = getComputedStyle(inner(element), '::after');
+
+            element.style.setProperty(`--ui-motion-${moment}`, 'inner');
+            // Beside the shimmer, whose light goes over the same time on the same layer.
+            element.style.setProperty('--ui-motion-hover-fill', 'shimmer');
+            element.style.setProperty('--ui-duration-state', '3ms');
+            element.style.setProperty('--ui-duration-effect', '7ms');
+            element.style.setProperty('--ui-easing-state', 'step-end');
+            element.style.setProperty('--ui-easing-enter', 'linear');
+
+            expect(layer.transitionProperty).toBe('border-color, --ui-fx-lit, box-shadow');
+            expect(layer.transitionDuration).toBe('0.003s, 0.007s, 0.007s');
+            expect(layer.transitionTimingFunction).toBe('steps(1), linear, linear');
+
+            await press(inner(element), true);
+
+            try {
+                expect(layer.transitionDuration, 'pressed').toBe('0.003s, 0.007s, 0s');
+            } finally {
+                await press(inner(element), false);
+            }
+        },
+    );
 
     it('springs a press in further than the squeeze, and lets it go on the spring', async () => {
         const element = await mount('<ui-button>Save</ui-button>');
@@ -4182,7 +4306,10 @@ describe("the effects Glass's taste names", () => {
 
         await userEvent.tab();
 
-        expect(moved(element)[0], 'a light inside').toMatch(/ inset$/);
+        // Its line over the light Glass draws along the top, which took it away there from under it.
+        expect(within(element), 'a light inside').toMatch(
+            / 0px 0px 0px 1px inset, .+ 0px 0px 12px 2px inset, rgba\(255, 255, 255, 0\.6\) 0px 1px 0px 0px inset, /,
+        );
         expect(moved(element)[1], 'no lift').toBe('none');
 
         const resting = background(element);
@@ -4284,6 +4411,7 @@ describe('the effects held while the pointer rests, or the focus stays', () => {
             translate,
             scale,
             backdropFilter,
+            getComputedStyle(inner(element), '::after').boxShadow,
             getComputedStyle(inner(element), '::after').borderTopColor,
             content,
             opacity,
@@ -4341,15 +4469,6 @@ describe('the effects held while the pointer rests, or the focus stays', () => {
         ['hover-move', 'zoom', ['none', 'none', '1.05']],
         ['hover-shadow', 'sink', ['rgba(0, 0, 0, 0.35) 0px 2px 5px 0px inset', 'none', 'none']],
         ['hover-shadow', 'halo', [`${lit} / 0.16) 0px 0px 0px 8px`, 'none', 'none']],
-        [
-            'hover-shadow',
-            'inner',
-            [
-                `rgb(10, 20, 30) 0px 0px 0px 1px inset, ${lit} / 0.5) 0px 0px 12px 2px inset`,
-                'none',
-                'none',
-            ],
-        ],
     ] as const)('holds the %s %s while the pointer rests', async (moment, effect, drawn) => {
         const element = await chosen({ [moment]: effect });
 

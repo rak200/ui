@@ -511,8 +511,9 @@ darkening would have spent, and it stays at least 0.6 opaque over a fill a theme
 through. A primary's fill is the accent already, so its tint is the hover colour it goes to anyway.
 
 **The inner light is the accent's**, a line along the inside of the edge and its light from it, the
-same under the pointer as at the focus. Over the primary's fill, which is the accent already, the
-accent is moved two fifths toward the label, which stands off that fill.
+same under the pointer as at the focus. It lies over whatever lights the fill and over the lift a
+theme gives the button, so its line is whole all round. Over the primary's fill, which is the accent
+already, the accent is moved two fifths toward the label, which stands off that fill.
 
 **The blur is the glass a theme frosts its raised surfaces with**, `--ui-backdrop-raised`, laid
 behind the button, under the pointer in the hover colour's place. It shows where the theme gives

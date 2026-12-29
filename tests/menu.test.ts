@@ -4226,6 +4226,7 @@ describe("the button's effects, which the trigger answers as a secondary button 
             own.animationName,
             own.isolation,
             before.boxShadow,
+            after.boxShadow,
             after.borderTopColor,
             after.backgroundImage,
             after.animationName,
@@ -4704,7 +4705,9 @@ describe("the button's effects, which the trigger answers as a secondary button 
 
         await userEvent.tab();
 
-        expect(getComputedStyle(target).boxShadow, 'a light inside').toMatch(/ inset$/);
+        expect(getComputedStyle(target, '::after').boxShadow, 'a light inside').toMatch(
+            / 0px 0px 0px 1px inset, .+ 0px 0px 12px 2px inset, rgba\(255, 255, 255, 0\.6\) 0px 1px 0px 0px inset, /,
+        );
         expect(getComputedStyle(target).translate, 'no lift').toBe('none');
 
         target.blur();

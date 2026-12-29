@@ -887,6 +887,21 @@ export function buttonEffects(
             .join(' or ')}) and (not ${String(pressRest)})`,
     );
 
+    /** Where the pointer or the focus holds the inner light. */
+    const lining = unsafeCSS(
+        (['hover-shadow', 'focus-shadow'] as const)
+            .map((moment) => drawn(moment, 'inner'))
+            .join(' or '),
+    );
+
+    /**
+     * Where a theme gives a button a lift, which another shadow can be written over: at `none`, as it is
+     * until a theme does, the list it stands in is no shadow at all.
+     */
+    const lifted = unsafeCSS(
+        'style(--ui-elevation-button) and (not style(--ui-elevation-button: none))',
+    );
+
     /**
      * Where a choice for the pointer's shadow takes the place of the glow a theme lights a button
      * with under the pointer, which is that moment's answer from before effects existed: `none`
@@ -1637,6 +1652,38 @@ export function buttonEffects(
             }
         }
 
+        /* inner: the light the pointer or the focus holds inside the boundary, on the edge's layer,
+           over what lights the fill and over the lift a theme gives the button. On the button's own box
+           it lay under both: the light Glass draws along a button's top took the line away there, and
+           the flood hid the whole of it. Its place rests on inset shadows, so beside a lift it comes in
+           rather than jumping, on the effect's time; and a press whose shadow takes its place takes it
+           at once. */
+        @container ${lining} {
+            ${control}${usable}::after {
+                box-shadow: var(--ui-fx-lit-inner, none);
+                transition-property: border-color, --ui-fx-lit, box-shadow;
+                transition-duration:
+                    ${reference('--ui-duration-state')}, ${reference('--ui-duration-effect')},
+                    ${reference('--ui-duration-effect')};
+                transition-timing-function:
+                    ${reference('--ui-easing-state')}, ${reference('--ui-easing-enter')},
+                    ${reference('--ui-easing-enter')};
+            }
+
+            ${control}${usable}:active::after {
+                transition-duration:
+                    ${reference('--ui-duration-state')}, ${reference('--ui-duration-effect')}, 0s;
+            }
+        }
+
+        @container (${lining}) and ${lifted} {
+            ${control}${usable}::after {
+                box-shadow:
+                    var(--ui-fx-lit-inner, inset 0 0 #0000, inset 0 0 #0000),
+                    ${reference('--ui-elevation-button')};
+            }
+        }
+
         /* ripple: a circle spread once from where the press landed, from where the pointer came
            in, or from the middle as the focus arrives, which src/ripple.ts starts there and then.
            The sheet decides and the script only reads: the time and curve on a button that can be
@@ -1729,7 +1776,7 @@ export function buttonEffects(
 
             @container ${unsafeCSS(drawn('hover-shadow', 'inner'))} {
                 ${pointed} {
-                    box-shadow: ${inner};
+                    --ui-fx-lit-inner: ${inner};
                 }
             }
 
@@ -1925,7 +1972,7 @@ export function buttonEffects(
 
         @container ${unsafeCSS(drawn('focus-shadow', 'inner'))} {
             ${control}:where(${usable}):focus-visible {
-                box-shadow: ${inner};
+                --ui-fx-lit-inner: ${inner};
             }
         }
 
@@ -2084,12 +2131,14 @@ export function buttonEffects(
 
         @container ${unsafeCSS(drawn('press-shadow', 'raise'))} {
             ${control}${usable}:active {
+                --ui-fx-lit-inner: initial;
                 box-shadow: ${raise};
             }
         }
 
         @container ${unsafeCSS(drawn('press-shadow', 'sink'))} {
             ${control}${usable}:active {
+                --ui-fx-lit-inner: initial;
                 box-shadow: ${sink};
             }
         }
