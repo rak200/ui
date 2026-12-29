@@ -287,14 +287,14 @@ that ring and glow transparent while either plays, where Firefox and WebKit keep
 draws the boundary or the fill under the pointer or at the focus, a control in error keeps its red.
 
 **Under [Glass](theme.md#glass)** a control keeps a light along its inside at the focus, a sheen
-sweeps under its mark four times and its ring comes into focus from a blur, and it does not lift;
-in error it holds a light of the danger round it and flashes its fill. The sheen lies under the
-mark, as a button's lies under its label: over it, a full control's mark fell to 2.47:1 at the
-sheen's peak. A switch sweeps none, since its thumb is a layer of its own background that a sheen
-could only pass over, and an off thumb fell under 3:1 beneath any band. Under the pointer a control
-takes its sheen where the pointer is, under its mark again and a switch's excepted, and a band lit
-along its boundary nearest it, its boundary at rest. The
-lights that follow the pointer are handed where it is by one internal engine, `follow()` in
+sweeps under its mark four times and its ring comes into focus from a blur, and it does not lift; in
+error it holds a light of the danger round it and flashes its fill. The sheen lies under the mark,
+as a button's lies under its label: over it, a full control's mark fell to 2.47:1 at the sheen's
+peak. A switch sweeps none, since its thumb is a layer of its own background that a sheen could only
+pass over, and an off thumb fell under 3:1 beneath any band. Under the pointer a control takes its
+sheen where the pointer is, under its mark again and a switch's excepted, and a band lit along its
+boundary nearest it, in the colours of [a button's edge](button.md#motion), its boundary at rest.
+The lights that follow the pointer are handed where it is by one internal engine, `follow()` in
 `src/pointer.ts`, bound to a frame round the control that is its size: the band is drawn on the
 frame, since the control's own two layers are its mark and its lights.
 

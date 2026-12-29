@@ -3828,6 +3828,8 @@ describe("the effects Glass's taste names", () => {
 
     it('lights a band on the edge where the pointer is nearest, as strong as the pointer is near', async () => {
         const element = await followed({ 'hover-border': 'edge' }, 30, 10);
+        // As Glass has it: an edge of the theme's own.
+        element.style.setProperty('--ui-color-border-button', 'rgb(1, 2, 3)');
         const style = band(element);
 
         expect(style.opacity).toBe('1');
@@ -3860,19 +3862,6 @@ describe("the effects Glass's taste names", () => {
             );
         },
     );
-
-    it("draws a filled button's band in the accent moved toward its label, as a full checkbox's is", async () => {
-        const element = await mount('<ui-button>Save</ui-button>');
-        element.style.setProperty('--ui-color-accent', 'rgb(0, 0, 255)');
-        element.style.setProperty('--ui-color-primary-contrast', 'rgb(250, 250, 250)');
-        const painted = document.createElement('i');
-        inner(element).append(painted);
-        painted.style.color = 'var(--ui-fx-band)';
-        const drawn = getComputedStyle(painted).color;
-        painted.style.color = 'color-mix(in oklab, rgb(0, 0, 255), rgb(250, 250, 250) 40%)';
-
-        expect(drawn).toBe(getComputedStyle(painted).color);
-    });
 
     it('lets the focus win over the lights, and lights nothing on a button that cannot be used', async () => {
         const element = await followed(
@@ -4602,6 +4591,108 @@ describe('the effects held while the pointer rests, or the focus stays', () => {
             }
         },
     );
+
+    it.each([
+        [
+            'three fifths of the way to black on a light page',
+            'light',
+            'rgb(0, 0, 255)',
+            'color-mix(in oklab, rgb(0, 0, 255), color(srgb-linear 0 0 0) 60%)',
+        ],
+        ['to white itself on a dark one', 'dark', 'rgb(0, 0, 255)', 'color(srgb-linear 1 1 1)'],
+        [
+            'three fifths of the way to white on a light page where it is near black',
+            'light',
+            'rgb(10, 20, 30)',
+            'color-mix(in oklab, rgb(10, 20, 30), color(srgb-linear 1 1 1) 60%)',
+        ],
+        [
+            'to black itself on a dark page where it is near white',
+            'dark',
+            'rgb(240, 250, 230)',
+            'color(srgb-linear 0 0 0)',
+        ],
+    ])(
+        "lights a filled button's edge in its accent moved %s",
+        async (_which, scheme, accent, drawn) => {
+            for (const [variant, name] of [
+                ['primary', '--ui-color-accent'],
+                ['danger', '--ui-color-danger'],
+            ] as const) {
+                const element = await chosen(
+                    { 'hover-border': 'edge' },
+                    `<ui-button variant="${variant}" style="color-scheme: ${scheme}">Save</ui-button>`,
+                    { [name]: accent },
+                );
+
+                expect(line(element).boxShadow, variant).toBe(
+                    `${colour(drawn)} 0px 0px 0px 2px inset`,
+                );
+            }
+        },
+    );
+
+    it.each([
+        ['nothing', 'a filled button on a light page', 'light', 'primary', 'transparent'],
+        [
+            'a line in shade',
+            'a filled button on a dark one',
+            'dark',
+            'primary',
+            'color-mix(in oklab, rgb(0, 0, 255), black 45%)',
+        ],
+        // Whose fill is as dark as the page: a line there would be brighter than it.
+        ['nothing', 'a secondary button there', 'dark', 'secondary', 'transparent'],
+    ])(
+        "lays %s inside that light on %s, where a button's edge is its own colour",
+        async (_what, _where, scheme, variant, inside) => {
+            // Undeclared, and as the tokens declare it.
+            for (const edge of [{}, { '--ui-color-border-button': 'currentColor' }]) {
+                const element = await chosen(
+                    { 'hover-border': 'edge' },
+                    `<ui-button variant="${variant}" style="color-scheme: ${scheme}">Save</ui-button>`,
+                    { '--ui-color-accent': 'rgb(0, 0, 255)', ...edge },
+                );
+                const band = line(element);
+
+                inner(element).style.setProperty('--ui-fx-pointer-x', '10px');
+                inner(element).style.setProperty('--ui-fx-pointer-y', '20px');
+
+                expect(band.backgroundImage).toBe(
+                    `linear-gradient(${colour(inside)} 0px, ${colour(inside)} 0px)`,
+                );
+                // A third pixel of band for it, the light taking the outer two, and both of them fading
+                // from where the pointer is.
+                expect(band.paddingTop).toBe('3px');
+                expect(band.boxShadow).toMatch(/ 0px 0px 0px 2px inset$/);
+                expect(band.maskImage).toMatch(
+                    /^radial-gradient\(100% 100% at 10px 20px, rgb\(0, 0, 0\), rgba\(0, 0, 0, 0\)\), /,
+                );
+                expect(band.maskClip).toBe('border-box, content-box, border-box');
+                expect(band.maskComposite).toBe('intersect, exclude, add');
+            }
+        },
+    );
+
+    it('draws neither that light nor the line inside it in forced colours', async () => {
+        const element = await chosen(
+            { 'hover-border': 'edge' },
+            '<ui-button style="color-scheme: dark">Save</ui-button>',
+            {},
+        );
+        const band = line(element);
+
+        await cdp().send('Emulation.setEmulatedMedia', {
+            features: [{ name: 'forced-colors', value: 'active' }],
+        });
+
+        try {
+            expect([band.boxShadow, band.backgroundImage]).toEqual(['none', 'none']);
+            expect(band.backgroundColor, 'nor a colour forced in its place').toMatch(/, 0\)$/);
+        } finally {
+            await cdp().send('Emulation.setEmulatedMedia', { features: [] });
+        }
+    });
 
     it.each(lines)("draws a line round a %s button's edge and back", async (variant, drawn) => {
         const element = await chosen(
@@ -6930,7 +7021,8 @@ describe('the effects that play once', () => {
         element.style.setProperty('--ui-easing-state', 'linear');
         const layer = getComputedStyle(piece(element, '.edge'), '::before');
 
-        expect(layer.backgroundImage, 'the band').toMatch(/^radial-gradient/);
+        expect(layer.boxShadow, 'the band').toMatch(/ 2px inset$/);
+        expect(layer.maskImage, 'cut to it').not.toBe('none');
 
         for (const [part, offset, opacity, blur] of [
             [0, -4, 1, 4],
@@ -6948,10 +7040,10 @@ describe('the effects that play once', () => {
             close(numbers(layer.filter), [blur], `${String(part)}, how soft`);
         }
 
-        expect([layer.backgroundImage, layer.maskImage], 'the band put away').toEqual([
-            'none',
-            'none',
-        ]);
+        expect(
+            [layer.backgroundImage, layer.boxShadow, layer.maskImage],
+            'the band put away',
+        ).toEqual(['none', 'none', 'none']);
 
         // Over while another effect of the press goes on: nothing of the ring is left.
         held(element, 'ui-explode', 0).finish();
