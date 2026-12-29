@@ -222,8 +222,10 @@ than a surface's entrance, as the review judged the overlays in the prototypes.
 a value of its own, and `--ui-iteration-settle`, the four rounds a loop runs where it settles — a
 focus can rest for minutes, and four rounds stay inside the five seconds WCAG 2.2.2 lets motion run
 before a reader must be able to stop it. The shimmer at the focus reads both, as Matrix's rain over
-a dialog's scrim does, and a count is a
-category of its own, `--ui-iteration-*`. Which effect runs is a choice rather than a token, and
+a dialog's scrim does. **A loop the pointer holds has a count of its own**, `--ui-iteration-loop`,
+without end: what a [button](button.md#motion) loops while the pointer rests on it, the reader stops
+by moving the pointer away. A count is a category of its own, `--ui-iteration-*`, and the reader's
+collapse takes each to one round. Which effect runs is a choice rather than a token, and
 [`taste`](#taste) is the default one.
 
 ## More contrast
@@ -315,6 +317,7 @@ The names that have a default and are emitted at `:root` — the **ground** half
 | `--ui-duration-400`        | the fourth step of the duration scale                             |
 | `--ui-duration-loop`       | a loop's period, off the scale                                    |
 | `--ui-iteration-settle`    | how many rounds a loop runs where it settles                      |
+| `--ui-iteration-loop`      | how many it runs while the pointer rests there, without end       |
 | `--ui-duration-50`         | the step under the first, for what follows the pointer            |
 | `--ui-duration-150`        | the step between the first two, for a dialog's effects            |
 | `--ui-icon-size`           | how big a glyph is drawn                                          |
@@ -709,6 +712,7 @@ tokenStyleSheet();
 //   :root {
 //     --ui-duration-100: 0.01ms;
 //     --ui-iteration-settle: 1;
+//     --ui-iteration-loop: 1;
 //     --ui-duration-state: 0.01ms;
 //   } }
 //

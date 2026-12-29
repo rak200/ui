@@ -484,6 +484,68 @@ async function lined(
 }
 
 /**
+ * What the pointer floods a `variant` button with, with any `attributes` besides, resolved in `scheme`
+ * under `palette`: read off the layer the circle is drawn on, since over a fill that lets the page
+ * through it is not the hover colour as it is.
+ */
+async function flooding(
+    scheme: Scheme,
+    palette: Palette,
+    variant: string,
+    attributes: string,
+): Promise<string> {
+    return under(
+        scheme,
+        palette,
+        `<ui-button variant="${variant}" ${attributes} style="${kinds.choice}hover-fill: flood">Save</ui-button>`,
+        (button) => {
+            const edge = button.shadowRoot?.querySelector('.edge') ?? null;
+
+            if (edge === null) {
+                throw new Error('the button rendered no layer for its edge');
+            }
+
+            return Promise.resolve(
+                getComputedStyle(edge, '::after').getPropertyValue(`${kinds.animated}ink`),
+            );
+        },
+    );
+}
+
+/**
+ * The colours that go round the edge of a `variant` button, with any `attributes` besides, resolved
+ * in `scheme` under `palette`: read off the light the comet runs, which goes through every one.
+ */
+async function hues(
+    scheme: Scheme,
+    palette: Palette,
+    variant: string,
+    attributes: string,
+): Promise<readonly string[]> {
+    return under(
+        scheme,
+        palette,
+        `<ui-button variant="${variant}" ${attributes} style="${kinds.choice}hover-border: comet">Save</ui-button>`,
+        (button) => {
+            const edge = button.shadowRoot?.querySelector('.edge') ?? null;
+
+            if (edge === null) {
+                throw new Error('the button rendered no layer for its edge');
+            }
+
+            const { backgroundImage } = getComputedStyle(edge, '::before');
+            const found = backgroundImage.match(/oklch\([^)]*\)/g) ?? [];
+
+            if (found.length < 2) {
+                throw new Error(`the light is drawn another way: ${backgroundImage}`);
+            }
+
+            return Promise.resolve(found.map((hue) => sRGB(hue.replace(/ \/ [^)]*/, ''))));
+        },
+    );
+}
+
+/**
  * Mounts `markup` under `palette` in `scheme`, with the token sheet, hands its one field or drawn
  * control to `read`, and takes it all away again.
  */
@@ -2815,6 +2877,48 @@ describe('the contrast floors', () => {
                             expect(
                                 contrastRatio(layered(line, round, scheme, palette), round),
                             ).toBeGreaterThanOrEqual(least);
+                        }
+                    },
+                );
+
+                it.each(lighted)(
+                    'floods %s in what shows on it, and keeps its label legible over that',
+                    async (_what, variant, attributes, [rest], pressed, label) => {
+                        // Laid over the fill it spreads across, which shows through where a theme lets
+                        // the page through: what the pointer brings over the fill at rest, and the
+                        // pressed colour over the pressed. It shows as the hover colour does in the
+                        // fill's place, nearest on the default palette's dark accent.
+                        const brought = await flooding(scheme, palette, variant, attributes);
+
+                        for (const beside of outside(palette, scheme)) {
+                            const under = laid(rest, beside, scheme, palette);
+                            const flooded = layered(brought, under, scheme, palette);
+                            const held = laid(pressed, beside, scheme, palette);
+
+                            expect(contrastRatio(flooded, under)).toBeGreaterThanOrEqual(1.12);
+                            expect(contrastRatio(paint(label), flooded)).toBeGreaterThanOrEqual(
+                                4.5,
+                            );
+                            expect(
+                                contrastRatio(paint(label), laid(pressed, held, scheme, palette)),
+                                'pressed',
+                            ).toBeGreaterThanOrEqual(4.5);
+                        }
+                    },
+                );
+
+                it.each(lighted)(
+                    'draws every colour that goes round the edge of %s in what shows on the page',
+                    async (_what, variant, attributes) => {
+                        // Each as light as the others, so the light goes missing nowhere on its way.
+                        // Against what the button rests on alone, since the comet runs clear of it.
+                        // Nearest on Glass's light page, which is tinted: a green 1.52:1 off it.
+                        const round = outside(palette, scheme);
+
+                        for (const hue of await hues(scheme, palette, variant, attributes)) {
+                            for (const beside of round) {
+                                expect(contrastRatio(hue, beside), hue).toBeGreaterThanOrEqual(1.5);
+                            }
                         }
                     },
                 );

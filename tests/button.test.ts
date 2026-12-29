@@ -1706,6 +1706,7 @@ describe("the button's effects, which a link takes as the button does", () => {
             own.boxShadow,
             own.translate,
             own.scale,
+            own.transform,
             own.backdropFilter,
             own.animationName,
             own.isolation,
@@ -1727,14 +1728,39 @@ describe("the button's effects, which a link takes as the button does", () => {
             throw new Error('the control rendered no layer for its edge');
         }
 
-        const { content, backgroundImage, backgroundSize } = getComputedStyle(edge, '::before');
+        const { content, opacity, backgroundImage, backgroundSize } = getComputedStyle(
+            edge,
+            '::before',
+        );
         const { translate, scale, clipPath } = getComputedStyle(span);
+        const under = getComputedStyle(edge, '::after');
 
-        return [content, backgroundImage, backgroundSize, translate, scale, clipPath];
+        return [
+            content,
+            opacity,
+            backgroundImage,
+            backgroundSize,
+            translate,
+            scale,
+            clipPath,
+            under.content,
+            under.backgroundImage,
+            under.boxShadow,
+        ];
     }
 
     /** What a control's effects paint at rest, under the pointer, at the focus and pressed. */
     async function states(target: HTMLElement): Promise<readonly (readonly string[])[]> {
+        // What loops is held at one place of its round, so both controls are read there: a hue goes
+        // on turning between two reads, and a button that breathes is never still enough for the
+        // driver to bring the pointer to it.
+        for (const animation of target.getAnimations({ subtree: true })) {
+            if (animation instanceof CSSAnimation) {
+                animation.pause();
+                animation.currentTime = 400;
+            }
+        }
+
         const rest = painted(target);
 
         await userEvent.hover(target);
@@ -1814,6 +1840,24 @@ describe("the button's effects, which a link takes as the button does", () => {
                 'press-move': 'squish',
             },
         ],
+        [
+            'what the pointer keeps going',
+            {
+                'hover-fill': 'flood',
+                'hover-move': 'magnetic',
+                'hover-shadow': 'neon',
+                'hover-border': 'rainbow',
+            },
+        ],
+        [
+            'the rest of that',
+            {
+                'hover-fill': 'shimmer',
+                'hover-move': 'breathe',
+                'hover-shadow': 'breathe',
+                'hover-border': 'comet',
+            },
+        ],
     ])('draws a link as the button, in each variant, under %s', async (_whose, choices) => {
         for (const variant of ['primary', 'secondary', 'danger']) {
             const linked = await chosen(
@@ -1848,6 +1892,8 @@ describe("the button's effects, which a link takes as the button does", () => {
         ['press-shadow', 'burst', ['--ui-fx-play-press']],
         ['press-move', 'rubber', ['--ui-fx-play-click']],
         ['hover-fill', 'ripple', ['--ui-fx-ripple-enter', '--ui-fx-ripple-curve']],
+        ['hover-fill', 'flood', ['--ui-fx-flood-time']],
+        ['hover-move', 'tilt', ['--ui-fx-follow']],
         ['hover-move', 'rubber', ['--ui-fx-play-enter']],
         ['hover-border', 'bloom', ['--ui-fx-play-enter']],
     ])(
@@ -2462,6 +2508,9 @@ describe("the effects the default theme's taste names", () => {
         ['hover-fill', 'blur'],
         ['hover-move', 'lift'],
         ['hover-move', 'zoom'],
+        ['hover-move', 'magnetic'],
+        ['hover-move', 'tilt'],
+        ['hover-move', 'breathe'],
         ['hover-shadow', 'raise'],
         ['hover-shadow', 'sink'],
         ['hover-shadow', 'halo'],
@@ -2482,7 +2531,7 @@ describe("the effects the default theme's taste names", () => {
             element.style.setProperty(`--ui-motion-${moment}`, effect);
 
             expect(getComputedStyle(inner(element)).transitionProperty).toBe(
-                'background-color, box-shadow, translate, scale, backdrop-filter',
+                'background-color, box-shadow, translate, scale, backdrop-filter, transform, --ui-fx-held',
             );
         },
     );
@@ -2498,8 +2547,12 @@ describe("the effects the default theme's taste names", () => {
 
         const styles = getComputedStyle(inner(element));
 
-        expect(styles.transitionDuration).toBe('0.003s, 0.007s, 0.007s, 0.007s');
-        expect(styles.transitionTimingFunction).toBe('steps(1), ease, ease, linear');
+        expect(styles.transitionDuration).toBe(
+            '0.003s, 0.007s, 0.007s, 0.007s, 0.003s, 0s, 0.007s',
+        );
+        expect(styles.transitionTimingFunction).toBe(
+            'steps(1), ease, ease, linear, steps(1), linear, ease',
+        );
     });
 
     it('lands a press at once and lets it go over the effect', async () => {
@@ -2513,7 +2566,7 @@ describe("the effects the default theme's taste names", () => {
         await press(inner(element), false);
 
         expect(getComputedStyle(inner(element)).transitionDuration, 'let go').toBe(
-            '0.15s, 0.24s, 0.24s, 0.24s',
+            '0.15s, 0.24s, 0.24s, 0.24s, 0.15s, 0s, 0.24s',
         );
     });
 
@@ -2769,7 +2822,7 @@ describe("the effects Matrix's taste names", () => {
 
     it.each(
         variants.flatMap(([variant, markup]) =>
-            ['spotlight', 'ripple', 'scan', 'blur'].map(
+            ['spotlight', 'ripple', 'scan', 'blur', 'shimmer', 'flood'].map(
                 (effect) => [variant, effect, markup] as const,
             ),
         ),
@@ -2929,7 +2982,7 @@ describe("the effects Matrix's taste names", () => {
         element.style.setProperty('--ui-color-accent', 'rgb(1, 2, 3)');
     }
 
-    it.each(['none', 'raise', 'sink', 'halo', 'glow', 'inner', 'cast', 'burst'])(
+    it.each(['none', 'raise', 'sink', 'halo', 'glow', 'inner', 'cast', 'burst', 'neon', 'breathe'])(
         "keeps the theme's resting glow under the pointer where the pointer's shadow is %s",
         async (effect) => {
             const element = await still();
@@ -2966,6 +3019,13 @@ describe("the effects Matrix's taste names", () => {
         expect(lit(element)).toBe('rgb(1, 2, 3) 0px 0px 0px 2px');
     });
 
+    /** How long `playing` takes, in milliseconds, and the curve it takes it on. */
+    function timing(playing: CSSAnimation | undefined): readonly unknown[] {
+        const effect = playing?.effect as KeyframeEffect | undefined;
+
+        return [effect?.getTiming().duration, effect?.getKeyframes()[0]?.easing];
+    }
+
     it('bursts light round the button as the reader sees the focus arrive', async () => {
         const element = await still();
         choose(element, { 'focus-shadow': 'burst' });
@@ -2977,8 +3037,7 @@ describe("the effects Matrix's taste names", () => {
         const playing = burst(element);
 
         expect(playing, 'the burst').toBeDefined();
-        expect(getComputedStyle(inner(element)).animationDuration).toBe('10s');
-        expect(getComputedStyle(inner(element)).animationTimingFunction).toBe('linear');
+        expect(timing(playing)).toEqual([10_000, 'linear']);
 
         playing?.pause();
 
@@ -3191,13 +3250,10 @@ describe("the effects Matrix's taste names", () => {
         expect(moved(element)[1], 'no lift').toBe('none');
         expect(burst(element), 'a burst').toBeDefined();
         expect(aloft(), 'the ring glitching, from a focus no glide would fly from').toBe(true);
-        expect(
-            [
-                getComputedStyle(inner(element)).animationDuration,
-                getComputedStyle(inner(element)).animationTimingFunction,
-            ],
-            'over the flourish, on the curve an arrival takes',
-        ).toEqual(['0.52s', 'ease-out']);
+        expect(timing(burst(element)), 'over the flourish, on the curve an arrival takes').toEqual([
+            520,
+            'ease-out',
+        ]);
     });
 });
 
@@ -3274,9 +3330,11 @@ describe("the effects Glass's taste names", () => {
             'linear(0, 0.38 8%, 0.83 17%, 1.06 24%, 1.13 30%, 1.08 39%, 0.99 51%, 0.97 62%, 1 82%, 1)',
         );
 
-        expect(styles.transitionDuration, 'over the flourish').toBe('0.15s, 0.24s, 0.24s, 0.52s');
+        expect(styles.transitionDuration, 'over the flourish').toBe(
+            '0.15s, 0.24s, 0.24s, 0.52s, 0.15s, 0s, 0.24s',
+        );
         expect(styles.transitionTimingFunction, 'on the spring').toBe(
-            `ease-in-out, ease-out, ease-out, ${curve}`,
+            `ease-in-out, ease-out, ease-out, ${curve}, ease-in-out, linear, ease-out`,
         );
     });
 
@@ -3609,7 +3667,13 @@ describe("the effects Glass's taste names", () => {
         return getComputedStyle(edge, '::before');
     }
 
-    it.each(['hover-fill: spotlight', 'hover-shadow: cast', 'hover-border: edge'])(
+    it.each([
+        'hover-fill: spotlight',
+        'hover-move: magnetic',
+        'hover-move: tilt',
+        'hover-shadow: cast',
+        'hover-border: edge',
+    ])(
         "hands the pointer engine an effect's time where %s, and only while the button can be used",
         async (choice) => {
             const [moment = '', effect = ''] = choice.split(': ');
@@ -3736,6 +3800,9 @@ describe("the effects Glass's taste names", () => {
         'trace',
         'underline',
         'sweep',
+        'rainbow',
+        'orbit',
+        'comet',
         'pulse',
         'explode',
         'shockwave',
@@ -4498,6 +4565,949 @@ describe('the effects held while the pointer rests', () => {
             }
         },
     );
+
+    /**
+     * What goes on for as long as the pointer rests there, or follows it while it is near. What loops
+     * is read held at a point of its round, since it lands nowhere.
+     */
+    describe('and what the pointer keeps going', () => {
+        /** The time taken out of all but the loop, on a straight clock, so a time in it is a part. */
+        const looped = {
+            ...own,
+            '--ui-duration-loop': '1000ms',
+            '--ui-easing-state': 'linear',
+        } as const;
+
+        /** Each time and each curve its own, so a read says which one an effect takes. */
+        const timed = {
+            ...own,
+            '--ui-duration-state': '7ms',
+            '--ui-duration-effect': '100ms',
+            '--ui-duration-flourish': '200ms',
+            '--ui-duration-loop': '1000ms',
+            '--ui-duration-follow': '30ms',
+            '--ui-easing-state': 'cubic-bezier(0.1, 0, 1, 1)',
+            '--ui-easing-enter': 'cubic-bezier(0.2, 0, 1, 1)',
+            '--ui-easing-move': 'cubic-bezier(0.3, 0, 1, 1)',
+            '--ui-easing-exit': 'cubic-bezier(0.4, 0, 1, 1)',
+            '--ui-easing-emphasis': 'cubic-bezier(0.5, 0, 1, 1)',
+        } as const;
+
+        /** What follows the pointer caught up with it at once, and the rest over a time. */
+        const followed = { ...timed, '--ui-duration-follow': '0s' } as const;
+
+        /** The layer over the button's fill and under its label: the flood, and the light round it. */
+        function under(element: UiButton): CSSStyleDeclaration {
+            return getComputedStyle(piece(element, '.edge'), '::after');
+        }
+
+        /** The layer its lights are drawn on under the label. */
+        function lights(element: UiButton): CSSStyleDeclaration {
+            return getComputedStyle(inner(element), '::after');
+        }
+
+        /** What loops on the button and on its layers. */
+        function loops(element: UiButton): readonly CSSAnimation[] {
+            return inner(element)
+                .getAnimations({ subtree: true })
+                .filter((animation) => animation instanceof CSSAnimation);
+        }
+
+        /** Holds it at `time` of its run. */
+        function hold(element: UiButton, time: number): void {
+            for (const loop of loops(element)) {
+                loop.pause();
+                loop.currentTime = time;
+            }
+        }
+
+        /** Lands what is on its way there, and leaves what loops. */
+        function land(element: UiButton): void {
+            for (const animation of inner(element).getAnimations({ subtree: true })) {
+                if (animation instanceof CSSTransition) {
+                    animation.finish();
+                }
+            }
+        }
+
+        /** Gives the next button a box of its own, `width` by `height` pixels. */
+        function sized(width: number, height: number): void {
+            const style = document.createElement('style');
+            style.textContent = `ui-button::part(button) { box-sizing: border-box; width: ${String(width)}px; height: ${String(height)}px; }`;
+            document.body.append(style);
+        }
+
+        /** What the browser computes a transform to, on an element of the page. */
+        function transformed(value: string): string {
+            const probe = document.createElement('div');
+            probe.style.transform = value;
+            document.body.append(probe);
+
+            try {
+                return getComputedStyle(probe).transform;
+            } finally {
+                probe.remove();
+            }
+        }
+
+        /** Holds one computed transform or colour to another, each of its numbers to a thousandth. */
+        function alike(found: string, wanted: string): void {
+            const [mine, theirs] = [found, wanted].map((value) =>
+                [...value.replace('matrix3d', '').matchAll(/-?\d+(?:\.\d+)?(?:e-?\d+)?/g)].map(
+                    ([figure]) => Number(figure),
+                ),
+            );
+
+            expect(mine, found).toHaveLength(theirs?.length ?? 0);
+
+            for (const [index, figure] of (theirs ?? []).entries()) {
+                expect(mine?.[index], `${found} at ${String(index)}`).toBeCloseTo(figure, 3);
+            }
+        }
+
+        it.each([
+            ['hover-move', 'breathe', 'ui-swell', null, 1000, 'alternate'],
+            ['hover-shadow', 'neon', 'ui-swell', '::after', 1000, 'alternate'],
+            ['hover-shadow', 'breathe', 'ui-swell', '::after', 1000, 'alternate'],
+            ['hover-fill', 'shimmer', 'ui-hover-shimmer', '::after', 1250, 'normal'],
+            ['hover-border', 'rainbow', 'ui-turn', '::before', 2000, 'normal'],
+            ['hover-border', 'orbit', 'ui-turn', '::before', 4000 / 3, 'normal'],
+            ['hover-border', 'comet', 'ui-turn', '::before', 2000, 'normal'],
+        ] as const)(
+            'loops the %s %s while the pointer rests there, held where it was once it has gone',
+            async (moment, effect, name, layer, duration, direction) => {
+                const element = await chosen({ [moment]: effect }, undefined, timed);
+                const [loop, ...others] = loops(element);
+                const drawn = loop?.effect as KeyframeEffect;
+                const swells = direction === 'alternate';
+
+                expect(others, 'one loop').toEqual([]);
+                expect([loop?.animationName, drawn.pseudoElement]).toEqual([name, layer]);
+                expect(drawn.getTiming()).toMatchObject({ direction, iterations: Infinity });
+                expect(Number(drawn.getTiming().duration), 'a round').toBeCloseTo(duration, 1);
+                expect(drawn.getKeyframes()[0]?.easing, 'its curve').toBe(
+                    swells ? timed['--ui-easing-state'] : 'linear',
+                );
+                expect(loop?.playState, 'at rest').toBe('paused');
+
+                await userEvent.hover(inner(element));
+
+                expect(loop?.playState, 'under the pointer').toBe('running');
+
+                if (loop !== undefined) {
+                    loop.currentTime = 400;
+                }
+
+                await press(inner(element), true);
+
+                // What swells holds the size it had under the pointer that pressed it.
+                expect(loop?.playState, 'pressed').toBe(swells ? 'paused' : 'running');
+
+                await press(inner(element), false);
+                await away();
+
+                expect(loop?.playState, 'once it has gone').toBe('paused');
+                expect(loops(element), 'the same one').toEqual([loop]);
+                expect(Number(loop?.currentTime), 'where it was').toBeGreaterThanOrEqual(400);
+
+                element.style.setProperty('--ui-iteration-loop', '3');
+
+                expect(
+                    getComputedStyle(inner(element)).animationIterationCount +
+                        lights(element).animationIterationCount +
+                        under(element).animationIterationCount +
+                        line(element).animationIterationCount,
+                    'as many rounds as a host asks for',
+                ).toContain('3');
+            },
+        );
+
+        it('swells the button and settles it, never smaller than it rests', async () => {
+            const element = await chosen({ 'hover-move': 'breathe' }, undefined, looped);
+            const size = (): string => getComputedStyle(inner(element)).transform;
+            const by = (part: number): string =>
+                `matrix(${String(part)}, 0, 0, ${String(part)}, 0, 0)`;
+
+            hold(element, 1000);
+
+            expect(size(), 'at rest').toBe(by(1));
+
+            await userEvent.hover(inner(element));
+
+            for (const [time, part] of [
+                [0, 1],
+                [500, 1.03],
+                [1000, 1.06],
+                [1500, 1.03],
+            ] as const) {
+                hold(element, time);
+
+                expect(size(), String(time)).toBe(by(part));
+            }
+
+            await away();
+
+            expect(size(), 'once it has gone').toBe(by(1));
+        });
+
+        it.each([
+            [
+                'neon',
+                `${lit}) 0px 0px 0px 1px, ${lit} / 0.7) 0px 0px 4px 1px, ${lit} / 0.35) 0px 0px 10px 2px`,
+                `${lit}) 0px 0px 0px 1px, ${lit}) 0px 0px 8px 2px, ${lit} / 0.5) 0px 0px 24px 6px`,
+            ],
+            ['breathe', `${lit} / 0) 0px 0px 0px 0px`, `${lit}) 0px 0px 15px 0px`],
+        ])(
+            'lights the button from round it by the %s, which swells and settles',
+            async (effect, settled, swelled) => {
+                const element = await chosen({ 'hover-shadow': effect }, undefined, looped);
+                const strengths = (): readonly string[] =>
+                    [...under(element).boxShadow.matchAll(/ \/ ([\d.]+)\)/g)].map(
+                        ([, strength]) => strength ?? '',
+                    );
+
+                hold(element, 1000);
+
+                expect(under(element).content, 'there at rest').toBe('""');
+                expect(new Set(strengths()), 'at nothing').toEqual(new Set(['0']));
+
+                await userEvent.hover(inner(element));
+                hold(element, 0);
+
+                expect(under(element).boxShadow, 'settled').toBe(settled);
+
+                hold(element, 1000);
+
+                expect(under(element).boxShadow, 'swelled').toBe(swelled);
+                expect(moved(element)[0], "the button's own shadow as it was").toBe('none');
+
+                await away();
+
+                expect(new Set(strengths()), 'once it has gone').toEqual(new Set(['0']));
+            },
+        );
+
+        it.each([
+            ['raise', '0'],
+            ['sink', '0'],
+            ['none', '1'],
+        ])(
+            'leaves the light round it to a press that brings the %s: %s of it stays',
+            async (effect, stays) => {
+                const element = await chosen({ 'hover-shadow': 'neon', 'press-shadow': effect });
+
+                await userEvent.hover(inner(element));
+
+                expect(under(element).getPropertyValue('--ui-fx-lit'), 'under the pointer').toBe(
+                    '1',
+                );
+
+                await press(inner(element), true);
+
+                expect(under(element).getPropertyValue('--ui-fx-lit'), 'pressed').toBe(stays);
+            },
+        );
+
+        it("lays the flood's circle and the light round it on the button's own box", async () => {
+            sized(100, 40);
+            const element = await chosen({ 'hover-fill': 'flood', 'hover-shadow': 'neon' });
+            const layer = under(element);
+
+            // By a border as wide as the button's, laid by its middle: a screen of parts of a pixel
+            // rounds the two alike, where it rounds a border and an inset apart.
+            expect([
+                layer.width,
+                layer.height,
+                layer.borderTopWidth,
+                layer.borderTopColor,
+                layer.boxSizing,
+                layer.top,
+                layer.left,
+                layer.placeSelf,
+            ]).toEqual([
+                '98px',
+                '38px',
+                '1px',
+                'rgba(0, 0, 0, 0)',
+                'content-box',
+                '-1px',
+                '-1px',
+                'unsafe center',
+            ]);
+            expect([layer.zIndex, layer.pointerEvents, layer.borderRadius]).toEqual([
+                '-1',
+                'none',
+                getComputedStyle(inner(element)).borderRadius,
+            ]);
+            expect([layer.backgroundOrigin, layer.backgroundClip]).toEqual([
+                'border-box',
+                'border-box',
+            ]);
+            expect([layer.backgroundImage === 'none', layer.boxShadow === 'none']).toEqual([
+                false,
+                false,
+            ]);
+        });
+
+        it('moves what is drawn on that layer each on its own time and curve', async () => {
+            const element = await chosen({ 'hover-fill': 'flood' }, undefined, timed);
+            const layer = under(element);
+
+            expect(layer.transitionProperty).toBe(
+                '--ui-fx-flood, --ui-fx-flood-x, --ui-fx-flood-y, --ui-fx-ink, --ui-fx-lit',
+            );
+            expect(layer.transitionDuration, 'the middle at once').toBe(
+                '0.2s, 0s, 0s, 0.007s, 0.1s',
+            );
+            expect(layer.transitionTimingFunction).toBe(
+                [
+                    timed['--ui-easing-move'],
+                    timed['--ui-easing-move'],
+                    timed['--ui-easing-move'],
+                    timed['--ui-easing-state'],
+                    timed['--ui-easing-enter'],
+                ].join(', '),
+            );
+
+            await press(inner(element), true);
+
+            expect(layer.transitionDuration, 'its colour at once under a press').toBe(
+                '0.2s, 0s, 0s, 0s, 0.1s',
+            );
+
+            inner(element).toggleAttribute('data-gliding', true);
+
+            expect(layer.transitionDuration, 'and gliding').toBe('0.2s, 0.2s, 0.2s, 0s, 0.1s');
+
+            await press(inner(element), false);
+
+            expect(layer.transitionDuration, 'let go').toBe('0.2s, 0.2s, 0.2s, 0.007s, 0.1s');
+        });
+
+        it.each([
+            ['primary', '--ui-color-primary-hover', '--ui-color-primary-pressed'],
+            ['danger', '--ui-color-danger-button-hover', '--ui-color-danger-button-pressed'],
+            ['secondary', '--ui-color-hover', '--ui-color-pressed'],
+        ])(
+            'floods a %s button with its hover colour, and with the pressed one where a press brings it',
+            async (variant, hover, pressed) => {
+                const colours = {
+                    ...own,
+                    [hover]: 'rgb(7, 8, 9)',
+                    [pressed]: 'rgb(11, 12, 13)',
+                };
+                // A primary's is worked out from it, and comes to the same where it is opaque.
+                const brought = colour(
+                    variant === 'secondary' ? 'rgb(7, 8, 9)' : 'oklab(from rgb(7, 8, 9) l a b)',
+                );
+
+                for (const [fill, held] of [
+                    ['', 'rgb(11, 12, 13)'],
+                    ['none', brought],
+                ] as const) {
+                    const element = await chosen(
+                        { 'hover-fill': 'flood', 'press-fill': fill },
+                        `<ui-button variant="${variant}">Save</ui-button>`,
+                        colours,
+                    );
+                    const circle = (colour: string, from: string, to: string): string =>
+                        `radial-gradient(circle, ${colour} calc(${from}), rgba(0, 0, 0, 0) ${to})`;
+                    const whole = ['100% + 1px', 'calc(100% + 2px)'] as const;
+
+                    expect(under(element).content, 'there at rest').toBe('""');
+                    expect(under(element).backgroundImage, 'of no size').toBe(
+                        circle(brought, '0% - 1px', '0%'),
+                    );
+
+                    await userEvent.hover(inner(element));
+
+                    expect(under(element).backgroundImage, 'the whole of it').toBe(
+                        circle(brought, ...whole),
+                    );
+
+                    await press(inner(element), true);
+
+                    expect(under(element).backgroundImage, `pressed, ${fill}`).toBe(
+                        circle(held, ...whole),
+                    );
+
+                    await press(inner(element), false);
+                    await away();
+
+                    expect(under(element).getPropertyValue('--ui-fx-flood'), 'and back').toBe('0');
+                    element.remove();
+                }
+            },
+        );
+
+        it.each([
+            ['a light one toward black', '', 'primary', 'rgb(160 174 192 / 0.8)', 'calc(l * 0.85)'],
+            [
+                'a dark one toward white',
+                '',
+                'primary',
+                'rgb(41 53 70 / 0.8)',
+                'calc(l + (1 - l) * 0.15)',
+            ],
+            [
+                'and by more of it where more shows',
+                '',
+                'primary',
+                'rgb(160 174 192 / 0.4)',
+                'calc(l * 0.55)',
+            ],
+            [
+                'but not what floods a pressed toggle, more of its own tint',
+                'toggle pressed',
+                'selected',
+                'rgb(51 65 85 / 0.2)',
+                'l',
+            ],
+        ])(
+            'moves what floods a primary toward its label where the page shows through it, %s',
+            async (_which, attributes, name, given, lightness) => {
+                const element = await chosen(
+                    { 'hover-fill': 'flood' },
+                    `<ui-button ${attributes}>Save</ui-button>`,
+                    { ...own, [`--ui-color-${name}-hover`]: given },
+                );
+                const probe = document.createElement('i');
+                probe.style.color = `oklab(from ${under(element).getPropertyValue('--ui-fx-ink')} l a b / alpha)`;
+                document.body.append(probe);
+
+                alike(
+                    getComputedStyle(probe).color,
+                    colour(`oklab(from ${given} ${lightness} a b / alpha)`),
+                );
+            },
+        );
+
+        it('floods from where the pointer came in, and drains to where it leaves', async () => {
+            sized(100, 40);
+            const element = await chosen({ 'hover-fill': 'flood' }, undefined, timed);
+            const box = inner(element).getBoundingClientRect();
+            const point = (type: string, x: number, y: number): void => {
+                inner(element).dispatchEvent(
+                    new PointerEvent(type, { clientX: box.left + x, clientY: box.top + y }),
+                );
+            };
+            const middle = (): readonly string[] =>
+                ['x', 'y'].map((axis) => under(element).getPropertyValue(`--ui-fx-flood-${axis}`));
+
+            expect(middle(), 'nowhere yet').toEqual(['50%', '50%']);
+
+            point('pointerenter', 30, 10);
+
+            expect(middle(), 'in').toEqual(['30%', '25%']);
+            expect(under(element).backgroundImage).toMatch(/^radial-gradient\(circle at 30% 25%, /);
+
+            point('pointerleave', 80, 30);
+
+            expect(middle(), 'out').toEqual(['80%', '75%']);
+        });
+
+        it('sweeps a sheen across the button under the pointer, and lets it go from there', async () => {
+            const element = await chosen({ 'hover-fill': 'shimmer' }, undefined, looped);
+            const painted = document.createElement('i');
+            inner(element).append(painted);
+            /** The picture with that much of the sheen, as the browser writes it. */
+            const sheen = (part: string): string => {
+                painted.style.color = `rgb(from var(--ui-fx-sheen) r g b / calc(alpha * ${part}))`;
+
+                return `linear-gradient(100deg, rgba(0, 0, 0, 0) 35%, ${getComputedStyle(painted).color} 50%, rgba(0, 0, 0, 0) 65%)`;
+            };
+
+            expect(lights(element).backgroundImage, 'at nothing at rest').toBe(sheen('0'));
+
+            await userEvent.hover(inner(element));
+
+            expect(lights(element).backgroundImage).toBe(sheen('1'));
+            expect([lights(element).backgroundSize, lights(element).backgroundRepeat]).toEqual([
+                '250% 100%',
+                'no-repeat',
+            ]);
+
+            for (const [time, at] of [
+                [0, '150% 0px'],
+                [250, '110% 0px'],
+                [1000, '-10% 0px'],
+            ] as const) {
+                hold(element, time);
+
+                expect(lights(element).backgroundPosition, String(time)).toBe(at);
+            }
+
+            await away();
+
+            expect(lights(element).backgroundImage, 'once it has gone').toBe(sheen('0'));
+            expect(lights(element).backgroundPosition, 'where it was').toBe('-10% 0px');
+        });
+
+        it("brings that sheen in and out over the effect, and the edge's colour as it was", async () => {
+            const element = await chosen({ 'hover-fill': 'shimmer' }, undefined, timed);
+            const { transitionProperty, transitionDuration, transitionTimingFunction } =
+                lights(element);
+
+            expect([transitionProperty, transitionDuration, transitionTimingFunction]).toEqual([
+                'border-color, --ui-fx-lit',
+                '0.007s, 0.1s',
+                `${timed['--ui-easing-state']}, ${timed['--ui-easing-enter']}`,
+            ]);
+        });
+
+        it.each([
+            ['its pressed colour', '', 'none'],
+            ['no colour', 'none', 'linear-gradient'],
+        ])('puts the sheen out under a press that brings %s', async (_what, fill, drawn) => {
+            const element = await chosen({ 'hover-fill': 'shimmer', 'press-fill': fill });
+
+            await userEvent.hover(inner(element));
+            await press(inner(element), true);
+
+            expect(lights(element).backgroundImage.startsWith(drawn)).toBe(true);
+        });
+
+        it("sweeps the focus's own sheen, whole, where both moments chose one", async () => {
+            const element = await chosen(
+                { 'hover-fill': 'shimmer', 'focus-fill': 'shimmer' },
+                undefined,
+                looped,
+            );
+            const painted = document.createElement('i');
+            inner(element).append(painted);
+            painted.style.color = 'rgb(from var(--ui-fx-sheen) r g b / alpha)';
+
+            await userEvent.tab();
+
+            expect(loops(element).map(({ animationName }) => animationName)).toEqual([
+                'ui-shimmer',
+            ]);
+
+            // Resolved the same way, whichever of the two notations the sheen itself is in.
+            const [, drawn = ''] = / 35%, (.+) 50%, /.exec(lights(element).backgroundImage) ?? [];
+            const whole = getComputedStyle(painted).color;
+            painted.style.color = `rgb(from ${drawn} r g b / alpha)`;
+
+            expect(getComputedStyle(painted).color).toBe(whole);
+        });
+
+        /** The hues of the light that runs round the edge, from its tail to its head, off blue's. */
+        const hues = [264.051, 294.051, 354.051, 54.0509, 114.051, 174.051, 234.051] as const;
+
+        it.each([
+            ['light', '0.66'],
+            ['dark', '0.8'],
+        ])(
+            'turns the edge round the colours under the pointer, in the %s scheme',
+            async (scheme, lightness) => {
+                const element = await chosen({ 'hover-border': 'rainbow' }, undefined, {
+                    ...looped,
+                    '--ui-color-accent': 'rgb(0, 0, 255)',
+                });
+                element.style.colorScheme = scheme;
+                const drawn = (hue: number): string => {
+                    const colour = `oklch(${lightness} 0.25 ${String(hue)})`;
+
+                    return `linear-gradient(${colour} 0px, ${colour} 0px)`;
+                };
+
+                expect([line(element).content, line(element).opacity], 'at rest').toEqual([
+                    '""',
+                    '0',
+                ]);
+
+                await userEvent.hover(inner(element));
+
+                expect(line(element).opacity, 'under the pointer').toBe('1');
+
+                for (const [time, hue] of [
+                    [0, 264.051],
+                    [500, 354.051],
+                    [1500, 174.051],
+                ] as const) {
+                    hold(element, time);
+
+                    expect(line(element).backgroundImage, String(time)).toBe(drawn(hue));
+                }
+
+                await away();
+
+                expect(line(element).opacity, 'once it has gone').toBe('0');
+                expect(line(element).backgroundImage, 'the colour it had').toBe(drawn(174.051));
+            },
+        );
+
+        /** The light that runs round the edge, `turned` degrees round. */
+        function running(turned: number): string {
+            const stops = hues.map(
+                (hue, at) =>
+                    `oklch(0.66 0.25 ${String(hue)}) ${String(at === 0 ? 75 : 75 + 3.5 * at)}%`,
+            );
+
+            return `conic-gradient(from ${String(turned)}deg in oklch, rgba(0, 0, 0, 0) 0deg, rgba(0, 0, 0, 0) 55%, ${stops.join(', ')}, rgba(0, 0, 0, 0))`;
+        }
+
+        // Each with the loop that takes its light round in a second.
+        it.each([
+            ['orbit', 'on the edge itself', '750ms', ['-1px', '-1px', '2px', '9px']],
+            [
+                'comet',
+                'on a track that stands clear of it',
+                '500ms',
+                ['-6px', '-6px', '3px', '14px'],
+            ],
+        ] as const)(
+            'runs a light round the button for the %s, %s',
+            async (effect, _where, loop, box) => {
+                const element = await chosen({ 'hover-border': effect }, undefined, {
+                    ...looped,
+                    '--ui-duration-loop': loop,
+                    '--ui-color-accent': 'rgb(0, 0, 255)',
+                    '--ui-radius': '9px',
+                });
+                const track = line(element);
+
+                expect([track.top, track.left, track.paddingTop, track.borderRadius]).toEqual(box);
+                expect(track.opacity, 'at rest').toBe('0');
+
+                await userEvent.hover(inner(element));
+
+                expect(track.opacity, 'under the pointer').toBe('1');
+
+                for (const [time, turned] of [
+                    [0, 360],
+                    [250, 450],
+                    [500, 540],
+                ] as const) {
+                    hold(element, time);
+
+                    expect(track.backgroundImage, String(time)).toBe(running(turned));
+                }
+
+                await away();
+
+                expect(track.opacity, 'once it has gone').toBe('0');
+                expect(track.backgroundImage, 'where it was').toBe(running(540));
+            },
+        );
+
+        it.each(['rainbow', 'orbit', 'comet'])(
+            'fades the %s in and out over the effect',
+            async (effect) => {
+                const { transitionProperty, transitionDuration, transitionTimingFunction } = line(
+                    await chosen({ 'hover-border': effect }, undefined, timed),
+                );
+
+                expect([transitionProperty, transitionDuration, transitionTimingFunction]).toEqual([
+                    'opacity',
+                    '0.1s',
+                    timed['--ui-easing-state'],
+                ]);
+            },
+        );
+
+        it.each([
+            [75, 10, '3px -2px', '-3px 2px'],
+            [0, 40, '-6px 4px', '6px -4px'],
+        ])(
+            'draws the button toward a pointer at %i, %i, and what it answers over the other way',
+            async (x, y, drawn, back) => {
+                sized(100, 40);
+                const element = await chosen({ 'hover-move': 'magnetic' }, undefined, followed);
+
+                await pointTo(inner(element), x, y);
+
+                expect(moved(element)[1]).toBe(drawn);
+                expect(getComputedStyle(piece(element, '.edge > span')).translate).toBe(back);
+            },
+        );
+
+        it('goes on answering over its box at rest while the pointer draws it, and no further in', async () => {
+            sized(100, 40);
+            const element = await chosen({ 'hover-move': 'magnetic' }, undefined, followed);
+            const box = inner(element).getBoundingClientRect();
+            /** What is hit that far in from the button's end at rest. */
+            const hit = (inset: number): boolean =>
+                element.shadowRoot?.elementFromPoint(box.right - inset, box.top + 20) ===
+                piece(element, '.edge > span');
+
+            await pointTo(inner(element), 0, 20);
+
+            expect(inner(element).getBoundingClientRect().right, 'drawn').toBeCloseTo(
+                box.right - 6,
+                3,
+            );
+            expect([hit(0.5), hit(5.5)], 'where it was').toEqual([true, true]);
+            expect([hit(-1), hit(8)], 'past it, and further in').toEqual([false, false]);
+        });
+
+        it.each([
+            ['a wide button', 100, 40],
+            ['a tall one', 40, 120],
+        ])(
+            'turns %s toward the pointer, seen from five times its longer side',
+            async (_shape, width, height) => {
+                sized(width, height);
+                const element = await chosen({ 'hover-move': 'tilt' }, undefined, followed);
+                const turned = (): string => getComputedStyle(inner(element)).transform;
+
+                land(element);
+                alike(turned(), transformed('perspective(9999px) scale(1)'));
+
+                await pointTo(inner(element), width * 0.75, height * 0.25);
+
+                alike(
+                    turned(),
+                    transformed(
+                        `perspective(${String(Math.max(width, height) * 5)}px) rotateY(6deg) rotateX(6deg) scale(1.06)`,
+                    ),
+                );
+            },
+        );
+
+        it('turns it from far off until the engine has measured it, never from no distance', async () => {
+            const element = await chosen({ 'hover-move': 'tilt' }, undefined, followed);
+
+            land(element);
+            inner(element).style.setProperty('--ui-fx-pointer-near', '1');
+            inner(element).style.setProperty('--ui-fx-pointer-nx', '1');
+
+            alike(
+                getComputedStyle(inner(element)).transform,
+                transformed('perspective(500vw) rotateY(12deg) scale(1.06)'),
+            );
+        });
+
+        it.each([
+            ['zoom', '0.1s', '0s', 'cubic-bezier(0.2, 0, 1, 1)'],
+            ['magnetic', '0.03s', '0s', 'linear'],
+            ['tilt', '0.1s', '0.03s', 'cubic-bezier(0.2, 0, 1, 1)'],
+        ])(
+            "moves the button's place and its turn on the times the %s gives them",
+            async (effect, place, turn, curve) => {
+                const element = await chosen({ 'hover-move': effect }, undefined, timed);
+                const { transitionDuration, transitionTimingFunction } = getComputedStyle(
+                    inner(element),
+                );
+
+                expect(transitionDuration).toBe(
+                    `0.007s, 0.1s, ${place}, 0.1s, 0.007s, ${turn}, 0.1s`,
+                );
+                expect(transitionTimingFunction).toBe(
+                    [
+                        timed['--ui-easing-state'],
+                        timed['--ui-easing-enter'],
+                        curve,
+                        timed['--ui-easing-emphasis'],
+                        timed['--ui-easing-state'],
+                        'linear',
+                        timed['--ui-easing-enter'],
+                    ].join(', '),
+                );
+            },
+        );
+
+        it.each(['flip-vertical', 'flip-horizontal', 'glitch'])(
+            'lets go of what the pointer does to its shape while a press plays the %s',
+            async (effect) => {
+                for (const move of ['tilt', 'breathe']) {
+                    const element = await chosen(
+                        { 'hover-move': move, 'press-move': effect },
+                        undefined,
+                        timed,
+                    );
+                    const held = (): string => {
+                        land(element);
+
+                        return getComputedStyle(inner(element)).getPropertyValue('--ui-fx-held');
+                    };
+
+                    await userEvent.hover(inner(element));
+
+                    expect(held(), `${move}, under the pointer`).toBe('1');
+
+                    inner(element).click();
+
+                    expect(held(), `${move}, while it plays`).toBe('0');
+
+                    await away();
+                    element.remove();
+                }
+            },
+        );
+
+        it("flies the explode's ring off the button's own edge over a comet, which goes on", async () => {
+            const element = await chosen(
+                { 'hover-border': 'comet', 'press-border': 'explode' },
+                undefined,
+                { ...timed, '--ui-radius': '9px' },
+            );
+            const [comet] = loops(element);
+
+            await userEvent.hover(inner(element));
+            await press(inner(element), true);
+
+            const ring = line(element);
+
+            expect([ring.top, ring.borderRadius, ring.maskImage]).toEqual(['-1px', '9px', 'none']);
+            expect(loops(element)[0], 'the same comet').toBe(comet);
+            expect(loops(element).map(({ animationName }) => animationName)).toEqual([
+                'ui-turn',
+                'ui-explode',
+            ]);
+        });
+
+        it('keeps the breath it had as a burst arrives with the focus, so the size settles', async () => {
+            const element = await chosen(
+                { 'hover-move': 'breathe', 'focus-shadow': 'burst' },
+                undefined,
+                timed,
+            );
+            const [breath] = loops(element);
+
+            await userEvent.tab();
+
+            expect(loops(element).map(({ animationName }) => animationName)).toEqual([
+                'ui-burst',
+                'ui-swell',
+            ]);
+            expect(loops(element)[1]).toBe(breath);
+        });
+
+        /** Where the button is on the page, which each of its moves changes. */
+        const place = (element: UiButton): string => {
+            const { left, top, width, height } = inner(element).getBoundingClientRect();
+
+            return [left, top, width, height].map((figure) => figure.toFixed(3)).join(' ');
+        };
+
+        /** Each of the ten, with what shows it is there: a place, or how much of it there is. */
+        const going: readonly (readonly [string, string, (element: UiButton) => string])[] = [
+            ['hover-move', 'magnetic', place],
+            ['hover-move', 'tilt', place],
+            ['hover-move', 'breathe', place],
+            ['hover-fill', 'flood', (element) => under(element).getPropertyValue('--ui-fx-flood')],
+            ['hover-fill', 'shimmer', (element) => lights(element).getPropertyValue('--ui-fx-lit')],
+            ['hover-shadow', 'neon', (element) => under(element).getPropertyValue('--ui-fx-lit')],
+            [
+                'hover-shadow',
+                'breathe',
+                (element) => under(element).getPropertyValue('--ui-fx-lit'),
+            ],
+            ['hover-border', 'rainbow', (element) => line(element).opacity],
+            ['hover-border', 'orbit', (element) => line(element).opacity],
+            ['hover-border', 'comet', (element) => line(element).opacity],
+        ];
+
+        it.each(going)(
+            'lets the focus win over the %s %s, and draws it on nothing that cannot be used',
+            async (moment, effect, shown) => {
+                const element = await chosen({ [moment]: effect }, undefined, followed);
+                /** What shows once the breath is as large as it gets, and the rest has landed. */
+                const shows = (): string => {
+                    hold(element, 1000);
+                    land(element);
+
+                    return shown(element);
+                };
+                const rest = shows();
+
+                await userEvent.tab();
+                await userEvent.hover(inner(element));
+                await pointTo(inner(element), 10, 10);
+
+                expect(shows(), 'the focus seen on it').toBe(rest);
+
+                inner(element).blur();
+
+                expect(shows(), 'under the pointer alone').not.toBe(rest);
+
+                element.toggleAttribute('disabled', true);
+                await element.updateComplete;
+
+                expect(inner(element).matches(':hover'), 'the pointer still on it').toBe(true);
+                expect(loops(element), 'nothing looping').toEqual([]);
+                expect(shows(), 'disabled').toBe(rest);
+            },
+        );
+
+        it.each([
+            ['hover-move', 'breathe'],
+            ['hover-shadow', 'neon'],
+            ['hover-shadow', 'breathe'],
+            ['hover-fill', 'shimmer'],
+            ['hover-border', 'rainbow'],
+            ['hover-border', 'orbit'],
+            ['hover-border', 'comet'],
+        ])(
+            'ends the %s %s at once under reduced motion, and leaves no light standing',
+            async (moment, effect) => {
+                await cdp().send('Emulation.setEmulatedMedia', {
+                    features: [{ name: 'prefers-reduced-motion', value: 'reduce' }],
+                });
+
+                try {
+                    sheet();
+                    const element = await chosen({ [moment]: effect }, undefined, {});
+                    const [loop] = loops(element);
+
+                    expect(loop?.effect?.getTiming().iterations, 'one round').toBe(1);
+                    expect(Number(loop?.effect?.getTiming().duration), 'of no time').toBeLessThan(
+                        0.1,
+                    );
+
+                    await userEvent.hover(inner(element));
+                    await loop?.finished;
+
+                    expect(loops(element), 'over').toEqual([]);
+                    // Where it rests: before the button's start, at its size, or at no turn at all.
+                    expect([
+                        lights(element).getPropertyValue('--ui-fx-shimmer'),
+                        under(element).getPropertyValue('--ui-fx-swell'),
+                        getComputedStyle(inner(element)).getPropertyValue('--ui-fx-swell'),
+                        line(element).getPropertyValue('--ui-fx-turn'),
+                    ]).toEqual(['150%', '0', '0', '0']);
+
+                    if (['orbit', 'comet'].includes(effect)) {
+                        expect(line(element).backgroundImage, 'the light it turned').toMatch(
+                            /oklch\([^/)]+ \/ 0\) 75%/,
+                        );
+                    }
+                } finally {
+                    await cdp().send('Emulation.setEmulatedMedia', { features: [] });
+                }
+            },
+        );
+
+        it.each([
+            ['hover-fill', 'flood', (element: UiButton) => under(element).backgroundImage],
+            ['hover-fill', 'shimmer', (element: UiButton) => lights(element).backgroundImage],
+            ['hover-shadow', 'neon', (element: UiButton) => under(element).boxShadow],
+            ['hover-shadow', 'breathe', (element: UiButton) => under(element).boxShadow],
+            ['hover-border', 'rainbow', (element: UiButton) => line(element).backgroundImage],
+            ['hover-border', 'orbit', (element: UiButton) => line(element).backgroundImage],
+            ['hover-border', 'comet', (element: UiButton) => line(element).backgroundImage],
+        ] as const)(
+            'draws the %s %s in no forced colours, where the platform keeps no picture of a colour',
+            async (moment, effect, drawn) => {
+                const element = await chosen({ [moment]: effect });
+
+                await userEvent.hover(inner(element));
+
+                expect(drawn(element)).not.toBe('none');
+
+                await cdp().send('Emulation.setEmulatedMedia', {
+                    features: [{ name: 'forced-colors', value: 'active' }],
+                });
+
+                try {
+                    expect(drawn(element)).toBe('none');
+                } finally {
+                    await cdp().send('Emulation.setEmulatedMedia', { features: [] });
+                }
+            },
+        );
+    });
 });
 
 describe('the effects that play once', () => {

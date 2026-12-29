@@ -250,7 +250,9 @@ interface Measured {
  * Hands `element` how near the pointer is, and where it is from its box: in the element's own pixels,
  * since a light is drawn in those and a transform enlarges it with the element. In the page's, on a
  * button zoomed by a twentieth, it was drawn that much further from the button's start than the
- * pointer was: 29px on one 600px wide.
+ * pointer was: 29px on one 600px wide. And how wide and tall it is, under the names `src/play.ts`
+ * hands them over by, since a turn is seen from as far off as the side it turns is long, and a sheet
+ * cannot measure.
  */
 function write(element: HTMLElement, { box, width, height, near }: Measured): void {
     element.style.setProperty(`${kinds.animated}pointer-near`, String(near));
@@ -270,6 +272,8 @@ function write(element: HTMLElement, { box, width, height, near }: Measured): vo
         `${kinds.animated}pointer-y`,
         `${String((y - box.top) * (height / box.height))}px`,
     );
+    element.style.setProperty(`${kinds.animated}width`, `${String(width)}px`);
+    element.style.setProperty(`${kinds.animated}height`, `${String(height)}px`);
 }
 
 /**

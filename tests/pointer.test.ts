@@ -193,6 +193,11 @@ function handed(control: HTMLElement): readonly string[] {
     );
 }
 
+/** How wide and tall the engine has told the control it is. */
+function size(control: HTMLElement): readonly string[] {
+    return ['width', 'height'].map((side) => control.style.getPropertyValue(`--ui-fx-${side}`));
+}
+
 /** What a control the engine has never written holds. */
 const nothing = ['', '', '', '', ''];
 
@@ -236,6 +241,18 @@ describe('the pointer engine', () => {
         await frame();
 
         expect(handed(control)).toEqual(['1', '-0.4', '0', '30px', '20px']);
+    });
+
+    it('hands a control its own size, however large it is drawn', async () => {
+        const control = await mount();
+
+        expect(size(control), 'before the pointer is near').toEqual(['', '']);
+
+        control.style.scale = '2 1.5';
+        move(control, 60, 30);
+        await frame();
+
+        expect(size(control)).toEqual(['100px', '40px']);
     });
 
     it('follows the pointer as it nears the control, before it has come over it', async () => {

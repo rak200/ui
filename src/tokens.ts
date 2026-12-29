@@ -132,6 +132,11 @@ export const tokens = [
     // 0004.
     '--ui-duration-loop',
     '--ui-iteration-settle',
+    // How many rounds a loop runs that goes on for as long as its moment does: without end, arriving
+    // with what a button loops while the pointer rests on it, which the reader stops by moving the
+    // pointer away. A token because the collapse takes a loop by its count, and one written on a
+    // component would be out of its reach.
+    '--ui-iteration-loop',
     // The step the card's lean arrives with: a movement that follows the pointer, caught up with
     // it in half a state's time, since it is moved again every frame the pointer moves and a
     // longer step leaves it trailing — RFC 0004's prototypes declared it beside the four. Under
@@ -467,6 +472,8 @@ export const defaults: Readonly<Record<Token, string>> = {
     // Four rounds: a focus can rest for minutes, and four of the loop's period stay inside the
     // five seconds WCAG 2.2.2 lets motion run before a reader must be able to stop it.
     '--ui-iteration-settle': '4',
+    // Without end: what holds it is the pointer resting there, and what stops it is its leaving.
+    '--ui-iteration-loop': 'infinite',
     // 75ms, the prototypes' step for a movement that follows the pointer, and the review's.
     '--ui-duration-50': '75ms',
     // 200ms, the prototypes' step for a dialog's effects, and the review's.

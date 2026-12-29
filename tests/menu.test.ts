@@ -365,13 +365,13 @@ describe('ui-menu', () => {
         await open(menu(host));
 
         expect(getComputedStyle(panel(menu(host))).zIndex).toBe('auto');
-        // The one z-index the sheet names is the trigger's layer under its label: -1, inside the
-        // trigger's own stacking context, which lifts nothing over the page.
+        // The two the sheet names are the trigger's layers under its label: -1, inside the trigger's
+        // own stacking context, which lifts nothing over the page.
         expect(
             String((customElements.get('ui-menu') as unknown as { styles: unknown }).styles).match(
                 /z-index:[^;]+/g,
             ),
-        ).toEqual(['z-index: -1']);
+        ).toEqual(['z-index: -1', 'z-index: -1']);
     });
 
     it('is accessible, closed and open', async () => {
@@ -4221,6 +4221,7 @@ describe("the button's effects, which the trigger answers as a secondary button 
             own.boxShadow,
             own.translate,
             own.scale,
+            own.transform,
             own.backdropFilter,
             own.animationName,
             own.isolation,
@@ -4242,14 +4243,39 @@ describe("the button's effects, which the trigger answers as a secondary button 
             throw new Error('the control rendered no layer for its edge');
         }
 
-        const { content, backgroundImage, backgroundSize } = getComputedStyle(edge, '::before');
+        const { content, opacity, backgroundImage, backgroundSize } = getComputedStyle(
+            edge,
+            '::before',
+        );
         const { translate, scale, clipPath } = getComputedStyle(span);
+        const under = getComputedStyle(edge, '::after');
 
-        return [content, backgroundImage, backgroundSize, translate, scale, clipPath];
+        return [
+            content,
+            opacity,
+            backgroundImage,
+            backgroundSize,
+            translate,
+            scale,
+            clipPath,
+            under.content,
+            under.backgroundImage,
+            under.boxShadow,
+        ];
     }
 
     /** What a control's effects paint at rest, under the pointer, at the focus and pressed. */
     async function states(target: HTMLElement): Promise<readonly (readonly string[])[]> {
+        // What loops is held at one place of its round, so both controls are read there: a hue goes
+        // on turning between two reads, and a button that breathes is never still enough for the
+        // driver to bring the pointer to it.
+        for (const animation of target.getAnimations({ subtree: true })) {
+            if (animation instanceof CSSAnimation) {
+                animation.pause();
+                animation.currentTime = 400;
+            }
+        }
+
         const rest = painted(target);
 
         await userEvent.hover(target);
@@ -4327,6 +4353,24 @@ describe("the button's effects, which the trigger answers as a secondary button 
                 'hover-shadow': 'halo',
                 'hover-border': 'sweep',
                 'press-move': 'squish',
+            },
+        ],
+        [
+            'what the pointer keeps going',
+            {
+                'hover-fill': 'flood',
+                'hover-move': 'magnetic',
+                'hover-shadow': 'neon',
+                'hover-border': 'rainbow',
+            },
+        ],
+        [
+            'the rest of that',
+            {
+                'hover-fill': 'shimmer',
+                'hover-move': 'breathe',
+                'hover-shadow': 'breathe',
+                'hover-border': 'comet',
             },
         ],
     ])('draws the trigger as a secondary button, under %s', async (_whose, choices) => {
