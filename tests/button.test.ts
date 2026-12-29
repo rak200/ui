@@ -2541,9 +2541,14 @@ describe("the effects the default theme's taste names", () => {
         ['hover-shadow', 'halo'],
         ['hover-shadow', 'glow'],
         ['hover-shadow', 'inner'],
+        ['focus-fill', 'blur'],
         ['focus-shadow', 'raise'],
+        ['focus-shadow', 'sink'],
+        ['focus-shadow', 'halo'],
+        ['focus-shadow', 'glow'],
         ['focus-shadow', 'inner'],
         ['focus-move', 'lift'],
+        ['focus-move', 'zoom'],
         ['press-move', 'squish'],
         ['press-move', 'spring'],
         ['press-shadow', 'raise'],
@@ -2882,6 +2887,33 @@ describe("the effects Matrix's taste names", () => {
     );
 
     it.each(variants)(
+        'tints a %s button at the focus as the pointer tints it, over the pointer',
+        async (variant, markup) => {
+            const element = await still(markup);
+            colours(element);
+            choose(element, { 'hover-fill': 'tint' });
+
+            await userEvent.hover(inner(element));
+
+            const hovered = background(element);
+
+            await away();
+            choose(element, { 'hover-fill': 'none', 'focus-fill': 'tint' });
+
+            expect(background(element), 'at rest').toBe(painted[variant].rest);
+
+            await userEvent.tab();
+
+            expect(background(element), 'at the focus').toBe(hovered);
+            expect(hovered, 'a tint at all').not.toBe(painted[variant].rest);
+
+            await userEvent.hover(inner(element));
+
+            expect(background(element), 'the pointer resting on it').toBe(hovered);
+        },
+    );
+
+    it.each(variants)(
         'keeps a press on a %s button its own colour, over the pointer and the focus',
         async (variant, markup) => {
             const element = await still(markup);
@@ -2972,6 +3004,29 @@ describe("the effects Matrix's taste names", () => {
                 }
             },
         );
+
+        it.each(variants)(
+            'leaves a %s button the tint the focus gave it under the press',
+            async (variant, markup) => {
+                const element = await still(markup);
+                colours(element);
+                choose(element, { 'focus-fill': 'tint', 'press-fill': fill });
+
+                await userEvent.tab();
+
+                const focused = background(element);
+
+                await space(true);
+
+                try {
+                    expect(inner(element).matches(':active'), 'pressed by Space').toBe(true);
+                    expect(background(element)).toBe(focused);
+                    expect(focused, 'a tint at all').not.toBe(painted[variant].rest);
+                } finally {
+                    await space(false);
+                }
+            },
+        );
     });
 
     it('glows under the pointer, a light of the accent round its boundary', async () => {
@@ -3020,7 +3075,7 @@ describe("the effects Matrix's taste names", () => {
         },
     );
 
-    it.each(['none', 'raise', 'burst', 'inner'])(
+    it.each(['none', 'raise', 'sink', 'halo', 'glow', 'inner', 'burst'])(
         "keeps the theme's resting glow at the focus where the focus's shadow is %s",
         async (effect) => {
             const element = await still();
@@ -3042,6 +3097,22 @@ describe("the effects Matrix's taste names", () => {
         await userEvent.hover(inner(element));
 
         expect(lit(element)).toBe('rgb(1, 2, 3) 0px 0px 0px 2px');
+    });
+
+    it('lights that glow at the focus alone where its shadow is the highlight, and lets it go', async () => {
+        const element = await still();
+        glowing(element);
+        choose(element, { 'focus-shadow': 'highlight' });
+
+        expect(lit(element), 'at rest').toBe('rgb(1, 2, 3) 0px 0px 0px 1px');
+
+        await userEvent.tab();
+
+        expect(lit(element), 'at the focus').toBe('rgb(1, 2, 3) 0px 0px 0px 2px');
+
+        inner(element).blur();
+
+        expect(lit(element), 'once it has gone').toBe('rgb(1, 2, 3) 0px 0px 0px 1px');
     });
 
     /** How long `playing` takes, in milliseconds, and the curve it takes it on. */
@@ -4146,10 +4217,11 @@ describe("the effects Glass's taste names", () => {
  * its own tests say how.
  */
 /**
- * What holds while the pointer rests on a button and goes as it leaves, beyond what a theme's taste
- * names, which the tests above pin. Read with the time taken out, so a read is where an effect lands.
+ * What holds while the pointer rests on a button, or the focus stays there, and goes as it leaves,
+ * beyond what a theme's taste names, which the tests above pin. Read with the time taken out, so a
+ * read is where an effect lands.
  */
-describe('the effects held while the pointer rests', () => {
+describe('the effects held while the pointer rests, or the focus stays', () => {
     /** The time taken out, and the colours and the glass each effect draws in, each its own. */
     const own = {
         '--ui-duration-state': '0s',
@@ -4194,15 +4266,18 @@ describe('the effects held while the pointer rests', () => {
         return found;
     }
 
-    /** The layer a line on the edge is drawn on. */
-    function line(element: UiButton): CSSStyleDeclaration {
-        return getComputedStyle(piece(element, '.edge'), '::before');
+    /** The layers a line on the edge is drawn on: the pointer's, and the focus's. */
+    type Layer = '.edge' | '.focal';
+
+    /** The layer a line on the edge is drawn on, the pointer's unless another is named. */
+    function line(element: UiButton, layer: Layer = '.edge'): CSSStyleDeclaration {
+        return getComputedStyle(piece(element, layer), '::before');
     }
 
-    /** What these effects draw a button with, as it is now. */
-    function picture(element: UiButton): readonly string[] {
+    /** What these effects draw a button with, as it is now, its line read off `layer`. */
+    function picture(element: UiButton, layer?: Layer): readonly string[] {
         const { boxShadow, translate, scale, backdropFilter } = getComputedStyle(inner(element));
-        const { content, opacity, backgroundImage, backgroundSize } = line(element);
+        const { content, opacity, backgroundImage, backgroundSize } = line(element, layer);
 
         return [
             boxShadow,
@@ -4371,17 +4446,27 @@ describe('the effects held while the pointer rests', () => {
         expect(covered.top, 'as far up').toBeLessThanOrEqual(box.top);
     });
 
-    it.each(['squish', 'spring'])(
-        'answers over what the zoom gained while the %s holds it smaller, and no further',
-        async (effect) => {
+    /** How a button comes to be held larger: the moment, and what brings it there. */
+    const zoomed = [
+        ['hover-move', (element: UiButton) => userEvent.hover(inner(element))],
+        ['focus-move', () => userEvent.tab()],
+    ] as const;
+
+    it.each(
+        zoomed.flatMap(([moment, arrive]) =>
+            ['squish', 'spring'].map((effect) => [moment, effect, arrive] as const),
+        ),
+    )(
+        "answers over what the %s's zoom gained while the %s holds it smaller, and no further",
+        async (moment, effect, arrive) => {
             const style = document.createElement('style');
             style.textContent =
                 'ui-button::part(button) { box-sizing: border-box; width: 300px; height: 100px; margin: 20px; }';
             document.body.append(style);
-            const element = await chosen({ 'hover-move': 'zoom', 'press-move': effect });
+            const element = await chosen({ [moment]: 'zoom', 'press-move': effect });
             const frame = piece(element, '.edge > span');
 
-            await userEvent.hover(inner(element));
+            await arrive(element);
 
             const box = inner(element).getBoundingClientRect();
             const answers = (inset: number): readonly boolean[] =>
@@ -4408,43 +4493,46 @@ describe('the effects held while the pointer rests', () => {
         },
     );
 
-    it('beats from the size the pointer gave it, and goes no smaller between the two', async () => {
-        const element = await chosen(
-            { 'hover-move': 'zoom', 'press-move': 'heartbeat' },
-            undefined,
-            {
-                ...own,
-                '--ui-duration-effect': '10s',
-                '--ui-easing-enter': 'step-start',
-                '--ui-easing-emphasis': 'step-start',
-            },
-        );
+    it.each(zoomed)(
+        'beats from the size the %s gave it, and goes no smaller between the two',
+        async (moment, arrive) => {
+            const element = await chosen(
+                { [moment]: 'zoom', 'press-move': 'heartbeat' },
+                undefined,
+                {
+                    ...own,
+                    '--ui-duration-effect': '10s',
+                    '--ui-easing-enter': 'step-start',
+                    '--ui-easing-emphasis': 'step-start',
+                },
+            );
 
-        await userEvent.hover(inner(element));
-        inner(element).dispatchEvent(
-            new PointerEvent('pointerdown', { bubbles: true, composed: true, button: 0 }),
-        );
+            await arrive(element);
+            inner(element).dispatchEvent(
+                new PointerEvent('pointerdown', { bubbles: true, composed: true, button: 0 }),
+            );
 
-        const beat = inner(element)
-            .getAnimations()
-            .find((animation) => (animation as CSSAnimation).animationName === 'ui-heartbeat');
+            const beat = inner(element)
+                .getAnimations()
+                .find((animation) => (animation as CSSAnimation).animationName === 'ui-heartbeat');
 
-        beat?.pause();
+            beat?.pause();
 
-        for (const [part, size] of [
-            [0, '1.05'],
-            [0.14, '1.24'],
-            [0.28, '1.05'],
-            [0.42, '1.18'],
-            [0.7, '1.05'],
-        ] as const) {
-            if (beat !== undefined) {
-                beat.currentTime = part * 15000;
+            for (const [part, size] of [
+                [0, '1.05'],
+                [0.14, '1.24'],
+                [0.28, '1.05'],
+                [0.42, '1.18'],
+                [0.7, '1.05'],
+            ] as const) {
+                if (beat !== undefined) {
+                    beat.currentTime = part * 15000;
+                }
+
+                expect(getComputedStyle(inner(element)).scale, String(part)).toBe(size);
             }
-
-            expect(getComputedStyle(inner(element)).scale, String(part)).toBe(size);
-        }
-    });
+        },
+    );
 
     it('blurs the page behind it through the glass a theme gives, and takes no colour', async () => {
         const element = await chosen({ 'hover-fill': 'blur' });
@@ -4576,48 +4664,302 @@ describe('the effects held while the pointer rests', () => {
         },
     );
 
-    it.each([
-        ['trace', '--ui-fx-trace', '0.3s', 'cubic-bezier(0.3, 0, 1, 1)'],
-        ['underline', 'background-size', '0.1s', 'cubic-bezier(0.2, 0, 1, 1)'],
-        ['sweep', 'background-size', '0.1s', 'cubic-bezier(0.2, 0, 1, 1)'],
-    ])('draws the %s over a time and a curve of its own', async (effect, moves, time, curve) => {
-        const element = await chosen({ 'hover-border': effect }, undefined, {
-            '--ui-duration-state': '7ms',
-            '--ui-duration-effect': '100ms',
-            '--ui-duration-flourish': '200ms',
-            '--ui-easing-state': 'cubic-bezier(0.1, 0, 1, 1)',
-            '--ui-easing-enter': 'cubic-bezier(0.2, 0, 1, 1)',
-            '--ui-easing-move': 'cubic-bezier(0.3, 0, 1, 1)',
-        });
-        const layer = line(element);
+    /** Each moment that draws a line on the edge, the layer it draws it on, and what brings it. */
+    const drawing = [
+        ['hover-border', '.edge', (element: UiButton) => userEvent.hover(inner(element))],
+        ['focus-border', '.focal', () => userEvent.tab()],
+    ] as const;
 
-        expect([
-            layer.transitionProperty,
-            layer.transitionDuration,
-            layer.transitionTimingFunction,
-        ]).toEqual([moves, time, curve]);
-    });
+    it.each(
+        drawing.flatMap(([moment, layer]) =>
+            (
+                [
+                    ['trace', '--ui-fx-trace', '0.3s', 'cubic-bezier(0.3, 0, 1, 1)'],
+                    ['underline', 'background-size', '0.1s', 'cubic-bezier(0.2, 0, 1, 1)'],
+                    ['sweep', 'background-size', '0.1s', 'cubic-bezier(0.2, 0, 1, 1)'],
+                ] as const
+            ).map(([effect, ...timing]) => [moment, effect, layer, timing] as const),
+        ),
+    )(
+        "draws the %s's %s over a time and a curve of its own",
+        async (moment, effect, where, timing) => {
+            const element = await chosen({ [moment]: effect }, undefined, {
+                '--ui-duration-state': '7ms',
+                '--ui-duration-effect': '100ms',
+                '--ui-duration-flourish': '200ms',
+                '--ui-easing-state': 'cubic-bezier(0.1, 0, 1, 1)',
+                '--ui-easing-enter': 'cubic-bezier(0.2, 0, 1, 1)',
+                '--ui-easing-move': 'cubic-bezier(0.3, 0, 1, 1)',
+            });
+            const layer = line(element, where);
 
-    it.each(['trace', 'underline', 'sweep'])(
-        'draws the %s in no forced colours, where the platform keeps no picture of a colour',
-        async (effect) => {
-            const element = await chosen({ 'hover-border': effect });
+            expect([
+                layer.transitionProperty,
+                layer.transitionDuration,
+                layer.transitionTimingFunction,
+            ]).toEqual(timing);
+        },
+    );
 
-            await userEvent.hover(inner(element));
+    it.each(
+        drawing.flatMap(([moment, layer, arrive]) =>
+            ['trace', 'underline', 'sweep'].map(
+                (effect) => [moment, effect, layer, arrive] as const,
+            ),
+        ),
+    )(
+        "draws the %s's %s in no forced colours, where the platform keeps no picture of a colour",
+        async (moment, effect, where, arrive) => {
+            const element = await chosen({ [moment]: effect });
 
-            expect(line(element).backgroundImage).not.toBe('none');
+            await arrive(element);
+
+            expect(line(element, where).backgroundImage).not.toBe('none');
 
             await cdp().send('Emulation.setEmulatedMedia', {
                 features: [{ name: 'forced-colors', value: 'active' }],
             });
 
             try {
-                expect(line(element).backgroundImage).toBe('none');
+                expect(line(element, where).backgroundImage).toBe('none');
             } finally {
                 await cdp().send('Emulation.setEmulatedMedia', { features: [] });
             }
         },
     );
+
+    /** What the focus holds: each drawn as the pointer draws the effect of that name. */
+    describe('and what the focus holds', () => {
+        const stays = [
+            ['move', 'lift'],
+            ['move', 'zoom'],
+            ['fill', 'blur'],
+            ['shadow', 'raise'],
+            ['shadow', 'sink'],
+            ['shadow', 'halo'],
+            ['shadow', 'glow'],
+            ['shadow', 'inner'],
+            ['border', 'accent'],
+            ['border', 'trace'],
+            ['border', 'underline'],
+            ['border', 'sweep'],
+        ] as const;
+
+        it.each(stays)(
+            'holds the %s %s as the pointer does, and lets it go',
+            async (part, effect) => {
+                const other = await chosen({ [`hover-${part}`]: effect });
+
+                await userEvent.hover(inner(other));
+
+                const hovered = picture(other);
+
+                await away();
+                other.remove();
+
+                const element = await chosen({ [`focus-${part}`]: effect });
+                const rest = picture(element, '.focal');
+
+                expect(hovered, 'something to see').not.toEqual(rest);
+
+                await userEvent.tab();
+
+                expect(picture(element, '.focal'), 'at the focus').toEqual(hovered);
+
+                await userEvent.hover(inner(element));
+
+                expect(picture(element, '.focal'), 'the pointer resting on it').toEqual(hovered);
+
+                inner(element).blur();
+
+                expect(picture(element, '.focal'), 'under the pointer alone').toEqual(rest);
+            },
+        );
+
+        it.each(stays)(
+            'draws the %s %s on no button the page marks aria-disabled',
+            async (part, effect) => {
+                const element = await chosen(
+                    { [`focus-${part}`]: effect },
+                    '<ui-button variant="secondary" aria-disabled="true">Cancel</ui-button>',
+                );
+                const rest = picture(element, '.focal');
+
+                await userEvent.tab();
+
+                expect(inner(element).matches(':focus-visible'), 'reached').toBe(true);
+                expect(picture(element, '.focal')).toEqual(rest);
+            },
+        );
+
+        it.each([
+            ['underline', 'ltr', '50% 100%'],
+            ['underline', 'rtl', '50% 100%'],
+            ['sweep', 'ltr', '0px 100%'],
+            ['sweep', 'rtl', '100% 100%'],
+        ])(
+            "draws the %s along a button's foot, in a page that reads %s from there",
+            async (effect, direction, from) => {
+                const element = await chosen(
+                    { 'focus-border': effect },
+                    `<ui-button variant="secondary" dir="${direction}">Cancel</ui-button>`,
+                );
+                const layer = line(element, '.focal');
+
+                await userEvent.tab();
+
+                expect([layer.backgroundPosition, layer.backgroundRepeat]).toEqual([
+                    from,
+                    'no-repeat',
+                ]);
+            },
+        );
+
+        it("cuts its line to the band on the edge, as it cuts the pointer's", async () => {
+            const element = await chosen({ 'hover-border': 'underline', 'focus-border': 'trace' });
+            const band = (layer: Layer): readonly string[] => {
+                const { inset, padding, borderRadius, maskImage, maskComposite, pointerEvents } =
+                    line(element, layer);
+
+                return [inset, padding, borderRadius, maskImage, maskComposite, pointerEvents];
+            };
+
+            expect(band('.focal')).toEqual(band('.edge'));
+            expect(line(element, '.focal').maskImage, 'cut at all').not.toBe('none');
+        });
+
+        /** Each line, and what draws it. */
+        const drawn = [
+            ['trace', '--ui-fx-trace'],
+            ['underline', 'background-size'],
+            ['sweep', 'background-size'],
+        ] as const;
+
+        /** Gives the lines a time to be drawn in, once the button is as a test wants it. */
+        function slowly(element: UiButton): void {
+            element.style.setProperty('--ui-duration-effect', '10s');
+            element.style.setProperty('--ui-duration-flourish', '10s');
+        }
+
+        /** What is on its way on one of the two layers. */
+        function going(element: UiButton, layer: Layer): readonly string[] {
+            return piece(element, layer)
+                .getAnimations({ subtree: true })
+                .filter((animation) => animation instanceof CSSTransition)
+                .map(({ transitionProperty }) => transitionProperty);
+        }
+
+        it.each(drawn)(
+            'undraws the %s as the focus leaves, whatever the pointer draws on the edge',
+            async (effect, moves) => {
+                const element = await chosen({ 'hover-border': 'edge', 'focus-border': effect });
+
+                await userEvent.tab();
+
+                const held = picture(element, '.focal');
+
+                slowly(element);
+                inner(element).blur();
+
+                expect(going(element, '.focal'), 'on its way back').toEqual([moves]);
+                expect(picture(element, '.focal'), 'from where it was').toEqual(held);
+            },
+        );
+
+        it.each(drawn)(
+            'draws the %s once where the pointer chose it too, and holds it from one to the other',
+            async (effect, moves) => {
+                const element = await chosen({ 'hover-border': effect, 'focus-border': effect });
+                const rest = picture(element);
+
+                await userEvent.hover(inner(element));
+
+                const held = picture(element);
+
+                expect(held, 'drawn').not.toEqual(rest);
+
+                slowly(element);
+                await userEvent.tab();
+
+                expect(picture(element), 'the focus on it').toEqual(held);
+                expect(going(element, '.edge'), 'nothing drawn again').toEqual([]);
+                expect(line(element, '.focal').content, 'nor twice').toBe('none');
+
+                await away();
+
+                expect(picture(element), 'the focus alone').toEqual(held);
+                expect(going(element, '.edge'), 'and nothing undrawn').toEqual([]);
+
+                inner(element).blur();
+
+                expect(going(element, '.edge'), 'until both have gone').toEqual([moves]);
+            },
+        );
+
+        it("draws its line as the pointer's other one is undrawn", async () => {
+            const element = await chosen({ 'hover-border': 'underline', 'focus-border': 'sweep' });
+            const lengths = (): readonly string[] =>
+                (['.edge', '.focal'] as const).map((layer) => line(element, layer).backgroundSize);
+
+            await userEvent.hover(inner(element));
+
+            expect(lengths(), 'under the pointer').toEqual(['100% 2px', '0px 2px']);
+
+            await userEvent.tab();
+
+            expect(lengths(), 'at the focus').toEqual(['0px 2px', '100% 2px']);
+        });
+
+        /** Gives a theme's edge under the pointer a colour of its own. */
+        const edged = { ...own, '--ui-color-border-button-hover': 'rgb(4, 5, 6)' } as const;
+
+        /** The colour of the button's edge. */
+        function edge(element: UiButton): string {
+            return getComputedStyle(inner(element), '::after').borderTopColor;
+        }
+
+        it.each(['none', 'trace', 'underline', 'sweep', 'pulse', 'explode', 'shockwave', 'bloom'])(
+            "puts the edge a theme gives the pointer aside at the focus where the focus's is %s",
+            async (effect) => {
+                const element = await chosen({ 'focus-border': effect }, undefined, edged);
+
+                await userEvent.tab();
+                await userEvent.hover(inner(element));
+
+                expect(edge(element)).toBe('rgb(1, 2, 3)');
+            },
+        );
+
+        it("leaves that edge the pointer's where nobody chose, and holds it as the highlight", async () => {
+            const element = await chosen({}, undefined, edged);
+
+            await userEvent.tab();
+
+            expect(edge(element), 'the focus alone').toBe('rgb(1, 2, 3)');
+
+            await userEvent.hover(inner(element));
+
+            expect(edge(element), 'the pointer on it').toBe('rgb(4, 5, 6)');
+
+            await away();
+            element.style.setProperty('--ui-motion-focus-border', 'highlight');
+
+            expect(edge(element), 'the highlight').toBe('rgb(4, 5, 6)');
+
+            inner(element).blur();
+
+            expect(edge(element), 'once it has gone').toBe('rgb(1, 2, 3)');
+        });
+
+        it('holds the accent over the edge a theme gives the pointer', async () => {
+            const element = await chosen({ 'focus-border': 'accent' }, undefined, edged);
+
+            await userEvent.tab();
+            await userEvent.hover(inner(element));
+
+            expect(edge(element)).toBe(colour(lines[1][1]));
+        });
+    });
 
     /**
      * What goes on for as long as the pointer rests there, or follows it while it is near. What loops

@@ -870,3 +870,4 @@ entrances take their direction from `data-side`, so retiring it touches both.
 | 5    | [#621](https://github.com/rak200/ui/pull/621) | the pointer resting on a button: ten effects held for as long, four of them on its edge |
 | 5    | [#622](https://github.com/rak200/ui/pull/622) | the pointer keeping a button going: ten that loop, flood it, or draw it to the pointer  |
 | 5    | [#623](https://github.com/rak200/ui/pull/623) | the focus arriving on a button: eleven effects it plays once, from a beat to a bloom    |
+| 5    | [#624](https://github.com/rak200/ui/pull/624) | the focus staying on a button: twelve effects held for as long, its line a layer apart  |

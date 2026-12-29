@@ -4234,12 +4234,16 @@ describe("the button's effects, which the trigger answers as a secondary button 
         ];
     }
 
-    /** What they paint on the layer its edge is drawn on, and where the span it answers over is. */
+    /**
+     * What they paint on the layer its edge is drawn on and on the one the focus draws its line on, and
+     * where the span it answers over is.
+     */
     function layered(target: HTMLElement): readonly string[] {
         const edge = target.querySelector('.edge');
         const span = target.querySelector('.edge > span');
+        const focal = target.querySelector('.focal');
 
-        if (edge === null || span === null) {
+        if (edge === null || span === null || focal === null) {
             throw new Error('the control rendered no layer for its edge');
         }
 
@@ -4249,8 +4253,12 @@ describe("the button's effects, which the trigger answers as a secondary button 
         );
         const { translate, scale, clipPath } = getComputedStyle(span);
         const under = getComputedStyle(edge, '::after');
+        const over = getComputedStyle(focal, '::before');
 
         return [
+            over.content,
+            over.backgroundImage,
+            over.backgroundSize,
             content,
             opacity,
             backgroundImage,
@@ -4371,6 +4379,24 @@ describe("the button's effects, which the trigger answers as a secondary button 
                 'hover-move': 'breathe',
                 'hover-shadow': 'breathe',
                 'hover-border': 'comet',
+            },
+        ],
+        [
+            'what holds while the focus stays',
+            {
+                'focus-fill': 'blur',
+                'focus-move': 'zoom',
+                'focus-shadow': 'halo',
+                'focus-border': 'trace',
+            },
+        ],
+        [
+            'the rest of it, and the line the pointer drew',
+            {
+                'hover-border': 'sweep',
+                'focus-fill': 'tint',
+                'focus-shadow': 'highlight',
+                'focus-border': 'sweep',
             },
         ],
     ])('draws the trigger as a secondary button, under %s', async (_whose, choices) => {
@@ -4630,13 +4656,19 @@ describe("the button's effects, which the trigger answers as a secondary button 
         expect(getComputedStyle(control(host)).translate).toBe(translate);
     });
 
-    it('draws the band on a span of the trigger a reader is not told of, as the caret is', async () => {
-        const host = await mount(fixture);
-        const edge = inner(menu(host), '.edge');
+    it.each([
+        ["the pointer's band", '.edge'],
+        ["the focus's line", '.focal'],
+    ])(
+        'draws %s on a span of the trigger a reader is not told of, as the caret is',
+        async (_which, selector) => {
+            const host = await mount(fixture);
+            const layer = inner(menu(host), selector);
 
-        expect(edge.parentElement, 'in the trigger').toBe(trigger(menu(host)));
-        expect(edge.getAttribute('aria-hidden')).toBe('true');
-    });
+            expect(layer.parentElement, 'in the trigger').toBe(trigger(menu(host)));
+            expect(layer.getAttribute('aria-hidden')).toBe('true');
+        },
+    );
 
     it('goes on answering over its box at rest while a press holds the trigger smaller', async () => {
         const host = await chosen(fixture, { 'press-move': 'spring' }, stilled);
