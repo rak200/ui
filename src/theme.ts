@@ -360,9 +360,10 @@ export const glass: Theme = {
             // the change a reader sees: a translucent fill's own hover barely moves.
             '--ui-color-border-button': 'rgb(255 255 255 / 0.45)',
             '--ui-color-border-button-hover': '#000000',
-            // The glass's highlight along the top, and a shorter drop than a raised surface's.
-            '--ui-elevation-button':
-                'inset 0 1px 0 light-dark(rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.2)), 0 1px 3px light-dark(rgb(0 0 0 / 0.08), rgb(0 0 0 / 0.33))',
+            // A shorter drop than a raised surface's, and no highlight along the top: a button's
+            // lift is drawn inside its edge, not over it as a card's is, so the highlight was a
+            // second line under the first and the top read as twice as thick as the sides.
+            '--ui-elevation-button': '0 1px 3px light-dark(rgb(0 0 0 / 0.08), rgb(0 0 0 / 0.33))',
         },
         dark: {
             '--ui-color-surface-raised': 'rgb(0 0 0 / 0.2)',

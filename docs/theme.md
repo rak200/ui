@@ -167,7 +167,7 @@ the tip, the dialog, the open menu and a select's drawn list.
 | the choice made in a select's list | the accent at 0.112 under the text, 0.192 under the pointer | the same                               |
 | a button's edge                    | white at 0.45                                               | white at 0.16                          |
 | under the pointer                  | the text                                                    | the same                               |
-| a button's lift                    | a highlight along the top, white at 0.60, and a short drop  | white at 0.20, the drop darker         |
+| a button's lift                    | a short drop, and no highlight                              | the drop darker                        |
 
 **The glass is the scheme's pole at an opacity**, white in the light scheme and black in the dark —
 black rather than the dark surface, because at the same opacity it takes a lighter page. The surface

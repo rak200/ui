@@ -671,29 +671,26 @@ describe("glass's filled controls, as the browser renders them", () => {
     );
 
     it.each([
-        [
-            'light',
-            'rgba(255, 255, 255, 0.6) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.08) 0px 1px 3px 0px',
-        ],
-        [
-            'dark',
-            'rgba(255, 255, 255, 0.2) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.33) 0px 1px 3px 0px',
-        ],
-    ] as const)('lifts a button with a highlight and a short drop, in %s', (scheme, lift) => {
-        const style = document.createElement('style');
-        style.textContent = tokenStyleSheet() + themeStyleSheet(glass);
+        ['light', 'rgba(0, 0, 0, 0.08) 0px 1px 3px 0px'],
+        ['dark', 'rgba(0, 0, 0, 0.33) 0px 1px 3px 0px'],
+    ] as const)(
+        'lifts a button with a short drop alone, in %s, so its edge is one line all round',
+        (scheme, lift) => {
+            const style = document.createElement('style');
+            style.textContent = tokenStyleSheet() + themeStyleSheet(glass);
 
-        const host = document.createElement('div');
-        host.dataset['uiTheme'] = glass.name;
-        host.style.colorScheme = scheme;
+            const host = document.createElement('div');
+            host.dataset['uiTheme'] = glass.name;
+            host.style.colorScheme = scheme;
 
-        const probe = document.createElement('div');
-        probe.style.boxShadow = String(reference('--ui-elevation-button'));
-        host.append(probe);
-        document.body.append(style, host);
+            const probe = document.createElement('div');
+            probe.style.boxShadow = String(reference('--ui-elevation-button'));
+            host.append(probe);
+            document.body.append(style, host);
 
-        expect(getComputedStyle(probe).boxShadow).toBe(lift);
-    });
+            expect(getComputedStyle(probe).boxShadow).toBe(lift);
+        },
+    );
 
     it('fills them opaque, and the button as the accent is, when the reader asks for less transparency', async () => {
         await cdp().send('Emulation.setEmulatedMedia', {

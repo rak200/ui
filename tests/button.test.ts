@@ -4369,9 +4369,9 @@ describe("the effects Glass's taste names", () => {
 
         await userEvent.tab();
 
-        // Its line over the light Glass draws along the top, which took it away there from under it.
+        // Over the lift Glass gives a button, which stays under it.
         expect(within(element), 'a light inside').toMatch(
-            / 0px 0px 0px 1px inset, .+ 0px 0px 12px 2px inset, rgba\(255, 255, 255, 0\.6\) 0px 1px 0px 0px inset, /,
+            / 0px 0px 0px 1px inset, .+ 0px 0px 12px 2px inset, rgba\(0, 0, 0, 0\.08\) 0px 1px 3px 0px$/,
         );
         expect(moved(element)[1], 'no lift').toBe('none');
 

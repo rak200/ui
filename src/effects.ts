@@ -1997,7 +1997,7 @@ export function buttonEffects(
 
         /* inner: the light the pointer or the focus holds inside the boundary, on the edge's layer,
            over what lights the fill and over the lift a theme gives the button. On the button's own box
-           it lay under both: the light Glass draws along a button's top took the line away there, and
+           it lay under both: a light a theme's lift draws along the top took the line away there, and
            the flood hid the whole of it. Its place rests on inset shadows, so beside a lift it comes in
            rather than jumping, on the effect's time; and a press whose shadow takes its place takes it
            at once. */
