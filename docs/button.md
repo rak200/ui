@@ -172,7 +172,8 @@ pressed, and a primary's in the selected names while it is — `--ui-color-selec
 names [a select's chosen option](select.md#the-list-where-the-engine-hands-it-to-the-page) is drawn
 in. A primary's fill is the accent those names are too, so a primary toggle would look the same
 pressed or not. In forced colours a pressed toggle names the system's `Highlight` and
-`HighlightText`, which the mode keeps, as a checked box does.
+`HighlightText`, which the mode keeps, as a checked box does, and its focus ring is in `CanvasText`,
+the page's own.
 
 Both are reflected, so either can be selected on in CSS.
 

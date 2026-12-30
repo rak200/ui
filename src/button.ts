@@ -301,6 +301,14 @@ export class UiButton extends LitElement {
                     background: Highlight !important;
                     color: HighlightText !important;
                 }
+
+                /* And their ring in the page's text. The mode takes a ring's own colour away, and
+                   Firefox then draws it in the button's, which on these two is the highlight's
+                   text: the page's own colour, or near it, so the ring was not seen. */
+                :is(button, a)[aria-pressed='true']:focus-visible,
+                :is(button, a)[aria-current]:not([aria-current='false']):focus-visible {
+                    outline-color: CanvasText;
+                }
             }
 
             /* A control's fill, as a field's: a theme may let the page through it. */

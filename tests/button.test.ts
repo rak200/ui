@@ -726,6 +726,53 @@ describe('a toggle', () => {
             await cdp().send('Emulation.setEmulatedMedia', { features: [] });
         }
     });
+
+    it("rings what the highlight fills in the page's text, in forced colours, whose own ring may not show there", async () => {
+        await cdp().send('Emulation.setEmulatedMedia', {
+            features: [{ name: 'forced-colors', value: 'active' }],
+        });
+
+        try {
+            const reference = document.createElement('div');
+            reference.style.color = 'CanvasText';
+            document.body.append(reference);
+
+            const text = getComputedStyle(reference).color;
+            const ring = async (markup: string): Promise<readonly string[]> => {
+                const element = await mount(markup);
+                const control = element.shadowRoot?.querySelector<HTMLElement>('a, button');
+
+                control?.focus({ focusVisible: true });
+
+                const { outlineStyle, outlineWidth, outlineColor } = getComputedStyle(
+                    control ?? element,
+                );
+
+                return [outlineStyle, outlineWidth, outlineColor];
+            };
+
+            for (const markup of [
+                '<ui-button toggle pressed>Bold</ui-button>',
+                '<ui-button current="page">Home</ui-button>',
+                '<ui-button href="#x" current="page">Home</ui-button>',
+            ]) {
+                expect(await ring(markup), markup).toEqual(['solid', '2px', text]);
+            }
+
+            const plain = await ring('<ui-button>Save</ui-button>');
+
+            expect(plain[2], 'or this reads nothing').not.toBe(text);
+
+            for (const markup of [
+                '<ui-button toggle>Bold</ui-button>',
+                '<ui-button current="false">Home</ui-button>',
+            ]) {
+                expect(await ring(markup), markup).toEqual(plain);
+            }
+        } finally {
+            await cdp().send('Emulation.setEmulatedMedia', { features: [] });
+        }
+    });
 });
 
 /** A button the page marks aria-disabled: drawn and refused as a disabled one, still reached. */
