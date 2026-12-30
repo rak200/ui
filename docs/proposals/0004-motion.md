@@ -383,9 +383,10 @@ lists what its component leaves out and why. The Decision below takes it as the 
   movements are two properties of its host's one list, since one written over the other played the
   entrance again, and so are a toast's, whose movements go on its transform, which no entrance
   starts from.
-- **At the focus, the pointer's lights start from the middle**: the edge is lit as a pointer in the
-  middle would light it, the spotlight is held there, and the flood spreads from there and drains
-  back to it. Every effect of the list is now drawn on every component, or left out there with why.
+- **At the focus, the pointer's lights start from the middle**: the edge is lit from there and the
+  spotlight held there, each stronger than a pointer in the middle would have it, since nothing
+  moves to show it, and the flood spreads from there and drains back to it. Every effect of the list
+  is now drawn on every component, or left out there with why.
 - **The focus wins.** A component the reader can see the focus on, or a card or a toast it is in, is
   drawn as the focus chose, and the pointer resting on it changes nothing, what the component does
   there today included — the button's hover colour, a theme's edge and glow under the pointer, a
@@ -871,3 +872,4 @@ entrances take their direction from `data-side`, so retiring it touches both.
 | 5    | [#622](https://github.com/rak200/ui/pull/622) | the pointer keeping a button going: ten that loop, flood it, or draw it to the pointer  |
 | 5    | [#623](https://github.com/rak200/ui/pull/623) | the focus arriving on a button: eleven effects it plays once, from a beat to a bloom    |
 | 5    | [#624](https://github.com/rak200/ui/pull/624) | the focus staying on a button: twelve effects held for as long, its line a layer apart  |
+| 5    | [#627](https://github.com/rak200/ui/pull/627) | the focus keeping a button going: nine that loop until they settle, or light its middle |

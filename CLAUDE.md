@@ -37,7 +37,7 @@ src/
 ├── dialog.ts        # <ui-dialog> — a modal, and the scroll lock the platform leaves out
 ├── effects.ts       # the effects a component draws — internal, one sheet for each kind of component
 ├── file.ts          # <ui-file> — the platform's file input, and the files it holds, each taken out
-├── flood.ts         # where the flood starts — internal, the point the pointer came in and left by
+├── flood.ts         # where the flood starts — internal, the pointer's way in and out, or the middle
 ├── group.ts         # <ui-button-group> — buttons joined from outside, and a toolbar's one tab stop
 ├── held.ts          # a focus a surface holds — internal, the mark a card's sheet draws its focus from
 ├── icon.ts          # <ui-icon> — the wrapper, and the registry a plain page writes into
@@ -50,7 +50,7 @@ src/
 ├── pagination.ts    # <ui-pagination> — the pages as the library's buttons, and the page asked for
 ├── particles.ts     # what a press throws — internal, a flock flown from the button in the top layer
 ├── passage.ts       # a surface's passage in script — internal, its pieces and its grain, one filter
-├── play.ts          # what plays once — internal, its mark on the button while it runs
+├── play.ts          # what plays once, or loops at the focus — internal, its mark on the button
 ├── pointer.ts       # the pointer engine — internal, where the pointer is for the lights that follow it
 ├── popover.ts       # <ui-popover> — the menu's arrangement round any content, a disclosure or a dialog
 ├── progress.ts      # <ui-progress> and <ui-meter> — the platform's element, and a fill of their own

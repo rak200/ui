@@ -1,11 +1,12 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { landed, play } from '../src/play.js';
+import { landed, play, stay } from '../src/play.js';
 
 /**
  * A control 100px by 40px whose sheet starts an effect at each moment, as a component's hands it
  * over: a turn on the control for a press, longer on its `::after` and longest under it on the
  * `.wave`, a shorter one for the click, one under it for the pointer's arrival and another for the
- * focus's, and a loop that never ends, which no moment started. Each far longer than a test takes, which ends every one itself.
+ * focus's, one on the control and one on its layer for as long as the focus stays, and a loop that
+ * never ends, which no moment started. Each far longer than a test takes, which ends every one itself.
  */
 function mount(time = '240ms'): HTMLButtonElement {
     const style = document.createElement('style');
@@ -16,6 +17,8 @@ function mount(time = '240ms'): HTMLButtonElement {
         @keyframes let-go { from { translate: 10px; } }
         @keyframes come-in { from { filter: blur(1px); } }
         @keyframes seen { from { opacity: 0.5; } }
+        @keyframes grown { from { zoom: 2; } }
+        @keyframes lit { from { outline-width: 9px; } }
         @keyframes busy { to { color: red; } }
         button { animation: busy 1s infinite; }
         button::before { content: ''; animation: busy 1s infinite; }
@@ -24,6 +27,8 @@ function mount(time = '240ms'): HTMLButtonElement {
         button[data-press]::after { animation: swept 30s; }
         .wave[data-press] { position: absolute; animation: thrown 40s; }
         button[data-click] { animation: busy 1s infinite, let-go 10s; }
+        button[data-stay] { animation: busy 1s infinite, grown 12s; }
+        button[data-stay]::after { animation: lit 14s; }
         .wave[data-enter] { position: absolute; animation: come-in 25s; }
         .wave[data-focus] { position: absolute; animation: seen 15s; }
     `;
@@ -35,6 +40,7 @@ function mount(time = '240ms'): HTMLButtonElement {
     control.style.setProperty('--ui-fx-play-focus', time);
     control.style.setProperty('--ui-fx-play-press', time);
     control.style.setProperty('--ui-fx-play-click', time);
+    control.style.setProperty('--ui-fx-play-stay', time);
 
     const round = document.createElement('div');
     round.append(control);
@@ -45,7 +51,7 @@ function mount(time = '240ms'): HTMLButtonElement {
 
 /** The moments the control is marked with, in the order a reader brings them. */
 function marks(control: HTMLElement): readonly string[] {
-    return ['enter', 'focus', 'press', 'click'].filter((moment) =>
+    return ['enter', 'focus', 'press', 'click', 'stay'].filter((moment) =>
         control.hasAttribute(`data-${moment}`),
     );
 }
@@ -240,6 +246,7 @@ describe('play', () => {
         play(control, 'focus');
         play(control, 'press');
         play(control, 'click');
+        stay(control);
 
         expect(marks(control)).toEqual([]);
         expect(waves(control)).toEqual([]);
@@ -252,5 +259,68 @@ describe('play', () => {
         play(control, 'press');
 
         expect(control.hasAttribute('data-press')).toBe(true);
+    });
+});
+
+describe('stay', () => {
+    it('begins what the sheet keeps going while the focus stays, and nothing else', () => {
+        const control = mount();
+
+        stay(control);
+
+        expect(marks(control)).toEqual(['stay']);
+        expect(new Set(playing(control))).toEqual(new Set(['grown', 'lit']));
+        expect(waves(control), 'nothing laid under it').toEqual([]);
+    });
+
+    it('begins it again from its start at the next arrival, on the control and on its layer', () => {
+        const control = mount();
+
+        stay(control);
+
+        const first = [named(control, 'grown'), named(control, 'lit')];
+
+        for (const animation of first) {
+            animation.currentTime = 5000;
+        }
+
+        stay(control);
+
+        for (const [at, name] of ['grown', 'lit'].entries()) {
+            const again = named(control, name);
+
+            expect(again, `another ${name}`).not.toBe(first[at]);
+            expect(again.currentTime, `${name} from its start`).toBe(0);
+            expect(first[at]?.playState, `the first ${name} given up`).toBe('idle');
+        }
+    });
+
+    it('leaves the mark once it has settled, and begins it again from there too', async () => {
+        const control = mount();
+
+        stay(control);
+        await end(named(control, 'grown'));
+        await end(named(control, 'lit'));
+
+        expect(playing(control), 'settled').toEqual([]);
+        expect(marks(control)).toEqual(['stay']);
+
+        stay(control);
+
+        expect(new Set(playing(control)), 'and again').toEqual(new Set(['grown', 'lit']));
+    });
+
+    it('goes on with it while a moment that plays once comes and goes', async () => {
+        const control = mount();
+
+        stay(control);
+
+        const lit = named(control, 'lit');
+
+        play(control, 'focus');
+        await end(named(control, 'seen'));
+
+        expect(marks(control)).toEqual(['stay']);
+        expect(named(control, 'lit'), 'the same one').toBe(lit);
     });
 });
