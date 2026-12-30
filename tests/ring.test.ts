@@ -937,3 +937,155 @@ describe('the refocus the page flies', () => {
         },
     );
 });
+
+/** A plain control, one whose ring is drawn round, and one whose ring glides, on a line. */
+interface Tracing {
+    readonly before: HTMLButtonElement;
+    readonly traced: HTMLButtonElement;
+    readonly glides: HTMLButtonElement;
+}
+
+/**
+ * Three controls on a line, the middle one tracing: while the reader can see the focus on it, it
+ * carries what a component's sheet declares under the trace's query — the choice, and a time long
+ * enough to read partway on a straight curve. The last one glides.
+ */
+function tracing(): Tracing {
+    const host = document.createElement('div');
+    host.innerHTML = `
+        <style>
+            button { margin: 24px; border-radius: 0; outline: none; }
+            button:focus-visible { outline: 2px solid rgb(1, 2, 3); outline-offset: 2px; }
+            .traces { border-radius: 6px; }
+            .traces:focus-visible {
+                --ui-fx-ring: trace;
+                --ui-fx-ring-time: 10s;
+                --ui-fx-ring-curve: linear;
+            }
+            .glides:focus-visible {
+                --ui-fx-ring: glide;
+                --ui-fx-ring-time: 10s;
+                --ui-fx-ring-curve: linear;
+            }
+        </style>
+        <button id="before">Before</button>
+        <button id="traced" class="traces">Traced</button>
+        <button id="glides" class="glides">Glides</button>`;
+    document.body.append(host);
+    watch();
+
+    const pick = (id: string): HTMLButtonElement => {
+        const control = host.querySelector<HTMLButtonElement>(`#${id}`);
+
+        if (control === null) {
+            throw new Error(`no #${id}`);
+        }
+
+        control.addEventListener('focus', arrive);
+
+        return control;
+    };
+
+    return { before: pick('before'), traced: pick('traced'), glides: pick('glides') };
+}
+
+/** Takes the focus onto the tracing control from a pointer's, which leaves no ring seen. */
+async function draw({ before }: Tracing): Promise<void> {
+    await userEvent.click(before);
+    await userEvent.tab();
+}
+
+/** How far round the flown ring is drawn, in degrees from the top, or nothing where it is whole. */
+function drawn(): number | undefined {
+    const [, degrees] =
+        /^conic-gradient\(rgb\(0, 0, 0\) ([\d.]+)deg, rgba\(0, 0, 0, 0\) 0deg\)$/u.exec(
+            getComputedStyle(flown()).maskImage,
+        ) ?? [];
+
+    return degrees === undefined ? undefined : Number(degrees);
+}
+
+describe('the trace the page flies', () => {
+    it("draws the control's own ring round from nothing, wherever the focus came from", async () => {
+        const controls = tracing();
+
+        await draw(controls);
+        await hold(0);
+
+        expect(aloft()).toBe(true);
+        expect(getComputedStyle(controls.traced).outlineStyle).toBe('none');
+        expect(drawn()).toBe(0);
+
+        const ring = around(controls.traced, 6);
+
+        laid().forEach((value, index) => {
+            expect(value, String(index)).toBeCloseTo(ring[index] ?? 0, 3);
+        });
+    });
+
+    it('takes half as long again as the time handed over, on the curve handed over', async () => {
+        await draw(tracing());
+
+        expect(clock().effect?.getTiming().duration).toBe(15000);
+
+        for (const [at, round] of [
+            [3750, 90],
+            [7500, 180],
+            [13125, 315],
+        ] as const) {
+            await hold(at);
+
+            expect(drawn(), String(at)).toBeCloseTo(round, 3);
+        }
+    });
+
+    it('follows the control if it moves while the ring is drawn', async () => {
+        const controls = tracing();
+
+        await draw(controls);
+        await hold(7500);
+        controls.traced.style.translate = '0 40px';
+        await hold(7500);
+
+        expect(laid()[1]).toBeCloseTo(around(controls.traced, 6)[1]);
+    });
+
+    it("lands where the control's ring is, and gives the outline back", async () => {
+        const controls = tracing();
+
+        await draw(controls);
+        await land();
+
+        expect(aloft(), 'landed').toBe(false);
+        expect(getComputedStyle(controls.traced).outlineStyle, 'the outline').toBe('solid');
+    });
+
+    it('lets a glide after it fly whole, from where the ring was being drawn', async () => {
+        const controls = tracing();
+
+        await draw(controls);
+        await hold(7500);
+
+        const [left] = around(controls.traced, 6);
+
+        await userEvent.tab();
+        await hold(0);
+
+        expect(aloft(), 'the glide in the air').toBe(true);
+        expect(getComputedStyle(flown()).maskImage, 'whole').toBe('none');
+        expect(laid()[0], 'from the traced ring').toBeCloseTo(left, 3);
+    });
+
+    it.each(['0.01ms', '0s'])(
+        'draws nothing round where the collapse, or a host, took the flight to %s',
+        async (time) => {
+            const controls = tracing();
+            controls.traced.style.setProperty('--ui-fx-ring-time', time);
+
+            await draw(controls);
+
+            expect(aloft()).toBe(false);
+            expect(getComputedStyle(controls.traced).outlineStyle).toBe('solid');
+        },
+    );
+});

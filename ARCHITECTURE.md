@@ -907,11 +907,12 @@ another, or jumps about its own, is a popover of the page's own, in the top laye
 out of the pointer's way, styled on itself so the page needs no sheet, and standing in for the
 control's outline until it lands. The glide flies it from the ring the reader saw last; the glitch
 shakes it over the control's own; the refocus brings the control's own into focus from a blur, and
-blurs it away on a second ring as the focus leaves. **The sheet decides and the script reads**: a control hands the
-ring its flight, and its time, only where its query chose that flight and the reader can see the
-focus. So the ring cannot fly where the sheet
-draws nothing — in an engine without style queries, in forced colours — and under reduced motion
-it finds the collapse in the time it is handed, never in the media query. **The shatter is read the
+blurs it away on a second ring as the focus leaves; the trace draws the control's own round once,
+the one ring that is not whole from its first frame. **The sheet decides and the script reads**: a
+control hands the ring its flight, and its time, only where its query chose that flight and the
+reader can see the focus. So the ring cannot fly where the sheet draws nothing — in an engine
+without style queries, in forced colours — and under reduced motion it finds the collapse in the
+time it is handed, never in the media query. **The shatter is read the
 same way and drawn nowhere but the button**: a filter in the button's own shadow root cuts it as it
 is drawn, since no sheet can cut an element, for as long as the press the sheet chose it for. **So is
 the pointer engine**, which hands a control where the pointer is a frame at a time while a light

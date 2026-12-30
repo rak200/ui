@@ -4461,7 +4461,7 @@ describe("the button's effects, which the trigger answers as a secondary button 
         },
     );
 
-    it.each(['glide', 'glitch', 'refocus'])(
+    it.each(['glide', 'glitch', 'refocus', 'trace'])(
         'hands the ring what a secondary button hands it at the focus, where the ring is %s',
         async (effect) => {
             const handed = async (host: HTMLElement): Promise<readonly string[]> => {
@@ -4484,6 +4484,48 @@ describe("the button's effects, which the trigger answers as a secondary button 
             expect(mine).toEqual(await handed(button));
         },
     );
+
+    it.each([
+        'slim',
+        'bold',
+        'tight',
+        'inset',
+        'dashed',
+        'double',
+        'breathe',
+        'implode',
+        'rainbow',
+    ])('draws the %s ring round the trigger as a secondary button draws it', async (effect) => {
+        const drawn = async (host: HTMLElement): Promise<readonly unknown[]> => {
+            await userEvent.tab();
+
+            const target = control(host);
+
+            for (const animation of target.getAnimations()) {
+                animation.pause();
+                animation.currentTime = 100;
+            }
+
+            const { outlineWidth, outlineStyle, outlineOffset, outlineColor, animationName } =
+                getComputedStyle(target);
+
+            return [outlineWidth, outlineStyle, outlineOffset, outlineColor, animationName];
+        };
+        const plain = await chosen(fixture, { 'focus-ring': 'solid' });
+        const solid = await drawn(plain);
+
+        plain.remove();
+
+        const trigger = await chosen(fixture, { 'focus-ring': effect });
+        const mine = await drawn(trigger);
+
+        trigger.remove();
+
+        const button = await chosen(secondary, { 'focus-ring': effect });
+
+        expect(mine, 'drawn another way').not.toEqual(solid);
+        expect(mine).toEqual(await drawn(button));
+    });
 
     it('plays on the trigger what starts as the focus arrives, as a secondary button plays it', async () => {
         const choices = {

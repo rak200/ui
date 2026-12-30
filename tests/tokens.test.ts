@@ -546,6 +546,48 @@ async function hues(
 }
 
 /**
+ * The colours a button's focus ring goes through as it turns round the hue wheel, resolved in
+ * `scheme` under `palette`: one every ten degrees, read off a ring held there on its way.
+ */
+async function ringed(scheme: Scheme, palette: Palette): Promise<readonly string[]> {
+    return under(
+        scheme,
+        palette,
+        `<ui-button style="${kinds.choice}focus-ring: rainbow">Save</ui-button>`,
+        (button) => {
+            const control = button.shadowRoot?.querySelector('button') ?? null;
+
+            control?.focus({ focusVisible: true });
+
+            const turning = control
+                ?.getAnimations()
+                .find(
+                    (animation) =>
+                        animation instanceof CSSAnimation &&
+                        animation.animationName === 'ui-focus-turn',
+                );
+
+            if (control === null || turning === undefined) {
+                throw new Error('the ring turns another way');
+            }
+
+            turning.pause();
+
+            // It goes round the wheel twice.
+            const once = Number(turning.effect?.getComputedTiming().endTime) / 2;
+
+            return Promise.resolve(
+                Array.from({ length: 36 }, (_, at) => {
+                    turning.currentTime = (once * at) / 36;
+
+                    return sRGB(getComputedStyle(control).outlineColor);
+                }),
+            );
+        },
+    );
+}
+
+/**
  * Mounts `markup` under `palette` in `scheme`, with the token sheet, hands its one field or drawn
  * control to `read`, and takes it all away again.
  */
@@ -2559,6 +2601,26 @@ describe('the contrast floors', () => {
                     expect(
                         contrastRatio(paint('--ui-color-focus'), paint('--ui-color-surface')),
                     ).toBeGreaterThanOrEqual(3);
+                });
+
+                it('keeps the focus ring at 3:1 through every colour it turns to, against the page and a raised surface', async () => {
+                    // Darker on a light page than the light that goes round a button's edge, which
+                    // is no focus indicator. Nearest on the darkest page Glass holds over in the
+                    // light scheme, where a turquoise is 3.11:1 off it.
+                    const colours = await ringed(scheme, palette);
+                    const own = paint('--ui-color-focus');
+
+                    // A ring of no colour has none to turn to, as the black and the white one the
+                    // default palette and Glass answer a reader's more contrast with.
+                    expect(colours.every((colour) => contrastRatio(colour, own) < 1.02)).toBe(
+                        ['#000000', '#ffffff'].includes(own),
+                    );
+
+                    for (const colour of colours) {
+                        for (const beside of outside(palette, scheme)) {
+                            expect(contrastRatio(colour, beside), colour).toBeGreaterThanOrEqual(3);
+                        }
+                    }
                 });
 
                 /*

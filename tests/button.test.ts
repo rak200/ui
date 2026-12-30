@@ -1975,7 +1975,7 @@ describe("the button's effects, which a link takes as the button does", () => {
         },
     );
 
-    it.each(['glide', 'glitch', 'refocus'])(
+    it.each(['glide', 'glitch', 'refocus', 'trace'])(
         'hands the ring what the button hands it at the focus, where the ring is %s',
         async (effect) => {
             const handed = async (element: UiButton): Promise<readonly string[]> => {
@@ -8873,6 +8873,619 @@ describe('the effects that play once', () => {
 
         expect(look()).toEqual(before);
         await expectAccessible(element.parentElement ?? element);
+    });
+});
+
+describe('the ring the focus draws another way', () => {
+    /** The colours a ring is drawn in, and the times and the curves it moves by, each its own. */
+    const own = {
+        '--ui-color-focus': 'rgb(0, 0, 255)',
+        '--ui-color-text': 'rgb(4, 5, 6)',
+        '--ui-color-primary-contrast': 'rgb(7, 8, 9)',
+        '--ui-color-danger-button-contrast': 'rgb(10, 11, 12)',
+        '--ui-duration-state': '0s',
+        '--ui-duration-effect': '100ms',
+        '--ui-duration-flourish': '200ms',
+        '--ui-duration-loop': '1000ms',
+        '--ui-easing-state': 'cubic-bezier(0.1, 0, 1, 1)',
+        '--ui-easing-enter': 'cubic-bezier(0.2, 0, 1, 1)',
+        '--ui-easing-move': 'cubic-bezier(0.3, 0, 1, 1)',
+    } as const;
+
+    /** Those, on straight clocks, so a time is a part of the way. */
+    const straight = {
+        ...own,
+        '--ui-easing-enter': 'linear',
+        '--ui-easing-move': 'linear',
+    } as const;
+
+    const focus = own['--ui-color-focus'];
+
+    /** The ring each effect draws and holds: its width, its style and how far off it is. */
+    const drawings = [
+        ['slim', '1px', 'solid', '4px'],
+        ['bold', '3px', 'solid', '2px'],
+        ['tight', '2px', 'solid', '0px'],
+        ['dashed', '2px', 'dashed', '2px'],
+        ['double', '4px', 'double', '2px'],
+    ] as const;
+
+    /** Every effect of the ring's that this sheet draws, or hands over. */
+    const every = [
+        ...drawings.map(([effect]) => effect),
+        'inset',
+        'breathe',
+        'implode',
+        'rainbow',
+        'trace',
+    ] as const;
+
+    /** Mounts `markup` with the ring drawn by `effect`, and those values. */
+    async function chosen(
+        effect: string,
+        markup = '<ui-button>Save</ui-button>',
+        values: Readonly<Record<string, string>> = own,
+    ): Promise<UiButton> {
+        const element = await mount(markup);
+
+        for (const [name, value] of Object.entries(values)) {
+            element.style.setProperty(name, value);
+        }
+
+        element.style.setProperty('--ui-motion-focus-ring', effect);
+
+        return element;
+    }
+
+    /** What the button renders: its button, or its link. */
+    function control(element: UiButton): HTMLElement {
+        return element.shadowRoot?.querySelector('a') ?? inner(element);
+    }
+
+    /** Puts the focus on the button where the reader sees it. */
+    function see(element: UiButton): void {
+        control(element).focus({ focusVisible: true });
+    }
+
+    /** The ring on the button now: its width, its style, how far off it is, and its colour. */
+    function ring(element: UiButton): readonly string[] {
+        const { outlineWidth, outlineStyle, outlineOffset, outlineColor } = getComputedStyle(
+            control(element),
+        );
+
+        return [outlineWidth, outlineStyle, outlineOffset, outlineColor];
+    }
+
+    /** What plays on the button itself. */
+    function playing(element: UiButton): readonly CSSAnimation[] {
+        return control(element)
+            .getAnimations()
+            .filter((animation) => animation instanceof CSSAnimation);
+    }
+
+    /** Holds what plays there at `time` of its run. */
+    function hold(element: UiButton, time: number): void {
+        for (const animation of playing(element)) {
+            animation.pause();
+            animation.currentTime = time;
+        }
+    }
+
+    /** Runs `act` with a media feature set as the reader's system sets it. */
+    async function under(name: string, value: string, act: () => Promise<void>): Promise<void> {
+        await cdp().send('Emulation.setEmulatedMedia', { features: [{ name, value }] });
+
+        try {
+            await act();
+        } finally {
+            await cdp().send('Emulation.setEmulatedMedia', { features: [] });
+        }
+    }
+
+    it.each(drawings)(
+        'draws it %s at once: %s wide, %s and %s off, in its own colour',
+        async (effect, width, style, offset) => {
+            for (const variant of ['primary', 'danger', 'secondary']) {
+                const element = await chosen(
+                    effect,
+                    `<ui-button variant="${variant}">Save</ui-button>`,
+                );
+
+                expect(ring(element)[1], 'nothing until the focus comes').toBe('none');
+
+                see(element);
+
+                expect(ring(element), variant).toEqual([width, style, offset, focus]);
+                expect(playing(element), 'and nothing plays').toEqual([]);
+            }
+        },
+    );
+
+    it.each(every)(
+        'draws no %s ring where a click brought the focus, nor any but the plain one on a button marked aria-disabled',
+        async (effect) => {
+            const element = await chosen(effect);
+
+            await userEvent.click(inner(element));
+
+            expect(element.shadowRoot?.activeElement, 'focused').toBe(inner(element));
+            expect(ring(element)[1]).toBe('none');
+            expect(playing(element)).toEqual([]);
+
+            const refused = await chosen(
+                effect,
+                '<ui-button aria-disabled="true">Save</ui-button>',
+            );
+
+            see(refused);
+
+            expect(ring(refused)).toEqual(['2px', 'solid', '2px', focus]);
+            expect(playing(refused)).toEqual([]);
+            expect(
+                getComputedStyle(inner(refused)).getPropertyValue('--ui-fx-ring'),
+                'no flight handed over',
+            ).toBe('');
+        },
+    );
+
+    it.each(every)("draws a link's %s ring as the button's, in each variant", async (effect) => {
+        for (const variant of ['primary', 'danger', 'secondary']) {
+            const [linked, mine] = [
+                await chosen(effect, `<ui-button variant="${variant}" href="#x">Save</ui-button>`),
+                await chosen(effect, `<ui-button variant="${variant}">Save</ui-button>`),
+            ].map((element) => {
+                see(element);
+                hold(element, 40);
+
+                const { animationName, animationDuration } = getComputedStyle(control(element));
+
+                return [
+                    ...ring(element),
+                    getComputedStyle(control(element), '::after').borderTopColor,
+                    animationName,
+                    animationDuration,
+                    getComputedStyle(control(element)).getPropertyValue('--ui-fx-ring'),
+                ];
+            });
+
+            expect(linked, variant).toEqual(mine);
+        }
+    });
+
+    it.each([
+        ['primary', '-4px', own['--ui-color-primary-contrast'], own['--ui-color-primary-contrast']],
+        [
+            'danger',
+            '-4px',
+            own['--ui-color-danger-button-contrast'],
+            own['--ui-color-danger-button-contrast'],
+        ],
+        ['secondary', '-5px', focus, own['--ui-color-text']],
+    ])(
+        "draws it inside the edge, as a %s button, two pixels in: %s off, and in its label's colour but where the edge is",
+        async (variant, offset, colour, label) => {
+            const element = await chosen(
+                'inset',
+                `<ui-button variant="${variant}">Save</ui-button>`,
+            );
+
+            see(element);
+
+            expect(ring(element)).toEqual(['2px', 'solid', offset, colour]);
+
+            // The same where a host has the tokens, whose edge is the button's own colour.
+            sheet();
+
+            expect(ring(element), 'with the tokens').toEqual(['2px', 'solid', offset, colour]);
+
+            // And where a theme draws every button an edge, two pixels inside it on them all.
+            element.style.setProperty('--ui-color-border-button', 'rgb(13, 14, 15)');
+
+            expect(ring(element), "inside a theme's edge").toEqual(['2px', 'solid', '-5px', label]);
+        },
+    );
+
+    it("parts a tight ring from a fill of its own colour, by the label's on a primary's edge", async () => {
+        const edge = (element: UiButton): string =>
+            getComputedStyle(inner(element), '::after').borderTopColor;
+
+        for (const [variant, label] of [
+            ['primary', own['--ui-color-primary-contrast']],
+            ['danger', own['--ui-color-danger-button-contrast']],
+        ] as const) {
+            const element = await chosen(
+                'tight',
+                `<ui-button variant="${variant}">Save</ui-button>`,
+            );
+
+            expect(edge(element), 'none at rest').toBe('rgba(0, 0, 0, 0)');
+
+            see(element);
+
+            expect(edge(element), variant).toBe(label);
+
+            await userEvent.hover(inner(element));
+
+            expect(edge(element), 'and under the pointer').toBe(label);
+
+            sheet();
+
+            expect(edge(element), 'with the tokens').toBe(label);
+
+            // An edge the focus chose, or a theme draws, is there already.
+            element.style.setProperty('--ui-motion-focus-border', 'accent');
+
+            const accent = edge(element);
+
+            element.style.setProperty('--ui-motion-focus-ring', 'solid');
+
+            expect(accent, 'the accent').not.toBe(label);
+            expect(edge(element)).toBe(accent);
+
+            element.style.setProperty('--ui-motion-focus-ring', 'tight');
+            element.style.setProperty('--ui-motion-focus-border', 'edge');
+
+            expect(edge(element), 'under a light all round it').toBe('rgba(0, 0, 0, 0)');
+
+            element.style.setProperty('--ui-motion-focus-border', 'none');
+
+            expect(edge(element), 'and back').toBe(label);
+
+            element.style.setProperty('--ui-color-border-button', 'rgb(13, 14, 15)');
+            element.style.setProperty('--ui-color-border-button-hover', 'rgb(13, 14, 15)');
+
+            expect(edge(element), "a theme's").toBe('rgb(13, 14, 15)');
+        }
+
+        const element = await chosen('tight', '<ui-button variant="secondary">Save</ui-button>');
+        const mine = edge(element);
+
+        see(element);
+
+        expect(edge(element), "a secondary's own").toBe(mine);
+    });
+
+    it.each([
+        // Seven halves of a round, so it closes four times and ends closed.
+        ['breathe', 'ui-ring-breathe', 500, 7, 'alternate-reverse', own['--ui-easing-move']],
+        ['implode', 'ui-ring-implode', 200, 1, 'normal', own['--ui-easing-enter']],
+        ['rainbow', 'ui-focus-turn', 4000, 1, 'normal', 'linear'],
+    ] as const)(
+        'plays the %s ring from its start each time the reader sees the focus arrive',
+        async (effect, name, duration, iterations, direction, curve) => {
+            const element = await chosen(effect);
+
+            expect(playing(element), 'nothing until the focus comes').toEqual([]);
+
+            see(element);
+
+            const first = playing(element);
+
+            expect(
+                first.map(({ animationName, effect: played }) => {
+                    const timing = played?.getTiming();
+
+                    return [animationName, timing?.duration, timing?.iterations, timing?.direction];
+                }),
+            ).toEqual([[name, duration, iterations, direction]]);
+            expect(getComputedStyle(inner(element)).animationTimingFunction).toMatch(
+                new RegExp(`${curve.replaceAll(/[().]/g, '\\$&')}$`),
+            );
+
+            hold(element, 150);
+            inner(element).blur();
+
+            expect(playing(element), 'gone with the focus').toEqual([]);
+
+            see(element);
+
+            const [again] = playing(element);
+
+            expect(first, 'another').not.toContain(again);
+            expect(again?.playState).toBe('running');
+            expect(Number(again?.currentTime), 'from its start').toBeLessThan(150);
+
+            again?.finish();
+
+            expect(playing(element), 'over').toEqual([]);
+        },
+    );
+
+    it('breathes: in at its widest, closed at each half round, and at rest once it settles', async () => {
+        const element = await chosen('breathe', undefined, straight);
+
+        see(element);
+
+        // An outline is laid on whole pixels, so it is read where it stands on one.
+        for (const [time, offset] of [
+            [0, '6px'],
+            [250, '4px'],
+            [499.9, '2px'],
+            [750, '4px'],
+            [1000, '6px'],
+            [3499.9, '2px'],
+        ] as const) {
+            hold(element, time);
+
+            expect(ring(element), String(time)).toEqual(['2px', 'solid', offset, focus]);
+        }
+
+        for (const animation of playing(element)) {
+            animation.finish();
+        }
+
+        expect(ring(element), 'settled').toEqual(['2px', 'solid', '2px', focus]);
+    });
+
+    it('closes in from further out, faint, to the ring as it is', async () => {
+        const element = await chosen('implode', undefined, straight);
+
+        see(element);
+
+        for (const [time, offset, alpha] of [
+            [0, '14px', 0.4],
+            [100, '8px', 0.7],
+        ] as const) {
+            hold(element, time);
+
+            const [width, style, off, colour] = ring(element);
+
+            expect([width, style, off], String(time)).toEqual(['2px', 'solid', offset]);
+            expect(Number(/\/ ([\d.]+)\)$/u.exec(colour ?? '')?.[1]), 'its strength').toBeCloseTo(
+                alpha,
+                3,
+            );
+        }
+
+        for (const animation of playing(element)) {
+            animation.finish();
+        }
+
+        expect(ring(element), 'closed').toEqual(['2px', 'solid', '2px', focus]);
+    });
+
+    it.each([
+        ['light', focus, 0.55],
+        // A darker ring is for a darker page, so what it turns to is little lighter than it is.
+        ['light', 'rgb(0, 0, 128)', 0.371],
+        ['dark', focus, 0.8],
+        ['dark', 'rgb(0, 0, 128)', 0.8],
+    ])(
+        'turns the ring round the hue wheel twice and leaves it on its own hue: on a %s page, from %s',
+        async (scheme, colour, light) => {
+            const element = await chosen('rainbow', undefined, {
+                ...own,
+                '--ui-color-focus': colour,
+            });
+            element.style.setProperty('color-scheme', scheme);
+
+            see(element);
+
+            /** Its lightness, its chroma and its hue, that last from the focus colour's own. */
+            const hue = (): readonly number[] => {
+                const [l = 0, c = 0, h = 0] = [
+                    ...(ring(element)[3] ?? '').matchAll(/[\d.]+/gu),
+                ].map(Number);
+
+                return [Number(l.toFixed(3)), c, Math.round((h - 264.05 + 360) % 360)];
+            };
+
+            for (const [time, round] of [
+                [0, 0],
+                [500, 90],
+                [1000, 180],
+                [3000, 180],
+                [3500, 270],
+            ] as const) {
+                hold(element, time);
+
+                expect(ring(element).slice(0, 3), String(time)).toEqual(['2px', 'solid', '2px']);
+                expect(ring(element)[3]).toMatch(/^oklch\(/u);
+                expect(hue(), String(time)).toEqual([light, 0.25, round]);
+            }
+
+            for (const animation of playing(element)) {
+                animation.finish();
+            }
+
+            expect(hue(), 'settled').toEqual([light, 0.25, 0]);
+        },
+    );
+
+    it.each(['rgb(0, 0, 0)', 'rgb(255, 255, 255)'])(
+        'turns no ring of no colour: %s, which more contrast asks for, stays as it is',
+        async (colour) => {
+            const element = await chosen('rainbow', undefined, {
+                ...own,
+                '--ui-color-focus': colour,
+            });
+            const lightness = colour === 'rgb(0, 0, 0)' ? 0 : 1;
+
+            see(element);
+
+            for (const time of [0, 700, 2300]) {
+                hold(element, time);
+
+                const [l = -1, c = -1] = [...(ring(element)[3] ?? '').matchAll(/[\d.e-]+/gu)]
+                    .map(Number)
+                    .filter((part) => !Number.isNaN(part));
+
+                // White, by the browser's own sums, has a trace of a hue.
+                expect(l, String(time)).toBeCloseTo(lightness, 2);
+                expect(c, String(time)).toBeCloseTo(0, 2);
+            }
+        },
+    );
+
+    it('plays it beside what the focus plays on the button in another moment', async () => {
+        const element = await chosen('breathe');
+        element.style.setProperty('--ui-motion-focus-move', 'rubber');
+        element.style.setProperty('--ui-motion-focus-shadow', 'burst');
+
+        see(element);
+
+        const names = playing(element).map(({ animationName }) => animationName);
+
+        expect(names).toHaveLength(3);
+        expect(names).toContain('ui-ring-breathe');
+
+        // One way of adding for each name in the list, or the browser starts over from the first.
+        const { animationName, animationComposition } = getComputedStyle(inner(element));
+        const [listed, added] = [animationName, animationComposition].map((list) =>
+            list.split(', '),
+        );
+
+        expect(added).toHaveLength(listed?.length ?? 0);
+        expect(added?.at(-1), 'the ring where its own animation has it').toBe('replace');
+    });
+
+    it("hands the ring the trace, a flourish's time and the curve of what is drawn along a way", async () => {
+        const element = await chosen('trace');
+
+        see(element);
+
+        const styles = getComputedStyle(inner(element));
+
+        expect(
+            ['', '-time', '-curve'].map((name) => styles.getPropertyValue(`--ui-fx-ring${name}`)),
+        ).toEqual(['trace', '200ms', own['--ui-easing-move']]);
+    });
+
+    it("draws the ring round on the page's first focus, and gives the button its own back", async () => {
+        const element = await chosen('trace', undefined, {
+            ...own,
+            '--ui-duration-flourish': '10s',
+        });
+        const flown = (): HTMLElement | null =>
+            document.querySelector<HTMLElement>('[data-ui-ring]:popover-open');
+
+        await userEvent.tab();
+
+        expect(flown(), "the page's ring in the air").not.toBeNull();
+        expect(ring(element)[1], "the button's own put away").toBe('none');
+
+        const [flight] = flown()?.getAnimations() ?? [];
+
+        flight?.finish();
+        await flight?.finished;
+
+        expect(flown(), 'landed').toBeNull();
+        expect(ring(element)).toEqual(['2px', 'solid', '2px', focus]);
+    });
+
+    it.each([matrix, glass])(
+        "is the plain ring where solid is chosen, in the place of a theme's flight: $name",
+        async (theme) => {
+            const style = document.createElement('style');
+            style.textContent = tokenStyleSheet() + themeStyleSheet(theme);
+            document.body.append(style);
+
+            const element = await mount('<ui-button>Save</ui-button>');
+            element.parentElement?.setAttribute('data-ui-theme', theme.name);
+            see(element);
+
+            const flown = (): boolean =>
+                document.querySelector('[data-ui-ring]:popover-open') !== null;
+
+            expect(flown(), "the theme's").toBe(true);
+
+            inner(element).blur();
+            element.style.setProperty('--ui-motion-focus-ring', 'solid');
+            element.style.setProperty('--ui-color-focus', focus);
+            see(element);
+
+            expect(getComputedStyle(inner(element)).getPropertyValue('--ui-fx-ring')).toBe('');
+            expect(ring(element)).toEqual(['2px', 'solid', '2px', focus]);
+        },
+    );
+
+    it('collapses every movement of it under reduced motion, to the ring at once', async () => {
+        await under('prefers-reduced-motion', 'reduce', async () => {
+            sheet();
+
+            for (const effect of ['breathe', 'implode', 'rainbow', 'trace']) {
+                const element = await chosen(effect, undefined, {
+                    '--ui-color-focus': focus,
+                });
+
+                see(element);
+
+                for (const animation of playing(element)) {
+                    expect(
+                        Number(animation.effect?.getComputedTiming().endTime),
+                        effect,
+                    ).toBeLessThan(0.1);
+                    animation.finish();
+                }
+
+                const [width, style, offset, colour] = ring(element);
+
+                expect([width, style, offset], effect).toEqual(['2px', 'solid', '2px']);
+                expect(colour, effect).toMatch(
+                    effect === 'rainbow' ? /^oklch\(0\.55 0\.25 264\./u : /^rgb\(0, 0, 255\)$/u,
+                );
+                expect(document.querySelector('[data-ui-ring]:popover-open'), effect).toBeNull();
+            }
+        });
+    });
+
+    it("keeps its shape and its breath in forced colours, in the system's colour, and flies nothing", async () => {
+        await under('forced-colors', 'active', async () => {
+            const plain = await chosen('solid');
+
+            see(plain);
+
+            const [, , , system] = ring(plain);
+
+            for (const [effect, width, style, offset] of [
+                ...drawings,
+                ['breathe', '2px', 'solid', '4px'],
+                ['implode', '2px', 'solid', '8px'],
+                ['rainbow', '2px', 'solid', '2px'],
+                ['trace', '2px', 'solid', '2px'],
+            ] as const) {
+                const element = await chosen(effect, undefined, straight);
+
+                see(element);
+                // Halfway through a half round of the breath, and through the way in of the implode.
+                hold(element, effect === 'breathe' ? 250 : 100);
+
+                expect(ring(element), effect).toEqual([width, style, offset, system]);
+                expect(document.querySelector('[data-ui-ring]:popover-open'), effect).toBeNull();
+            }
+        });
+    });
+
+    it('draws it inside the edge the mode gives every button, in a colour that shows on what it fills', async () => {
+        await under('forced-colors', 'active', async () => {
+            const paired = document.createElement('div');
+            paired.style.color = 'HighlightText';
+            document.body.append(paired);
+
+            const text = getComputedStyle(paired).color;
+            const plain = await chosen('solid');
+
+            see(plain);
+
+            const [, , , system] = ring(plain);
+
+            expect(system, 'or this reads nothing').not.toBe(text);
+
+            for (const [markup, colour] of [
+                ['<ui-button>Save</ui-button>', system],
+                ['<ui-button variant="secondary">Save</ui-button>', system],
+                ['<ui-button toggle>Save</ui-button>', system],
+                ['<ui-button toggle pressed>Save</ui-button>', text],
+                ['<ui-button current="page">Save</ui-button>', text],
+                ['<ui-button current="false">Save</ui-button>', system],
+            ] as const) {
+                const element = await chosen('inset', markup);
+
+                see(element);
+
+                expect(ring(element), markup).toEqual(['2px', 'solid', '-5px', colour]);
+            }
+        });
     });
 });
 
