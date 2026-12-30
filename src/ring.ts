@@ -15,12 +15,13 @@
  * not.
  *
  * **The sheet decides, and this only reads.** A component declares `--ui-fx-ring` on its control
- * while the reader can see the focus on it — `glide` or `glitch`, under that effect's query — with
- * the flight's time and curve resolved there too, and for the glitch the colours of its two lines.
- * So the ring flies exactly where the sheet chose it — a choice at any scope, or a theme's taste —
- * and never in an engine without style queries or in forced colours, which the sheet leaves out. Under reduced motion the time is the collapse's 0.01ms and
- * nothing flies, the ring being there at once: the collapse is found in a value it sets, never in
- * the media query, which is what RFC 0004's fifth question asks.
+ * while the reader can see the focus on it — `glide`, `glitch`, `refocus` or `trace`, under that
+ * effect's query — with the flight's time and curve resolved there too, and for the glitch the
+ * colours of its two lines. So the ring flies exactly where the sheet chose it — a choice at any
+ * scope, or a theme's taste — and never in an engine without style queries or in forced colours,
+ * which the sheet leaves out. Under reduced motion the time is the collapse's 0.01ms and nothing
+ * flies, the ring being there at once: the collapse is found in a value it sets, never in the media
+ * query, which is what RFC 0004's fifth question asks.
  *
  * **A glide leaves only from a ring the reader saw, and only for where the focus went.** The
  * focus's departure records where its ring was and what the focus went to; an arrival anywhere
@@ -43,6 +44,11 @@
  * control's may be coming into focus meanwhile: as a surface comes into focus and goes out of it,
  * a quarter again the time handed over, the blur sized to a line. The ring is whole from the first
  * frame as it arrives, and fades only over the second half as it goes.
+ *
+ * **A trace draws the control's own ring round once**, wherever the focus came from: from the top and
+ * clockwise, half as long again as the time handed over, as the line on a button's edge is. It is the
+ * one ring that is not whole from the first frame, which RFC 0004's review chose over one drawn over
+ * a faint ring.
  *
  * **No guard here can be turned into a throw no test hears**: the watch runs from the page's
  * listeners, where a throw reaches no test and is graded as an error. So what the focus went to is
@@ -131,6 +137,12 @@ const faded: Keyframe[] = [{ opacity: 0, offset: 1 }];
 
 /** How much longer than the time handed over a ring takes to come into focus, or to go out of it. */
 const refocusing = 1.25;
+
+/** How much longer than the time handed over a flight takes, where it takes longer. */
+const stretched: ReadonlyMap<string, number> = new Map([
+    ['refocus', refocusing],
+    ['trace', 1.5],
+]);
 
 /** A target on no arrival's path: where a focus that left no ring the reader saw went. */
 const nowhere = new EventTarget();
@@ -297,6 +309,11 @@ function jolt({ ring, lines }: Flier, progress: number): void {
     }
 }
 
+/** Cuts the flown ring to as far round, from the top and clockwise, as a trace is at `progress`. */
+function trace(ring: HTMLElement, progress: number): void {
+    ring.style.maskImage = `conic-gradient(#000 ${String(progress * 360)}deg, transparent 0)`;
+}
+
 /** Lays the flown ring over a ring. */
 function lay(ring: HTMLElement, at: Round): void {
     ring.style.left = `${String(at.x)}px`;
@@ -369,9 +386,9 @@ export function watch(): void {
 
 /**
  * Flies the page's ring onto the control a `focus` event reached, where the control's sheet chose a
- * flight: the glide from the ring the reader saw last, or the glitch over the control's own.
- * Anywhere else it does nothing, and the control's own ring is there at once. Its listener's event,
- * so a component binds it as it is.
+ * flight: the glide from the ring the reader saw last, or the glitch, the refocus or the trace over
+ * the control's own. Anywhere else it does nothing, and the control's own ring is there at once. Its
+ * listener's event, so a component binds it as it is.
  */
 export function arrive(event: FocusEvent): void {
     const path = event.composedPath();
@@ -382,10 +399,11 @@ export function arrive(event: FocusEvent): void {
     const offset = Number.parseFloat(style.outlineOffset);
     const time = milliseconds(style.getPropertyValue(`${kinds.animated}ring-time`));
     // The glide only for where the focus went: the departure's target is the control or a host
-    // around it. The glitch and the refocus wherever the focus came from, since each starts where
-    // it lands.
+    // around it. The others wherever the focus came from, since each starts where it lands.
     const left = kind === 'glide' && path.includes(towards) ? ringed(width, offset) : undefined;
-    const from = kind === 'glitch' || kind === 'refocus' ? round(control, width, offset) : left;
+    const from = ['glitch', 'refocus', 'trace'].includes(kind)
+        ? round(control, width, offset)
+        : left;
 
     if (!(time > collapsed) || from === undefined) {
         return;
@@ -402,6 +420,7 @@ export function arrive(event: FocusEvent): void {
     ring.style.borderColor = style.outlineColor;
     ring.style.colorScheme = style.colorScheme;
     ring.style.removeProperty('translate');
+    ring.style.removeProperty('mask-image');
     thrownLeft.style.borderColor = style.getPropertyValue(`${kinds.animated}ring-left`);
     thrownRight.style.borderColor = style.getPropertyValue(`${kinds.animated}ring-right`);
 
@@ -418,7 +437,7 @@ export function arrive(event: FocusEvent): void {
     // laid by the first frame's step, which runs before that frame is painted; a refocus's clock
     // brings it into focus as well.
     const timing = new KeyframeEffect(ring, kind === 'refocus' ? sharpen : null, {
-        duration: kind === 'refocus' ? time * refocusing : time,
+        duration: time * (stretched.get(kind) ?? 1),
         easing: style.getPropertyValue(`${kinds.animated}ring-curve`),
     });
     const clock = new Animation(timing, document.timeline);
@@ -449,8 +468,8 @@ export function arrive(event: FocusEvent): void {
         };
     }
 
-    // The glide is laid along the way from where it left; the glitch and the refocus stay on the
-    // control's ring, wherever the control has got to, and the glitch is shaken there.
+    // The glide is laid along the way from where it left; the others stay on the control's ring,
+    // wherever the control has got to, and there the glitch is shaken and the trace drawn round.
     const step = (): void => {
         if (flying === trip) {
             const progress = timing.getComputedTiming().progress ?? 1;
@@ -464,6 +483,10 @@ export function arrive(event: FocusEvent): void {
 
             if (kind === 'glitch') {
                 jolt(drawn, progress);
+            }
+
+            if (kind === 'trace') {
+                trace(ring, progress);
             }
 
             requestAnimationFrame(step);
