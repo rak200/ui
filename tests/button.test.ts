@@ -9168,9 +9168,7 @@ describe('the ring the focus draws another way', () => {
                     return [animationName, timing?.duration, timing?.iterations, timing?.direction];
                 }),
             ).toEqual([[name, duration, iterations, direction]]);
-            expect(getComputedStyle(inner(element)).animationTimingFunction).toMatch(
-                new RegExp(`${curve.replaceAll(/[().]/g, '\\$&')}$`),
-            );
+            expect((first[0]?.effect as KeyframeEffect).getKeyframes()[0]?.easing).toBe(curve);
 
             hold(element, 150);
             inner(element).blur();
