@@ -30,6 +30,7 @@ import meta, {
 import '../src/menu.js';
 import '../src/button.js';
 import '../src/tooltip.js';
+import { buttonEffects } from '../src/effects.js';
 import { reference } from '../src/reference.js';
 import { tokenStyleSheet, type DerivedToken, type Token } from '../src/tokens.js';
 import { glass, matrix, themeStyleSheet } from '../src/theme.js';
@@ -2687,21 +2688,14 @@ describe('submenus', () => {
     it('stands down the effects of a button its trigger answers on a menu of its own', async () => {
         const host = await mount(nested());
         const share = getComputedStyle(byId(host, 'share'));
+        // Every moment the button's sheet has the host read, so one it comes to answer is asked of here.
+        const moments = [
+            ...String(buttonEffects('menu')).matchAll(/--ui-fx-choice-menu-([\w-]+):/gu),
+        ].map(([, moment = '']) => moment);
 
-        for (const moment of [
-            'hover-fill',
-            'hover-border',
-            'hover-shadow',
-            'focus-fill',
-            'focus-move',
-            'focus-ring',
-            'focus-shadow',
-            'press-border',
-            'press-fill',
-            'press-move',
-            'press-shadow',
-            'caret',
-        ]) {
+        expect(moments, 'read off the sheet').toContain('press-move');
+
+        for (const moment of [...moments, 'caret']) {
             expect(share.getPropertyValue(`--ui-motion-menu-${moment}`), moment).toBe('none');
         }
     });
