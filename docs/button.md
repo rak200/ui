@@ -172,7 +172,8 @@ pressed, and a primary's in the selected names while it is — `--ui-color-selec
 names [a select's chosen option](select.md#the-list-where-the-engine-hands-it-to-the-page) is drawn
 in. A primary's fill is the accent those names are too, so a primary toggle would look the same
 pressed or not. In forced colours a pressed toggle names the system's `Highlight` and
-`HighlightText`, which the mode keeps, as a checked box does.
+`HighlightText`, which the mode keeps, as a checked box does, and its focus ring is in `CanvasText`,
+the page's own.
 
 Both are reflected, so either can be selected on in CSS.
 
@@ -439,6 +440,17 @@ the effect's name:
 | `--ui-motion-focus-ring`   | `glide`           | the ring glided over from the control seen last           |
 | `--ui-motion-focus-ring`   | `glitch`          | the ring shaken and split in two as the focus arrives     |
 | `--ui-motion-focus-ring`   | `refocus`         | the ring out of a blur as the focus arrives, and into one |
+| `--ui-motion-focus-ring`   | `trace`           | the ring drawn round it once, from the top                |
+| `--ui-motion-focus-ring`   | `breathe`         | the ring wide, then closed and opened by turns            |
+| `--ui-motion-focus-ring`   | `implode`         | the ring closed in from further out, faint as it starts   |
+| `--ui-motion-focus-ring`   | `rainbow`         | the ring gone twice round the colours, back to its own    |
+| `--ui-motion-focus-ring`   | `slim`            | a thinner ring, further off                               |
+| `--ui-motion-focus-ring`   | `bold`            | a thicker ring                                            |
+| `--ui-motion-focus-ring`   | `tight`           | the ring on its edge, with no gap                         |
+| `--ui-motion-focus-ring`   | `inset`           | the ring inside its edge                                  |
+| `--ui-motion-focus-ring`   | `dashed`          | the ring broken into dashes                               |
+| `--ui-motion-focus-ring`   | `double`          | a ring of two thin lines                                  |
+| `--ui-motion-focus-ring`   | `solid`           | the plain ring, there at once, where a theme moves it     |
 | `--ui-motion-press-fill`   | `ripple`          | a circle spread once from where it was pressed, fading    |
 | `--ui-motion-press-fill`   | `scan`            | a thin band of light crossing it once, top to bottom      |
 | `--ui-motion-press-move`   | `squish`          | squeezed to 96%, springing back once let go               |
@@ -629,22 +641,42 @@ them shows, nor the neon, the flood or the light that breathes.
 own and leaves nothing behind while the focus stays. Only the light round the button moves, so the
 label keeps its contrast throughout.
 
-**The glide, the glitch and the refocus are flown by a ring of the page's own.** An outline is drawn
-round its own element and moves only with it, so a ring that leaves one control and lands on the
-button, or jumps about the button's own, is a popover laid in the top layer: it takes the button's
-outline, width and colour, follows the button frame by frame — lifting with it — and hides as it
-lands, where the button's own outline is back. It is `aria-hidden` and takes no pointer, and it is
-styled on itself, so your page needs no sheet for it. The glide starts where the ring the reader saw
-last was, and leaves only from a ring the reader saw, for where the focus went: a click, a script's
-focus or the page's first focus brings the ring at once. The glitch starts on the button's own ring,
-wherever the focus came from, jumps a pixel or three each way about every twelfth of its time, and
-splits three times into two lines thrown 3px either way, in `--ui-color-danger` and
+**Six draw the focus ring otherwise, at once and still**, since the ring is what says where the
+reader is: `slim`, 1px thick and 4px off; `bold`, 3px thick; `tight`, on the button's edge; `inset`,
+two pixels inside it and in the label's colour; `dashed`; and `double`, two thin lines and the gap
+between them. Two of them answer to the button's edge, which is in the button's own colour until a
+theme names `--ui-color-border-button`. A tight ring may be the very colour a primary is filled
+with, and read as the button drawn larger, so a line in the label's colour parts the two, unless the
+focus's border is `accent` or `edge`, which part them themselves. And a secondary's edge is in its
+label's colour already, so an inset ring there stays in the ring's own, rather than read as a second
+line of the edge.
+
+**Three move the ring, and it is there from the first frame.** The one that breathes comes in 6px
+off, closes to where the ring rests and opens again once every `--ui-duration-loop`, and stays
+closed from the last of `--ui-iteration-settle` rounds, one more where that count is odd. The
+implode closes in from 14px off, two fifths as strong as it starts. The rainbow goes twice round the
+hue wheel in the time the one on the edge takes, and ends on the ring's own hue. Its colours are as
+strong as that one's, and darker on a light page, so that each keeps the 3:1 a focus ring owes the
+page. A ring in black or in white, as the default palette's is for a reader who asks for more
+contrast, has no hue to turn and stays as it is.
+
+**The glide, the glitch, the refocus and the trace are flown by a ring of the page's own.** An
+outline is drawn round its own element and moves only with it, so a ring that leaves one control and
+lands on the button, or jumps about the button's own, is a popover laid in the top layer: it takes
+the button's outline, width and colour, follows the button frame by frame — lifting with it — and
+hides as it lands, where the button's own outline is back. It is `aria-hidden` and takes no pointer,
+and it is styled on itself, so your page needs no sheet for it. The glide starts where the ring the
+reader saw last was, and leaves only from a ring the reader saw, for where the focus went: a click,
+a script's focus or the page's first focus brings the ring at once. The glitch starts on the
+button's own ring, wherever the focus came from, jumps a pixel or three each way about every twelfth
+of its time, and splits three times into two lines thrown 3px either way, in `--ui-color-danger` and
 `--ui-color-info`. The refocus starts on the button's own ring too, out of a 3px blur, and as the
 focus leaves it blurs away on a second ring, fading over the second half, while the next control's
 ring may be coming into focus; both take a quarter again `--ui-duration-effect`, on
-`--ui-easing-enter` and `--ui-easing-exit`. One internal helper flies it, `arrive()` in
-`src/ring.ts`, and the button calls `watch()` beside it as it connects, so the ring seen before its
-first focus is already recorded.
+`--ui-easing-enter` and `--ui-easing-exit`. The trace draws the button's own ring round once, from
+the top and clockwise, wherever the focus came from: the one ring that is not whole from the first
+frame. One internal helper flies the four, `arrive()` in `src/ring.ts`, and the button calls
+`watch()` beside it as it connects, so the ring seen before its first focus is already recorded.
 
 **The shatter is a filter over the button**, which no sheet can draw: it cuts the button as it is
 drawn into a dozen or so pieces, smallest where the pointer struck it — the middle, for Space — and
@@ -736,20 +768,22 @@ nothing is thrown. `pressed()` reaches the helper that lays and flies them, `sca
 
 Each of the others moves over `--ui-duration-effect`, the pieces of a shatter and of a split going
 back along `--ui-easing-move`, and the lines along the button's foot along `--ui-easing-enter`; the
-trace over one and a half of `--ui-duration-flourish` along `--ui-easing-move`, and the flood over
-one along the same; the magnetic and the tilt over `--ui-duration-follow`, as what follows the
-pointer does; the blur and the accent of the edge over `--ui-duration-state`, as a colour does; the
-glide over `--ui-duration-travel` along `--ui-easing-move`; the focus's burst, the ring's glitch,
-the ripple and the spring a press lets go on over `--ui-duration-flourish`, the ripple along
+trace, of the edge and of the ring, over one and a half of `--ui-duration-flourish` along
+`--ui-easing-move`, and the flood over one along the same; the magnetic and the tilt over
+`--ui-duration-follow`, as what follows the pointer does; the blur and the accent of the edge over
+`--ui-duration-state`, as a colour does; the glide over `--ui-duration-travel` along
+`--ui-easing-move`; the focus's burst, the ring's glitch and its implode, the ripple and the spring
+a press lets go on over `--ui-duration-flourish`, the implode and the ripple along
 `--ui-easing-enter` and the spring along a curve of its own; and what loops at the focus over
 `--ui-duration-loop`, `--ui-iteration-settle` rounds of it. All of them collapse with every other
 duration under `prefers-reduced-motion: reduce`: the button still rises, lifts, grows and sinks, a
 line is still drawn, the flood is whole, the pointer's neon lit, and the focus's light and band from
-the middle, at once; nothing goes round, breathes or follows the pointer, the ring does not fly, no
-burst shows, no circle spreads, nothing breaks or is thrown, and nothing plays once. Nor does the
-ring fly or the burst show in forced colours. An engine without container style queries — Firefox
-before 151, inside the [browser floor](../ARCHITECTURE.md#the-browser-floor) — matches no effect,
-and the button does what it did before effects existed.
+the middle, at once; nothing goes round, breathes or follows the pointer, the ring neither flies nor
+moves, no burst shows, no circle spreads, nothing breaks or is thrown, and nothing plays once. Nor
+does the ring fly or the burst show in forced colours, where the ring keeps its shape, its breath
+and its implode in the system's colour. An engine without container style queries — Firefox before
+151, inside the [browser floor](../ARCHITECTURE.md#the-browser-floor) — matches no effect, and the
+button does what it did before effects existed.
 
 **Every effect here is drawn by one internal sheet**, `buttonEffects()` in `src/effects.ts`, which
 the button adopts after its own, built under the button's taste name; the [menu's

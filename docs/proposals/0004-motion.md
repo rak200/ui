@@ -344,24 +344,24 @@ lists what its component leaves out and why. The Decision below takes it as the 
 - **The ring is a kind of the focus's alone**, `--ui-motion-focus-ring`, on every component the
   focus is on — the button and the menu's trigger, the fields, the drawn controls — and on none that
   answers a focus within. Its today's is `solid`. It thins, thickens, hugs or goes inside the
-  boundary, breaks into dashes or two lines, swells, closes in or turns round the hue wheel, shakes,
-  glides over from the control the reader saw it on last, is drawn round from the top, or comes into
-  focus from a blur and blurs away as the focus leaves, each but the drawn one from a ring the
-  reader can see on the first frame, since the ring is the affordance the transition lists above
-  keep from being delayed; the review chose the trace drawn from nothing over one drawn over a faint
-  ring. It is drawn on the outline the component already draws, the one kind on an element another
-  kind animates, so its animation is listed beside theirs. The shake, the glide, the trace and the
-  refocus, which an outline cannot draw, fly one ring of the page's own in the top layer, laid over
-  the control's while its outline is put away — the refocus a second as it blurs away — and never
-  under reduced motion or in forced colours. Its `none` takes the ring away where the focus holds a
-  halo, a glow, a raise, an inner light, a trace or an edge, which each leave at least the control's
-  perimeter changed by 1.1:1 once settled — measured in Chromium on the button, a field and a
-  checkbox, under every theme and scheme, but the raise round a drawn control, which a drawn
-  control's ring does not stand aside for — and stands it aside while the focus's neon, breathe,
-  orbit, comet, burst or a ring thrown out plays, until everything the focus started has settled, so
-  the focus is never left unseen; and never in forced colours. None of the six reaches the 3:1 WCAG
-  1.4.11 asks of a focus indicator in a light scheme, and the review took that, for a soft halo
-  round a component with no ring drawn over it.
+  boundary, breaks into dashes or two lines, swells, closes in or turns round the hue wheel through
+  colours that each keep its 3:1, shakes, glides over from the control the reader saw it on last, is
+  drawn round from the top, or comes into focus from a blur and blurs away as the focus leaves, each
+  but the drawn one from a ring the reader can see on the first frame, since the ring is the
+  affordance the transition lists above keep from being delayed; the review chose the trace drawn
+  from nothing over one drawn over a faint ring. It is drawn on the outline the component already
+  draws, the one kind on an element another kind animates, so its animation is listed beside theirs.
+  The shake, the glide, the trace and the refocus, which an outline cannot draw, fly one ring of the
+  page's own in the top layer, laid over the control's while its outline is put away — the refocus a
+  second as it blurs away — and never under reduced motion or in forced colours. Its `none` takes
+  the ring away where the focus holds a halo, a glow, a raise, an inner light, a trace or an edge,
+  which each leave at least the control's perimeter changed by 1.1:1 once settled — measured in
+  Chromium on the button, a field and a checkbox, under every theme and scheme, but the raise round
+  a drawn control, which a drawn control's ring does not stand aside for — and stands it aside while
+  the focus's neon, breathe, orbit, comet, burst or a ring thrown out plays, until everything the
+  focus started has settled, so the focus is never left unseen; and never in forced colours. None of
+  the six reaches the 3:1 WCAG 1.4.11 asks of a focus indicator in a light scheme, and the review
+  took that, for a soft halo round a component with no ring drawn over it.
 - **Every component draws every border** of the list, under the pointer and at the focus, from one
   definition each, but the line along a drawn control's bottom edge, which is too small and too
   round to have one. A card and a toast answer a focus on something they hold, on layers of their
@@ -873,3 +873,4 @@ entrances take their direction from `data-side`, so retiring it touches both.
 | 5    | [#623](https://github.com/rak200/ui/pull/623) | the focus arriving on a button: eleven effects it plays once, from a beat to a bloom    |
 | 5    | [#624](https://github.com/rak200/ui/pull/624) | the focus staying on a button: twelve effects held for as long, its line a layer apart  |
 | 5    | [#627](https://github.com/rak200/ui/pull/627) | the focus keeping a button going: nine that loop until they settle, or light its middle |
+| 5    | [#628](https://github.com/rak200/ui/pull/628) | the focus ring on a button: six more shapes, three that move, and one drawn round it    |

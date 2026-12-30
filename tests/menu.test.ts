@@ -30,6 +30,7 @@ import meta, {
 import '../src/menu.js';
 import '../src/button.js';
 import '../src/tooltip.js';
+import { buttonEffects } from '../src/effects.js';
 import { reference } from '../src/reference.js';
 import { tokenStyleSheet, type DerivedToken, type Token } from '../src/tokens.js';
 import { glass, matrix, themeStyleSheet } from '../src/theme.js';
@@ -2687,21 +2688,14 @@ describe('submenus', () => {
     it('stands down the effects of a button its trigger answers on a menu of its own', async () => {
         const host = await mount(nested());
         const share = getComputedStyle(byId(host, 'share'));
+        // Every moment the button's sheet has the host read, so one it comes to answer is asked of here.
+        const moments = [
+            ...String(buttonEffects('menu')).matchAll(/--ui-fx-choice-menu-([\w-]+):/gu),
+        ].map(([, moment = '']) => moment);
 
-        for (const moment of [
-            'hover-fill',
-            'hover-border',
-            'hover-shadow',
-            'focus-fill',
-            'focus-move',
-            'focus-ring',
-            'focus-shadow',
-            'press-border',
-            'press-fill',
-            'press-move',
-            'press-shadow',
-            'caret',
-        ]) {
+        expect(moments, 'read off the sheet').toContain('press-move');
+
+        for (const moment of [...moments, 'caret']) {
             expect(share.getPropertyValue(`--ui-motion-menu-${moment}`), moment).toBe('none');
         }
     });
@@ -4461,7 +4455,7 @@ describe("the button's effects, which the trigger answers as a secondary button 
         },
     );
 
-    it.each(['glide', 'glitch', 'refocus'])(
+    it.each(['glide', 'glitch', 'refocus', 'trace'])(
         'hands the ring what a secondary button hands it at the focus, where the ring is %s',
         async (effect) => {
             const handed = async (host: HTMLElement): Promise<readonly string[]> => {
@@ -4484,6 +4478,48 @@ describe("the button's effects, which the trigger answers as a secondary button 
             expect(mine).toEqual(await handed(button));
         },
     );
+
+    it.each([
+        'slim',
+        'bold',
+        'tight',
+        'inset',
+        'dashed',
+        'double',
+        'breathe',
+        'implode',
+        'rainbow',
+    ])('draws the %s ring round the trigger as a secondary button draws it', async (effect) => {
+        const drawn = async (host: HTMLElement): Promise<readonly unknown[]> => {
+            await userEvent.tab();
+
+            const target = control(host);
+
+            for (const animation of target.getAnimations()) {
+                animation.pause();
+                animation.currentTime = 100;
+            }
+
+            const { outlineWidth, outlineStyle, outlineOffset, outlineColor, animationName } =
+                getComputedStyle(target);
+
+            return [outlineWidth, outlineStyle, outlineOffset, outlineColor, animationName];
+        };
+        const plain = await chosen(fixture, { 'focus-ring': 'solid' });
+        const solid = await drawn(plain);
+
+        plain.remove();
+
+        const trigger = await chosen(fixture, { 'focus-ring': effect });
+        const mine = await drawn(trigger);
+
+        trigger.remove();
+
+        const button = await chosen(secondary, { 'focus-ring': effect });
+
+        expect(mine, 'drawn another way').not.toEqual(solid);
+        expect(mine).toEqual(await drawn(button));
+    });
 
     it('plays on the trigger what starts as the focus arrives, as a secondary button plays it', async () => {
         const choices = {
