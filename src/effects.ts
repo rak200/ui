@@ -312,6 +312,23 @@ const running = unsafeCSS(
 /** The band whole, its hue as far round the wheel from the accent's own as it has turned. */
 const rainbowed = unsafeCSS(`linear-gradient(${hued(`${going} * 360`, '1')} 0 0)`);
 
+/**
+ * The focus ring's colour, as far round the wheel from its own as it has turned: half a turn a round,
+ * as the band's at the focus. As strong as the band's, and darker on a light page, where the band's
+ * colours stand as little as 2.38:1 off white and a ring owes 3:1 in every one of them; darker still
+ * where a theme's own ring is, as Glass's is for the darker pages it holds over. A ring of no colour
+ * has none to turn and stays as it is, as the black and the white one do that a palette gives a reader
+ * who asks for more contrast.
+ */
+const ringed = unsafeCSS(
+    `light-dark(${['min(l + 0.1, 0.55)', '0.8']
+        .map(
+            (light) =>
+                `oklch(from ${String(reference('--ui-color-focus'))} calc(l + (${light} - l) * min(1, c * 100)) calc(0.25 * min(1, c * 100)) calc(h + var(--ui-fx-turn) * ${String(rounds)} * 180))`,
+        )
+        .join(', ')})`,
+);
+
 /** The sheen over a secondary button, whose label is the text. */
 const sheenOverSurface = css`rgb(
     from color-mix(
@@ -712,10 +729,11 @@ const underlined = css`
  * What plays on the button itself, one list for all of it, since an element plays one: the burst of
  * the focus first, whose light takes the place of the button's shadow; then the pointer's, then the
  * rest of the focus's, whose move wins over the pointer's, then the press's, which is drawn over both;
- * and last the swells the pointer and the focus hold, which draw nothing themselves. Each goes on from
- * where it was as the others come and go. The other lights are added to the shadow the button has
- * rather than written over it, so what the pointer, the focus or the press itself gave it stays under
- * them; and they are the button's, so they are drawn at the size a press holds it at.
+ * then the swells the pointer and the focus hold, which draw nothing themselves; and last the focus
+ * ring's, on an outline no other moves. Each goes on from where it was as the others come and go. The
+ * other lights are added to the shadow the button has rather than written over it, so what the pointer,
+ * the focus or the press itself gave it stays under them; and they are the button's, so they are drawn
+ * at the size a press holds it at.
  */
 const playing = css`
     animation:
@@ -724,9 +742,9 @@ const playing = css`
         var(--ui-fx-run-focus-move, none), var(--ui-fx-run-focus-border, none),
         var(--ui-fx-run-press-move, none), var(--ui-fx-run-press-shadow, none),
         var(--ui-fx-run-press-border, none), var(--ui-fx-run-hover-swell, none),
-        var(--ui-fx-run-focus-swell, none);
+        var(--ui-fx-run-focus-swell, none), var(--ui-fx-run-focus-outline, none);
     animation-composition:
-        replace, replace, add, add, replace, add, replace, add, add, replace, replace;
+        replace, replace, add, add, replace, add, replace, add, add, replace, replace, replace;
 `;
 
 /**
@@ -1097,6 +1115,9 @@ export function buttonEffects(
     const focusSwelling = unsafeCSS(
         `${String(focusLighting)} or ${drawn('focus-move', 'breathe')}`,
     );
+
+    /** Where the focus ring is drawn inside the button. */
+    const ringInset = unsafeCSS(drawn('focus-ring', 'inset'));
 
     /** Where a press draws the button smaller. */
     const squeezed = unsafeCSS(
@@ -3333,6 +3354,137 @@ export function buttonEffects(
             --ui-fx-tone: oklch(from ${reference('--ui-color-accent')} calc(l - 0.08) c h);
         }
 
+        /* The focus ring drawn otherwise, on the outline the button draws it in and at once, since the
+           ring says where the reader is. slim: half as thick, and twice as far off. bold: half as
+           thick again. tight: on the button's edge, with no gap. dashed; and double, which needs the
+           width for its two lines and the gap between them. */
+        @container ${unsafeCSS(drawn('focus-ring', 'slim'))} {
+            ${control}:where(${usable}):focus-visible {
+                outline-width: 1px;
+                outline-offset: 4px;
+            }
+        }
+
+        @container ${unsafeCSS(drawn('focus-ring', 'bold'))} {
+            ${control}:where(${usable}):focus-visible {
+                outline-width: 3px;
+            }
+        }
+
+        @container ${unsafeCSS(drawn('focus-ring', 'tight'))} {
+            ${control}:where(${usable}):focus-visible {
+                outline-offset: 0;
+            }
+        }
+
+        /* Against a fill of its own colour, which is what a primary's is until a theme names them apart,
+           that ring is the button drawn two pixels larger. So where no theme draws a primary an edge,
+           its edge is its label's colour between the two, which stands off the fill in every theme.
+           But where the focus parts them itself, with an edge in the accent, or lit all round. */
+        @container ${unsafeCSS(drawn('focus-ring', 'tight'))} and ${unsoftened} and (not (${unsafeCSS(drawn('focus-border', 'accent'))} or ${unsafeCSS(drawn('focus-border', 'edge'))})) {
+            ${control}.primary:where(${usable}):focus-visible::after {
+                border-color: ${reference('--ui-color-primary-contrast')};
+            }
+        }
+
+        @container ${unsafeCSS(drawn('focus-ring', 'dashed'))} {
+            ${control}:where(${usable}):focus-visible {
+                outline-style: dashed;
+            }
+        }
+
+        @container ${unsafeCSS(drawn('focus-ring', 'double'))} {
+            ${control}:where(${usable}):focus-visible {
+                outline-width: 4px;
+                outline-style: double;
+            }
+        }
+
+        /* inset: the ring two pixels inside the edge, in the label's colour, which stands off the fill
+           and the edge both. */
+        @container ${ringInset} {
+            ${control}:where(${usable}):focus-visible {
+                outline-color: currentColor;
+                outline-offset: -5px;
+            }
+        }
+
+        /* Where a button's edge is its own colour, a primary has none a reader sees, so its ring
+           stands two pixels inside the end of the fill; and a secondary's is its label's, so its ring
+           takes the focus's colour: an edge and a ring of one colour, two pixels apart, read as one
+           heavier line. Forced colours draw an edge on both, and the ring in the system's colour. */
+        @media (forced-colors: none) {
+            @container ${ringInset} and ${unsoftened} {
+                ${control}.primary:where(${usable}):focus-visible {
+                    outline-offset: -4px;
+                }
+
+                ${control}.secondary:where(${usable}):focus-visible {
+                    outline-color: ${reference('--ui-color-focus')};
+                }
+            }
+        }
+
+        /* A pressed toggle and a current button are filled there with the highlight, which is the
+           colour Chromium draws a ring in, so theirs is in the text the system pairs with it. */
+        @media (forced-colors: active) {
+            @container ${ringInset} {
+                ${control}:is(
+                        [aria-pressed='true'],
+                        [aria-current]:not([aria-current='false'])
+                    ):where(${usable}):focus-visible {
+                    outline-color: HighlightText;
+                }
+            }
+        }
+
+        /* And the ring that moves on that outline, there from the first frame. breathe: in at its
+           widest, as the light that breathes round the button is in at its strongest, then closed and
+           opened again, once a round, until the loop settles on the ring at rest. An engine draws an
+           outline on whole pixels, so its way is four of them in half a round: slower, or shorter, it
+           would be seen to jump from one to the next. implode: closed in from further out, faint.
+           rainbow: its colour gone round the wheel and back to its own hue. */
+        @container ${unsafeCSS(drawn('focus-ring', 'breathe'))} {
+            ${control}:where(${usable}):focus-visible {
+                --ui-fx-run-focus-outline: ui-ring-breathe
+                    calc(${reference('--ui-duration-loop')} / 2) ${reference('--ui-easing-move')}
+                    calc(${rounds} * 2 - 1) alternate-reverse;
+                ${playing}
+            }
+        }
+
+        @container ${unsafeCSS(drawn('focus-ring', 'implode'))} {
+            ${control}:where(${usable}):focus-visible {
+                --ui-fx-run-focus-outline: ui-ring-implode ${runs.leaving};
+                ${playing}
+            }
+        }
+
+        @container ${unsafeCSS(drawn('focus-ring', 'rainbow'))} {
+            ${control}:where(${usable}):focus-visible {
+                outline-color: ${ringed};
+                --ui-fx-run-focus-outline: ui-focus-turn ${settling} linear;
+                ${playing}
+            }
+        }
+
+        @keyframes ui-ring-breathe {
+            to {
+                outline-offset: 6px;
+            }
+        }
+
+        @keyframes ui-ring-implode {
+            from {
+                outline-offset: 14px;
+                outline-color: color-mix(
+                    in srgb,
+                    ${reference('--ui-color-focus')} 40%,
+                    transparent
+                );
+            }
+        }
+
         /* The focus ring glided over from the control the reader saw it on last, which the
            page's ring flies — src/ring.ts. The sheet decides and the script only reads what it
            decided: the choice while the reader can see the focus, and the flight's time and curve
@@ -3371,6 +3523,16 @@ export function buttonEffects(
                     --ui-fx-ring-time: ${reference('--ui-duration-effect')};
                     --ui-fx-ring-curve: ${reference('--ui-easing-enter')};
                     --ui-fx-ring-exit: ${reference('--ui-easing-exit')};
+                }
+            }
+
+            /* The trace, the button's own ring drawn round once by the page's, from the top and
+               clockwise, in the time and on the curve a line round the edge is drawn on. */
+            @container ${unsafeCSS(drawn('focus-ring', 'trace'))} {
+                ${control}:where(${usable}):focus-visible {
+                    --ui-fx-ring: trace;
+                    --ui-fx-ring-time: ${reference('--ui-duration-flourish')};
+                    --ui-fx-ring-curve: ${reference('--ui-easing-move')};
                 }
             }
         }
