@@ -356,12 +356,14 @@ lists what its component leaves out and why. The Decision below takes it as the 
   second as it blurs away — and never under reduced motion or in forced colours. Its `none` takes
   the ring away where the focus holds a halo, a glow, a raise, an inner light, a trace or an edge,
   which each leave at least the control's perimeter changed by 1.1:1 once settled — measured in
-  Chromium on the button, a field and a checkbox, under every theme and scheme, but the raise round
-  a drawn control, which a drawn control's ring does not stand aside for — and stands it aside while
-  the focus's neon, breathe, orbit, comet, burst or a ring thrown out plays, until everything the
-  focus started has settled, so the focus is never left unseen; and never in forced colours. None of
-  the six reaches the 3:1 WCAG 1.4.11 asks of a focus indicator in a light scheme, and the review
-  took that, for a soft halo round a component with no ring drawn over it.
+  Chromium on every component that draws one, under every theme and scheme — or an underline or a
+  sweep, whose line along the foot is less than the perimeter and as strong as the trace's; and
+  stands it aside while the focus's neon, breathe, orbit, comet, burst or a ring thrown out plays,
+  back as the longest of them goes, so the focus is never left unseen; and never in forced colours,
+  nor for a reader who asks for more contrast. None of them reaches the 3:1 WCAG 1.4.11 asks of a
+  focus indicator everywhere, and the review took that, for a soft halo round a component with no
+  ring drawn over it. The raise round a drawn control was an exception until both its layers were
+  lit in the accent on a dark page, since round a radio it changed less than the perimeter there.
 - **Every component draws every border** of the list, under the pointer and at the focus, from one
   definition each, but the line along a drawn control's bottom edge, which is too small and too
   round to have one. A card and a toast answer a focus on something they hold, on layers of their
@@ -729,8 +731,8 @@ effect yet nothing would judge it but fixtures. The animated properties take `--
   catalogue, and each later effect brings its own mutants, and its checks on both sides of the
   reduced-motion axis.
 - **A focus indicator below WCAG 1.4.11's 3:1 is a host's choice away.** The ring's `none` stands
-  aside for a halo, a glow, a raise, an inner light, a trace or an edge, none of which reaches 3:1
-  in a light scheme, which the review took. No theme's taste chooses it.
+  aside for a halo, a glow, a raise, an inner light, a trace, an edge, an underline or a sweep, none
+  of which reaches 3:1 everywhere, which the review took. No theme's taste chooses it.
 - **The runtime grows** by the pointer engine, the triggers and the pieces, each run only for an
   effect that is chosen.
 
@@ -874,3 +876,4 @@ entrances take their direction from `data-side`, so retiring it touches both.
 | 5    | [#624](https://github.com/rak200/ui/pull/624) | the focus staying on a button: twelve effects held for as long, its line a layer apart  |
 | 5    | [#627](https://github.com/rak200/ui/pull/627) | the focus keeping a button going: nine that loop until they settle, or light its middle |
 | 5    | [#628](https://github.com/rak200/ui/pull/628) | the focus ring on a button: six more shapes, three that move, and one drawn round it    |
+| 5    | [#633](https://github.com/rak200/ui/pull/633) | the focus ring asked for none: gone beside a light, a drop or a line that says as much  |

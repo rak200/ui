@@ -349,11 +349,12 @@ also labels something cannot.
 for **3:1 against the surface it sits on** — `outline-offset` puts the surface on both sides of the
 ring, so the surface is what it is measured against rather than the control underneath.
 
-An override is yours to choose, but a focus ring below that ratio is one some people cannot see. The
-default is the accent's own colour in each scheme — 5.17:1 on the light surface, 6.98:1 on the dark
-one — so the ring is drawn in the palette's colour, as each shipped theme draws it in its own. It is
-a ground rather than a derivation of the accent: move the accent and the ring stays where it was
-unless you move it too.
+An override is yours to choose, but a focus ring below that ratio is one some people cannot see, and
+so is no ring at all where what is [in its place](button.md#motion) falls under it. The default is
+the accent's own colour in each scheme — 5.17:1 on the light surface, 6.98:1 on the dark one — so
+the ring is drawn in the palette's colour, as each shipped theme draws it in its own. It is a ground
+rather than a derivation of the accent: move the accent and the ring stays where it was unless you
+move it too.
 
 ### A shadow follows the scheme only through its colour
 

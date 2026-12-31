@@ -377,9 +377,11 @@ that chooses `none` for every component names a component's own too where one is
 **The default theme's taste stands under every theme**, as its values do: the token sheet carries
 it, as [`taste`](tokens.md#taste), and a theme's own replaces it moment by moment where the theme
 names one. So a theme that wants nothing where the default theme has an effect names `none` there,
-which is nothing. **A component's own entry outweighs a page's**, whichever taste it is in, so where
-the default theme names a moment for one component, a theme replaces it by naming that component's
-too. [Matrix](#matrix) and [Glass](#glass) carry tastes of their own.
+which is nothing. The focus ring alone is otherwise: the plain one is `solid`, and `none` gives its
+place to [another effect](button.md#motion). **A component's own entry outweighs a page's**,
+whichever taste it is in, so where the default theme names a moment for one component, a theme
+replaces it by naming that component's too. [Matrix](#matrix) and [Glass](#glass) carry tastes of
+their own.
 
 **A taste can name any effect a component offers**, and each component's page lists them under
 _Motion_, as [the button's](button.md#motion) does. A name a component does not offer runs nothing

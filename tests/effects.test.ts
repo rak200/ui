@@ -288,6 +288,23 @@ function running(target: HTMLElement, name: string): CSSAnimation {
     return found;
 }
 
+/** Runs `act` with a media feature set as the reader's system sets it. */
+async function under(name: string, value: string, act: () => void): Promise<void> {
+    await cdp().send('Emulation.setEmulatedMedia', { features: [{ name, value }] });
+
+    try {
+        act();
+    } finally {
+        await cdp().send('Emulation.setEmulatedMedia', { features: [] });
+    }
+}
+
+/** The readers whose ring stays whatever else is drawn: the feature each sets, and its value. */
+const kept = [
+    ['forced colours', 'forced-colors', 'active'],
+    ['more contrast', 'prefers-contrast', 'more'],
+] as const;
+
 /** A text control's guard, as `src/input.ts` hands it over. */
 const typed = ':not(:disabled):not([readonly])';
 
@@ -416,6 +433,101 @@ describe("a field's effects", () => {
         }
     });
 
+    it.each([
+        ['an input', 'input', typed],
+        ['a textarea', 'textarea', typed],
+        ['a select', 'select', ':not(:disabled)'],
+    ] as const)(
+        'takes the ring off %s asked for none while a light in it or a drop under it says where the focus is, and off no other',
+        async (_what, tag, able) => {
+            const { host, control } = field(tag, able, { 'focus-ring': 'none' });
+
+            await userEvent.tab();
+
+            for (const [shadow, ring] of [
+                ['inner', 'none'],
+                ['raise', 'none'],
+                ['none', 'auto'],
+                ['highlight', 'auto'],
+            ] as const) {
+                host.style.setProperty('--ui-motion-focus-ring', 'none');
+                host.style.setProperty('--ui-motion-focus-shadow', shadow);
+
+                expect(getComputedStyle(control).outlineStyle, shadow).toBe(ring);
+                expect(playing(control), shadow).toEqual([]);
+
+                host.style.setProperty('--ui-motion-focus-ring', 'solid');
+
+                expect(getComputedStyle(control).outlineStyle, `beside ${shadow}, asked for`).toBe(
+                    'auto',
+                );
+            }
+        },
+    );
+
+    it("keeps the ring of a field asked for none out of sight while light bursts round it, on the last place in its list, and has it back by two thirds of the burst's time", async () => {
+        const { host, control } = field('input', typed, {
+            'focus-ring': 'none',
+            'focus-shadow': 'burst',
+        });
+        host.style.setProperty('--ui-duration-flourish', '0.3s');
+        host.style.setProperty('--ui-easing-enter', 'ease-in');
+        control.style.outline = '2px solid rgb(0, 0, 255)';
+
+        await userEvent.tab();
+
+        const styles = getComputedStyle(control);
+
+        expect([
+            styles.animationName,
+            styles.animationDuration,
+            styles.animationTimingFunction,
+        ]).toEqual([
+            'ui-burst, none, none, ui-ring-aside',
+            '0.3s, 0s, 0s, 0.2s',
+            'ease-in, ease, ease, linear',
+        ]);
+
+        const ring = running(control, 'ui-ring-aside');
+
+        ring.pause();
+
+        for (const [time, shown] of [
+            [0, 'rgba(0, 0, 0, 0)'],
+            [150, 'rgba(0, 0, 0, 0)'],
+            [175, 'rgba(0, 0, 255, 0.5)'],
+        ] as const) {
+            ring.currentTime = time;
+
+            expect(getComputedStyle(control).outlineColor, String(time)).toBe(shown);
+        }
+
+        ring.finish();
+
+        expect(getComputedStyle(control).outlineColor, 'back').toBe('rgb(0, 0, 255)');
+    });
+
+    it.each(kept)(
+        "keeps a field's ring for a reader who asks for %s, asked for none or not",
+        async (_what, name, value) => {
+            await under(name, value, () => {
+                for (const shadow of ['inner', 'raise', 'burst']) {
+                    const { host, control } = field('input', typed, {
+                        'focus-ring': 'none',
+                        'focus-shadow': shadow,
+                    });
+
+                    control.focus({ focusVisible: true });
+
+                    expect(getComputedStyle(control).outlineStyle, shadow).toBe('auto');
+                    expect(playing(control), shadow).not.toContain('ui-ring-aside');
+
+                    host.remove();
+                }
+            });
+        },
+    );
+
     it('moves the label on its own transition where the accent is chosen for it', () => {
         const { host, label } = field('input', typed, { 'focus-label': 'accent' });
         host.style.setProperty('--ui-duration-effect', '0.2s');
@@ -523,10 +635,10 @@ describe("a field's effects", () => {
             styles.animationTimingFunction,
             styles.animationIterationCount,
         ]).toEqual([
-            'none, none, ui-flash, ui-halo',
-            '0s, 0s, 0.5s, 0.5s',
-            'ease, ease, linear, linear',
-            '1, 1, 3, 3',
+            'none, none, ui-flash, ui-halo, none',
+            '0s, 0s, 0.5s, 0.5s, 0s',
+            'ease, ease, linear, linear, ease',
+            '1, 1, 3, 3, 1',
         ]);
 
         host.style.setProperty('--ui-color-danger', 'rgb(200, 0, 0)');
@@ -652,7 +764,7 @@ describe("a field's effects", () => {
             styles.animationName,
             styles.animationDuration,
             styles.animationTimingFunction,
-        ]).toEqual(['ui-burst, none, none', '0.5s, 0s, 0s', 'ease-in, ease, ease']);
+        ]).toEqual(['ui-burst, none, none, none', '0.5s, 0s, 0s, 0s', 'ease-in, ease, ease, ease']);
     });
 
     it('draws the burst from four fifths of the accent at the boundary out to nothing, 10px and 15px soft', async () => {
@@ -814,10 +926,10 @@ describe("a field's effects", () => {
             styles.animationTimingFunction,
             styles.animationIterationCount,
         ]).toEqual([
-            'none, ui-shimmer, ui-halo, none',
-            '0s, 10s, 10s, 0s',
-            'ease, linear, linear, ease',
-            '1, 3, 3, 1',
+            'none, ui-shimmer, ui-halo, none, none',
+            '0s, 10s, 10s, 0s, 0s',
+            'ease, linear, linear, ease, ease',
+            '1, 3, 3, 1, 1',
         ]);
 
         // Through the property the button's sheen moves through, halfway across a round.
@@ -1614,6 +1726,96 @@ describe("a drawn control's effects", () => {
         ).toEqual(['glide', '0.4s', 'ease-in']);
     });
 
+    it('takes the ring off a drawn control asked for none while a light in it or a drop under it says where the focus is, and off no other', async () => {
+        const { host, input } = drawnControl('checkbox', { 'focus-ring': 'none' });
+
+        await userEvent.tab();
+
+        for (const [shadow, ring] of [
+            ['inner', 'none'],
+            ['raise', 'none'],
+            ['none', 'auto'],
+            ['highlight', 'auto'],
+        ] as const) {
+            host.style.setProperty('--ui-motion-focus-ring', 'none');
+            host.style.setProperty('--ui-motion-focus-shadow', shadow);
+
+            expect(getComputedStyle(input).outlineStyle, shadow).toBe(ring);
+            expect(playing(input), shadow).toEqual([]);
+
+            host.style.setProperty('--ui-motion-focus-ring', 'solid');
+
+            expect(getComputedStyle(input).outlineStyle, `beside ${shadow}, asked for`).toBe(
+                'auto',
+            );
+        }
+    });
+
+    it("keeps the ring of a drawn control asked for none out of sight while light bursts round it, on the last place in its list, and has it back by two thirds of the burst's time", async () => {
+        const { host, input } = drawnControl('checkbox', {
+            'focus-ring': 'none',
+            'focus-shadow': 'burst',
+        });
+        host.style.setProperty('--ui-duration-flourish', '0.3s');
+        host.style.setProperty('--ui-easing-enter', 'ease-in');
+        input.style.outline = '2px solid rgb(0, 0, 255)';
+
+        await userEvent.tab();
+
+        const styles = getComputedStyle(input);
+
+        expect([
+            styles.animationName,
+            styles.animationDuration,
+            styles.animationTimingFunction,
+            styles.animationComposition,
+        ]).toEqual([
+            'ui-burst, none, none, none, ui-ring-aside',
+            '0.3s, 0s, 0s, 0s, 0.2s',
+            'ease-in, ease, ease, ease, linear',
+            'add, replace, add, replace, replace',
+        ]);
+
+        const ring = running(input, 'ui-ring-aside');
+
+        ring.pause();
+
+        for (const [time, shown] of [
+            [0, 'rgba(0, 0, 0, 0)'],
+            [150, 'rgba(0, 0, 0, 0)'],
+            [175, 'rgba(0, 0, 255, 0.5)'],
+        ] as const) {
+            ring.currentTime = time;
+
+            expect(getComputedStyle(input).outlineColor, String(time)).toBe(shown);
+        }
+
+        ring.finish();
+
+        expect(getComputedStyle(input).outlineColor, 'back').toBe('rgb(0, 0, 255)');
+    });
+
+    it.each(kept)(
+        "keeps a drawn control's ring for a reader who asks for %s, asked for none or not",
+        async (_what, name, value) => {
+            await under(name, value, () => {
+                for (const shadow of ['inner', 'raise', 'burst']) {
+                    const { host, input } = drawnControl('checkbox', {
+                        'focus-ring': 'none',
+                        'focus-shadow': shadow,
+                    });
+
+                    input.focus({ focusVisible: true });
+
+                    expect(getComputedStyle(input).outlineStyle, shadow).toBe('auto');
+                    expect(playing(input), shadow).not.toContain('ui-ring-aside');
+
+                    host.remove();
+                }
+            });
+        },
+    );
+
     /** A control with its label beside it, as the components lay one out. */
     const labelled =
         '<label><span class="frame"><input type="checkbox"></span><span>Notify me</span></label>';
@@ -1693,11 +1895,11 @@ describe("a drawn control's effects", () => {
                 styles.animationIterationCount,
                 styles.animationComposition,
             ]).toEqual([
-                'none, none, ui-pulse-danger, none',
-                '0s, 0s, 0.5s, 0s',
-                'ease, ease, ease-in, ease',
-                '1, 1, 3, 1',
-                'add, replace, add, replace',
+                'none, none, ui-pulse-danger, none, none',
+                '0s, 0s, 0.5s, 0s, 0s',
+                'ease, ease, ease-in, ease, ease',
+                '1, 1, 3, 1, 1',
+                'add, replace, add, replace, replace',
             ]);
         }
     });
@@ -1752,10 +1954,10 @@ describe("a drawn control's effects", () => {
                 styles.animationTimingFunction,
                 styles.animationIterationCount,
             ]).toEqual([
-                'none, none, none, ui-flash',
-                '0s, 0s, 0s, 0.5s',
-                'ease, ease, ease, linear',
-                '1, 1, 1, 3',
+                'none, none, none, ui-flash, none',
+                '0s, 0s, 0s, 0.5s, 0s',
+                'ease, ease, ease, linear, ease',
+                '1, 1, 1, 3, 1',
             ]);
         }
 
@@ -1887,11 +2089,11 @@ describe("a drawn control's effects", () => {
             styles.animationIterationCount,
             styles.animationComposition,
         ]).toEqual([
-            'ui-burst, none, none, none',
-            '0.5s, 0s, 0s, 0s',
-            'ease-in, ease, ease, ease',
-            '1, 1, 1, 1',
-            'add, replace, add, replace',
+            'ui-burst, none, none, none, none',
+            '0.5s, 0s, 0s, 0s, 0s',
+            'ease-in, ease, ease, ease, ease',
+            '1, 1, 1, 1, 1',
+            'add, replace, add, replace, replace',
         ]);
     });
 
@@ -1981,10 +2183,10 @@ describe("a drawn control's effects", () => {
                 styles.animationTimingFunction,
                 styles.animationIterationCount,
             ]).toEqual([
-                'none, none, ui-split, none',
-                '0s, 0s, 0.2s, 0s',
-                'ease, ease, linear, ease',
-                '1, 1, 6, 1',
+                'none, none, ui-split, none, none',
+                '0s, 0s, 0.2s, 0s, 0s',
+                'ease, ease, linear, ease, ease',
+                '1, 1, 6, 1, 1',
             ]);
         }
 
@@ -2065,10 +2267,10 @@ describe("a drawn control's effects", () => {
             styles.animationTimingFunction,
             styles.animationIterationCount,
         ]).toEqual([
-            'none, ui-shimmer, none, none',
-            '0s, 10s, 0s, 0s',
-            'ease, linear, ease, ease',
-            '1, 3, 1, 1',
+            'none, ui-shimmer, none, none, none',
+            '0s, 10s, 0s, 0s, 0s',
+            'ease, linear, ease, ease, ease',
+            '1, 3, 1, 1, 1',
         ]);
         expect(styles.backgroundImage, 'the sheen, on the control').toBe(
             `linear-gradient(100deg, rgba(0, 0, 0, 0) 35%, ${sheen} 50%, rgba(0, 0, 0, 0) 65%)`,
@@ -2130,7 +2332,7 @@ describe("a drawn control's effects", () => {
 
         expect([styles.backgroundImage, styles.animationName]).toEqual([
             'none',
-            'none, none, none, none',
+            'none, none, none, none, none',
         ]);
     });
 

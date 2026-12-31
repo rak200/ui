@@ -2008,6 +2008,34 @@ describe("a field's effects, which the pair adopts", () => {
         expect(aloft()).toBe(true);
     });
 
+    it.each([['ui-input'], ['ui-textarea']])(
+        'gives the ring of a %s asked for none to what the focus holds in it or under it, or bursts round it',
+        async (tag) => {
+            const form = await mount(`<${tag} label="Note"></${tag}>`);
+            form.style.setProperty('--ui-motion-focus-ring', 'none');
+            const styles = getComputedStyle(box(field(form)));
+
+            await userEvent.tab();
+
+            expect(styles.outlineStyle, 'the ring, with nothing in its place').toBe('solid');
+
+            form.style.setProperty('--ui-motion-focus-shadow', 'inner');
+
+            expect(styles.outlineStyle, 'a light inside').toBe('none');
+
+            form.style.setProperty('--ui-motion-focus-shadow', 'raise');
+
+            expect(styles.outlineStyle, 'a drop under it').toBe('none');
+
+            form.style.setProperty('--ui-motion-focus-shadow', 'burst');
+
+            expect(styles.outlineStyle, 'a burst').toBe('solid');
+            expect(styles.animationName, 'and the ring aside').toBe(
+                'ui-burst, none, none, ui-ring-aside',
+            );
+        },
+    );
+
     it("raises a field under the pointer, and raises and lifts it at the focus, under the default theme's taste", async () => {
         const style = document.createElement('style');
         style.textContent = tokenStyleSheet();

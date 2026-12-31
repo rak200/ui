@@ -2696,8 +2696,27 @@ describe('submenus', () => {
         expect(moments, 'read off the sheet').toContain('press-move');
 
         for (const moment of [...moments, 'caret']) {
-            expect(share.getPropertyValue(`--ui-motion-menu-${moment}`), moment).toBe('none');
+            // The ring is the one thing of the focus's it keeps, plain, as the items beside it do.
+            const own = moment === 'focus-ring' ? 'solid' : 'none';
+
+            expect(share.getPropertyValue(`--ui-motion-menu-${moment}`), moment).toBe(own);
         }
+    });
+
+    it("keeps its trigger's ring where a page gives the ring's place to a halo, which the outer menu's takes", async () => {
+        const host = await mount(nested());
+        host.style.setProperty('--ui-motion-focus-ring', 'none');
+        host.style.setProperty('--ui-motion-focus-shadow', 'halo');
+        const [outer, share] = [byId(host, 'outer'), byId(host, 'share')];
+
+        trigger(outer).focus({ focusVisible: true });
+
+        expect(getComputedStyle(trigger(outer)).outlineStyle, "the outer menu's").toBe('none');
+
+        await open(outer);
+        trigger(share).focus({ focusVisible: true });
+
+        expect(getComputedStyle(trigger(share)).outlineStyle, 'its own').toBe('solid');
     });
 
     it('lights its trigger while its panel is open', async () => {

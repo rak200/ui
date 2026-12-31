@@ -1832,6 +1832,31 @@ describe("a field's effects, which the select adopts", () => {
         expect(aloft()).toBe(true);
     });
 
+    it('gives the ring of a select asked for none to what the focus holds in it or under it, or bursts round it', async () => {
+        const form = await mount(fixture);
+        form.style.setProperty('--ui-motion-focus-ring', 'none');
+        const styles = getComputedStyle(control(form));
+
+        await userEvent.tab();
+
+        expect(styles.outlineStyle, 'the ring, with nothing in its place').toBe('solid');
+
+        form.style.setProperty('--ui-motion-focus-shadow', 'inner');
+
+        expect(styles.outlineStyle, 'a light inside').toBe('none');
+
+        form.style.setProperty('--ui-motion-focus-shadow', 'raise');
+
+        expect(styles.outlineStyle, 'a drop under it').toBe('none');
+
+        form.style.setProperty('--ui-motion-focus-shadow', 'burst');
+
+        expect(styles.outlineStyle, 'a burst').toBe('solid');
+        expect(styles.animationName, 'and the ring aside').toBe(
+            'ui-burst, none, none, ui-ring-aside',
+        );
+    });
+
     it("answers an error and the focus under the default theme's taste: a band, a flash and the label", async () => {
         const style = document.createElement('style');
         style.textContent = tokenStyleSheet();
@@ -1843,7 +1868,7 @@ describe("a field's effects, which the select adopts", () => {
             'ui-pulse-danger',
         );
         expect(getComputedStyle(control(form)).animationName, "the flash, its list's third").toBe(
-            'none, none, ui-flash, ui-halo',
+            'none, none, ui-flash, ui-halo, none',
         );
 
         const label = select(form).shadowRoot?.querySelector('label') ?? null;

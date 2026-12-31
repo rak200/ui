@@ -1607,7 +1607,7 @@ describe("the pointer, the focus and a form's moments, under the default theme's
 
         for (const control of controls(form)) {
             expect(getComputedStyle(control).animationName, control.value).toBe(
-                'none, none, ui-pulse-danger, ui-flash',
+                'none, none, ui-pulse-danger, ui-flash, none',
             );
         }
     });
@@ -1642,11 +1642,37 @@ describe("the pointer, the focus and a form's moments, under the default theme's
         const styles = getComputedStyle(control);
 
         expect(styles.backgroundColor, 'the hover colour').toBe('rgb(4, 5, 6)');
-        expect(styles.animationName, 'the burst').toBe('ui-burst, none, none, none');
+        expect(styles.animationName, 'the burst').toBe('ui-burst, none, none, none, none');
         const label = control.parentElement?.nextElementSibling ?? null;
 
         expect(label === null ? null : getComputedStyle(label).textShadow, 'the label').toMatch(
             / 0px 0px 8px$/,
+        );
+    });
+
+    it('gives the ring of a radio asked for none to what the focus holds in it or under it, or bursts round it', async () => {
+        const form = await under(fixture);
+        form.style.setProperty('--ui-motion-focus-ring', 'none');
+        form.style.setProperty('--ui-motion-focus-shadow', 'none');
+        const styles = getComputedStyle(radio(form));
+
+        await userEvent.tab();
+
+        expect(styles.outlineStyle, 'the ring, with nothing in its place').toBe('solid');
+
+        form.style.setProperty('--ui-motion-focus-shadow', 'inner');
+
+        expect(styles.outlineStyle, 'a light inside').toBe('none');
+
+        form.style.setProperty('--ui-motion-focus-shadow', 'raise');
+
+        expect(styles.outlineStyle, 'a drop under it').toBe('none');
+
+        form.style.setProperty('--ui-motion-focus-shadow', 'burst');
+
+        expect(styles.outlineStyle, 'a burst').toBe('solid');
+        expect(styles.animationName, 'and the ring aside').toBe(
+            'ui-burst, none, none, none, ui-ring-aside',
         );
     });
 
@@ -1669,7 +1695,7 @@ describe("the pointer, the focus and a form's moments, under the default theme's
             '0px 0px 0px 1px inset',
         );
         expect(getComputedStyle(control).animationName, 'the sheen').toBe(
-            'none, ui-shimmer, none, none',
+            'none, ui-shimmer, none, none, none',
         );
         expect(getComputedStyle(control).translate, 'not lifted').toBe('none');
     });
@@ -1694,7 +1720,7 @@ describe("the pointer, the focus and a form's moments, under the default theme's
                 / 0px 0px 12px 2px$/,
             );
             expect(getComputedStyle(control).animationName, control.value).toBe(
-                'none, none, none, ui-flash',
+                'none, none, none, ui-flash, none',
             );
         }
     });
@@ -1707,7 +1733,7 @@ describe("the pointer, the focus and a form's moments, under the default theme's
 
         for (const control of controls(form)) {
             expect(getComputedStyle(control).animationName, control.value).toBe(
-                'none, none, ui-split, none',
+                'none, none, ui-split, none, none',
             );
         }
     });

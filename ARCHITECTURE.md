@@ -972,6 +972,15 @@ whatever clips the button, and in the page's flow it would widen the page. The s
 thrown and draws each particle by its place in the flock, and the script only flies them, since each
 goes its own way at random, which no sheet can say.
 
+**A ring asked for none goes only where something else says where the focus is.** `outline: none` is
+how a page loses its keyboard's readers, so the name does not mean that. The sheet takes the ring
+away beside an effect that stays and can be told on every button, keeps it out of sight while one
+that goes is playing, under the mark that started it, and draws it everywhere else: with nothing
+beside it, with an accent edge or a sunk shadow alone, each hard to see on one button or another, in
+forced colours, where no light is drawn, and for a reader who asks for more contrast, since no
+effect that takes its place holds a focus indicator's 3:1 everywhere. The default theme's taste
+raises what the focus is on, so a page that asks for no ring and nothing else is left with that.
+
 **A table's row is the one place a component draws its effects outside its shadow root**, because
 the rows are the host's, in the host's tree, where `ui-table` already adopts the sheet that styles
 them; a row's container is its `tbody`, which inherits a choice from the element and anywhere above
