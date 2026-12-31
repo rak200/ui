@@ -536,6 +536,15 @@ same under the pointer as at the focus. It lies over whatever lights the fill an
 theme gives the button, so its line is whole all round. Over the primary's fill, which is the accent
 already, the accent is moved two fifths toward the label, which stands off that fill.
 
+**On a dark page a `raise` is a light**, the accent's, since black barely shows under the button
+there: as strong as the drop is on a light page. A `sink` is a shadow in both schemes, since a light
+along the inside of the top would raise the button instead. On a dark page it falls on the top of
+the edge too, and a secondary, whose own fill is near black there, lies on the hover colour. An edge
+a theme softens stays whole, and a fill a theme gives its controls stays in place, so under
+[Glass](theme.md#glass) a `sink` is the shadow alone. Beside a `shimmer` or a `flood` the fill stays
+as it rests: a shimmer over that colour would take the label's contrast, and a flood brings the
+colour itself.
+
 **The blur is the glass a theme frosts its raised surfaces with**, `--ui-backdrop-raised`, laid
 behind the button, under the pointer in the hover colour's place. It shows where the theme gives
 that glass and through a fill the theme lets the page through: under [Glass](theme.md#glass) alone,

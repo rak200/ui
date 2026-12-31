@@ -461,7 +461,9 @@ export class UiMenu extends LitElement {
             }
 
             button:hover::after {
-                border-color: ${reference('--ui-color-border-button-hover')};
+                /* Named, since the shade on a sunk button's edge is mixed from it. */
+                --ui-fx-rim: ${reference('--ui-color-border-button-hover')};
+                border-color: var(--ui-fx-rim);
             }
 
             /* Zero rather than a second token, for the reason src/button.ts states beside its
