@@ -184,7 +184,9 @@ export class UiButton extends LitElement {
             }
 
             :is(button, a)${usable}:hover::after {
-                border-color: ${reference('--ui-color-border-button-hover')};
+                /* Named, since the shade on a sunk button's edge is mixed from it. */
+                --ui-fx-rim: ${reference('--ui-color-border-button-hover')};
+                border-color: var(--ui-fx-rim);
             }
 
             :is(button, a):disabled {

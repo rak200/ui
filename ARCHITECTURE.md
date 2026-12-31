@@ -827,8 +827,24 @@ too: on Glass's own dark page two thirds of the light moved a card by 1.16:1, an
 raised the card and the toast on a near black drop on a dark page, so they darkened the page there,
 where every control that rises lights it in the accent. The theme's lift, which each drew a second
 time as it rose, is left out: Glass's is a shadow on a dark page, over which the light came to 1.12:1
-off the page where a button's is 1.24:1, and its highlight turned the toast's edge white along the
-top.
+off the page where a button's came to 1.24:1, and its highlight turned the toast's edge white along
+the top.
+
+**A drop on a dark page is a light, as strong as the shadow is on a light one.** A control's drop
+kept its near layer black there and its wide one at 0.45 of the accent, and under the default theme
+it changed the page a third as much as in the light scheme. So both layers are the accent's, at 0.4
+and 0.6. A surface's drop is twice as wide and changed about as much in both schemes already, so it
+stays as it was.
+
+**A sunk shadow is black on a dark page too, and what it falls on changes.** On a secondary, whose
+fill is near black there under the default theme and Matrix, it hardly showed. A light of the accent
+in its place did show, and raised the button: light along the top is what a thing that stands out of
+the page has. The button's own edge is such a light on a dark page, so the shadow falls on the top
+of it as well, and takes it to 55% of its colour; and the fill goes to the hover colour, over which
+a theme already holds the label. The pressed colour showed the shadow better, and the light of a
+scan or a shimmer over it took Matrix's label under 4.5:1. Neither changes where a theme has its
+own: Glass softens the edge and lets the page through the fill, so the shadow shows there by itself,
+and an opaque fill under it took the glass away.
 
 **A field and a toast take the button's light whole**, and see to what they write under it. Theirs
 was the card's tint: over a white page it moved a field by 1.04:1, which nobody saw, over any other

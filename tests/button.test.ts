@@ -95,6 +95,17 @@ async function press(element: Element, down: boolean): Promise<void> {
     });
 }
 
+/** Runs `act` with a media feature set as the reader's system sets it. */
+async function under(name: string, value: string, act: () => Promise<void>): Promise<void> {
+    await cdp().send('Emulation.setEmulatedMedia', { features: [{ name, value }] });
+
+    try {
+        await act();
+    } finally {
+        await cdp().send('Emulation.setEmulatedMedia', { features: [] });
+    }
+}
+
 afterEach(async () => {
     await press(document.body, false);
 
@@ -2595,7 +2606,7 @@ describe("the effects the default theme's taste names", () => {
         expect(moved(element)).toEqual([sunk, 'none', '0.96']);
     });
 
-    it('draws the wider layer of the raise in the accent on a dark page', async () => {
+    it('draws the raise in the accent on a dark page, where a shadow barely shows', async () => {
         sheet();
         const element = await still();
         element.style.colorScheme = 'dark';
@@ -2603,14 +2614,38 @@ describe("the effects the default theme's taste names", () => {
 
         await userEvent.hover(inner(element));
 
-        const [shadow] = moved(element);
-
-        expect(shadow).toContain('rgba(0, 0, 0, 0.6) 0px 2px 4px -1px');
         // Relative colour syntax resolves to a colour the browser writes in sRGB's own terms.
-        expect(shadow).toContain(
-            'color(srgb 0.0392157 0.0784314 0.117647 / 0.45) 0px 6px 14px -4px',
+        expect(moved(element)[0]).toBe(
+            'color(srgb 0.0392157 0.0784314 0.117647 / 0.4) 0px 2px 4px -1px, color(srgb 0.0392157 0.0784314 0.117647 / 0.6) 0px 6px 14px -4px',
         );
     });
+
+    it.each([
+        ['a secondary', '<ui-button variant="secondary">Save</ui-button>', 'rgb(0, 0, 0)'],
+        ['a toggle', '<ui-button toggle>Bold</ui-button>', 'rgb(0, 0, 0)'],
+        ['a primary', '<ui-button>Save</ui-button>', 'rgba(0, 0, 0, 0.7)'],
+        ['a danger button', '<ui-button variant="danger">Save</ui-button>', 'rgba(0, 0, 0, 0.7)'],
+        [
+            'a pressed toggle',
+            '<ui-button toggle pressed variant="secondary">Bold</ui-button>',
+            'rgba(0, 0, 0, 0.7)',
+        ],
+    ])(
+        'sinks %s in the black on a dark page too, stronger than on a light one',
+        async (_what, markup, dark) => {
+            sheet();
+            const element = await still(markup);
+            element.style.colorScheme = 'dark';
+
+            await press(inner(element), true);
+
+            expect(moved(element)[0]).toBe(`${dark} 0px 2px 5px 0px inset`);
+
+            element.style.colorScheme = 'light';
+
+            expect(moved(element)[0], 'the same into every one on a light page').toBe(sunk);
+        },
+    );
 
     it.each([
         ['hover-fill', 'blur'],
@@ -5058,6 +5093,269 @@ describe('the effects held while the pointer rests, or the focus stays', () => {
             }
         },
     );
+
+    /** What a sunk button is drawn with on a dark page, beside the shadow itself. */
+    describe('and the hollow a sunk button lies in on a dark page', () => {
+        /**
+         * The surface a secondary is filled with, the label's colour its edge is in, the pointer's
+         * fill and edge and a press's fill, each its own.
+         */
+        const colours = {
+            ...own,
+            '--ui-color-surface': 'rgb(4, 5, 6)',
+            '--ui-color-text': 'rgb(200, 210, 220)',
+            '--ui-color-hover': 'rgb(40, 50, 60)',
+            '--ui-color-pressed': 'rgb(70, 80, 90)',
+            '--ui-color-primary': 'rgb(100, 110, 120)',
+            '--ui-color-border-button': 'currentColor',
+            '--ui-color-border-button-hover': 'rgb(250, 240, 230)',
+        } as const;
+
+        /** Mounts a button on a dark page, with those colours and the effects `choices` names. */
+        async function dark(
+            choices: Readonly<Record<string, string>>,
+            markup = secondary,
+        ): Promise<UiButton> {
+            const element = await chosen(choices, markup, colours);
+            element.style.colorScheme = 'dark';
+
+            return element;
+        }
+
+        /** The pointer on the button, the focus or a press, as a reader brings each. */
+        const reach = {
+            hover: (element: UiButton): Promise<void> => userEvent.hover(inner(element)),
+            focus: (): Promise<void> => userEvent.tab(),
+            press: (element: UiButton): Promise<void> => press(inner(element), true),
+        } as const;
+
+        /** The upper side of the edge, and the three others where they are all of one colour. */
+        function edge(element: UiButton): readonly [string, string] {
+            const { borderTopColor, borderRightColor, borderBottomColor, borderLeftColor } =
+                getComputedStyle(inner(element), '::after');
+
+            expect([borderRightColor, borderLeftColor], 'the two sides').toEqual([
+                borderBottomColor,
+                borderBottomColor,
+            ]);
+
+            return [borderTopColor, borderBottomColor];
+        }
+
+        /** A colour of the edge as the sunk shadow leaves it, `amount`% of it in the black. */
+        function shaded(value: string, amount = 55): string {
+            return colour(`color-mix(in oklab, ${value} ${String(amount)}%, black)`);
+        }
+
+        /** The numbers of a colour, to the third decimal: a mix of a mix is rounded on the way. */
+        function numbers(value: string): readonly string[] {
+            return [...value.matchAll(/-?[\d.]+/g)].map(([number]) => Number(number).toFixed(3));
+        }
+
+        it.each([
+            ['hover', 'rgb(250, 240, 230)'],
+            ['focus', 'rgb(200, 210, 220)'],
+            ['press', 'rgb(250, 240, 230)'],
+        ] as const)(
+            'lays a secondary on the hover colour for the %s, the top of its edge in the shade',
+            async (moment, rim) => {
+                const element = await dark({
+                    'hover-fill': 'none',
+                    'press-fill': 'none',
+                    [`${moment}-shadow`]: 'sink',
+                });
+
+                expect(background(element), 'at rest').toBe('rgb(4, 5, 6)');
+                expect(edge(element)).toEqual(['rgb(200, 210, 220)', 'rgb(200, 210, 220)']);
+
+                await reach[moment](element);
+
+                expect(background(element)).toBe('rgb(40, 50, 60)');
+                expect(edge(element)).toEqual([shaded(rim), rim]);
+
+                element.style.colorScheme = 'light';
+
+                expect(background(element), 'on a light page').toBe('rgb(4, 5, 6)');
+                expect(edge(element)).toEqual([rim, rim]);
+            },
+        );
+
+        it('leaves a filled button its own fill, and shades the top of its edge the same', async () => {
+            const element = await dark({ 'focus-shadow': 'sink' }, '<ui-button>Save</ui-button>');
+
+            await userEvent.tab();
+
+            expect(background(element)).toBe('rgb(100, 110, 120)');
+            // Its edge is no colour at all, so what is left of it along the top is the shade.
+            expect(edge(element)).toEqual([shaded('transparent'), 'rgba(0, 0, 0, 0)']);
+        });
+
+        it('is the shadow alone on a fill a theme names apart, and beside an edge it softens', async () => {
+            const element = await dark({ 'focus-shadow': 'sink' });
+
+            await userEvent.tab();
+
+            expect([background(element), moved(element)[0]]).toEqual([
+                'rgb(40, 50, 60)',
+                'rgb(0, 0, 0) 0px 2px 5px 0px inset',
+            ]);
+
+            element.style.setProperty('--ui-color-surface-control', 'rgb(7, 8, 9)');
+
+            expect([background(element), moved(element)[0]], 'its own fill').toEqual([
+                'rgb(7, 8, 9)',
+                'rgba(0, 0, 0, 0.7) 0px 2px 5px 0px inset',
+            ]);
+            expect(edge(element)[0], 'the edge as it comes').toBe(shaded('rgb(200, 210, 220)'));
+
+            element.style.setProperty('--ui-color-border-button', 'rgb(11, 12, 13)');
+
+            expect(edge(element), 'a softened one').toEqual(['rgb(11, 12, 13)', 'rgb(11, 12, 13)']);
+        });
+
+        it.each([
+            ['the default theme', 'the hollow', undefined],
+            ['Matrix', 'the hollow', matrix],
+            ['Glass', 'the shadow alone', glass],
+        ] as const)('is, under %s, %s', async (_name, drawn, theme) => {
+            const hollow = drawn === 'the hollow';
+            const style = document.createElement('style');
+            style.textContent =
+                tokenStyleSheet() + (theme === undefined ? '' : themeStyleSheet(theme));
+            document.body.append(style);
+
+            const element = await still(secondary);
+            element.parentElement?.setAttribute('data-ui-theme', theme?.name ?? '');
+            element.style.colorScheme = 'dark';
+
+            for (const [moment, effect] of [
+                ['move', 'none'],
+                ['fill', 'none'],
+                ['shadow', 'sink'],
+                ['border', 'none'],
+            ] as const) {
+                element.style.setProperty(`--ui-motion-focus-${moment}`, effect);
+            }
+
+            const [rest, whole] = [background(element), edge(element)];
+
+            expect(whole[0], 'one colour all round at rest').toBe(whole[1]);
+
+            await userEvent.tab();
+
+            expect(moved(element)[0]).toBe(
+                `${hollow ? 'rgb(0, 0, 0)' : 'rgba(0, 0, 0, 0.7)'} 0px 2px 5px 0px inset`,
+            );
+            expect(background(element) === rest, 'its fill as it rests').toBe(!hollow);
+            expect(edge(element)).toEqual([hollow ? shaded(whole[1]) : whole[1], whole[1]]);
+        });
+
+        it('leaves a fill that answers the pointer or a press as it is', async () => {
+            const element = await dark({ 'hover-shadow': 'sink', 'press-shadow': 'sink' });
+
+            await userEvent.hover(inner(element));
+
+            expect(background(element), 'the hover colour already').toBe('rgb(40, 50, 60)');
+
+            await press(inner(element), true);
+
+            expect(background(element), 'the pressed one').toBe('rgb(70, 80, 90)');
+        });
+
+        it('tints what a sunk secondary lies on, rather than the fill it hides', async () => {
+            const element = await dark({ 'focus-shadow': 'sink', 'focus-fill': 'tint' });
+
+            await userEvent.tab();
+
+            expect(background(element)).toBe(
+                colour(
+                    'oklch(from color-mix(in oklab, rgb(40, 50, 60) 90%, rgb(10, 20, 30)) l c h / max(alpha, 0.6))',
+                ),
+            );
+        });
+
+        it.each([
+            ['hover-fill', 'shimmer'],
+            ['hover-fill', 'flood'],
+            ['focus-fill', 'shimmer'],
+            ['focus-fill', 'flood'],
+        ])('keeps the fill as it rests beside the %s %s', async (moment, effect) => {
+            const element = await dark({ 'focus-shadow': 'sink', [moment]: effect });
+
+            await userEvent.tab();
+
+            expect(background(element)).toBe('rgb(4, 5, 6)');
+            expect(edge(element)[0], 'the shade all the same').toBe(shaded('rgb(200, 210, 220)'));
+        });
+
+        it.each([
+            ['focus', 'none'],
+            ['focus', 'highlight'],
+            ['focus', 'accent'],
+            ['hover', 'none'],
+            ['hover', 'accent'],
+        ] as const)('shades the edge the %s draws, chosen %s', async (moment, effect) => {
+            const plain = await dark({ [`${moment}-border`]: effect });
+
+            await reach[moment](plain);
+
+            const [rim] = edge(plain);
+
+            plain.remove();
+            await away();
+
+            const element = await dark({
+                [`${moment}-border`]: effect,
+                [`${moment}-shadow`]: 'sink',
+            });
+
+            await reach[moment](element);
+
+            const [top, bottom] = edge(element);
+
+            expect(numbers(top)).toEqual(numbers(shaded(rim)));
+            expect(bottom).toBe(rim);
+        });
+
+        it('lets a press that raises the button take it out of there, and puts it back', async () => {
+            const element = await dark({
+                'hover-fill': 'none',
+                'hover-border': 'none',
+                'press-fill': 'none',
+                'focus-shadow': 'sink',
+                'press-shadow': 'raise',
+            });
+            const hollow = ['rgb(40, 50, 60)', shaded('rgb(200, 210, 220)')];
+
+            await userEvent.tab();
+
+            expect([background(element), edge(element)[0]]).toEqual(hollow);
+
+            await press(inner(element), true);
+
+            expect([background(element), edge(element)[0]], 'raised').toEqual([
+                'rgb(4, 5, 6)',
+                shaded('rgb(200, 210, 220)', 100),
+            ]);
+
+            await press(inner(element), false);
+
+            expect([background(element), edge(element)[0]], 'let go').toEqual(hollow);
+        });
+
+        it('keeps the edge whole for a reader who asks for more contrast', async () => {
+            const element = await dark({ 'focus-shadow': 'sink' });
+
+            await userEvent.tab();
+            await under('prefers-contrast', 'more', () => {
+                expect(edge(element)).toEqual(['rgb(200, 210, 220)', 'rgb(200, 210, 220)']);
+
+                return Promise.resolve();
+            });
+
+            expect(edge(element)[0], 'and shaded for the rest').toBe(shaded('rgb(200, 210, 220)'));
+        });
+    });
 
     /** What the focus holds: each drawn as the pointer draws the effect of that name. */
     describe('and what the focus holds', () => {
@@ -9015,17 +9313,6 @@ describe('the ring the focus draws another way', () => {
         for (const animation of playing(element)) {
             animation.pause();
             animation.currentTime = time;
-        }
-    }
-
-    /** Runs `act` with a media feature set as the reader's system sets it. */
-    async function under(name: string, value: string, act: () => Promise<void>): Promise<void> {
-        await cdp().send('Emulation.setEmulatedMedia', { features: [{ name, value }] });
-
-        try {
-            await act();
-        } finally {
-            await cdp().send('Emulation.setEmulatedMedia', { features: [] });
         }
     }
 

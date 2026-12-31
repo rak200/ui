@@ -74,15 +74,43 @@ const moves = [
 ] as const;
 
 /**
- * The raise: a drop under the button, two layers as the elevation step's are. On a dark page,
- * where a shadow barely shows, the wider layer is the accent's.
+ * The raise: a drop under the button, two layers as the elevation step's are. On a dark page, where
+ * a shadow barely shows, both are a light of the accent, as strong together as the drop is on a
+ * light page: with the near one left a shadow and the wide one at 0.45, the default theme's raise
+ * changed a third as much there as in the light scheme — measured, on every control that draws it.
  */
-const raise = css`0 2px 4px -1px light-dark(rgb(0 0 0 / 0.25), rgb(0 0 0 / 0.6)),
+const raise = css`0 2px 4px -1px
+        light-dark(rgb(0 0 0 / 0.25), rgb(from ${reference('--ui-color-accent')} r g b / 0.4)),
     0 6px 14px -4px
-        light-dark(rgb(0 0 0 / 0.35), rgb(from ${reference('--ui-color-accent')} r g b / 0.45))`;
+        light-dark(rgb(0 0 0 / 0.35), rgb(from ${reference('--ui-color-accent')} r g b / 0.6))`;
 
-/** The sink: the shadow gone inside, as if the button were pressed into the page. */
-const sink = css`inset 0 2px 5px light-dark(rgb(0 0 0 / 0.35), rgb(0 0 0 / 0.7))`;
+/**
+ * The sink: the shadow gone inside, as if the button were pressed into the page. It falls from the
+ * upper edge and is black in both schemes, since a light there raises the button instead of sinking
+ * it.
+ *
+ * **On a dark page two more things make a hollow of it, where a theme leaves them to the button.**
+ * An edge in the label's colour is lighter than the fill there, so whole along the top it was the
+ * light a raised button has, and the shadow falls on it too: 55% of its colour, which is still 3:1
+ * off the page under the default theme and Matrix. And a secondary filled with the surface itself
+ * is near black under both, where the shadow did not show, so a sunk one lies on the hover colour,
+ * with the shadow whole. Glass softens the edge and lets the page through the fill, where the
+ * shadow shows by itself.
+ */
+const sink = css`
+    --ui-fx-floor: light-dark(
+        ${reference('--ui-color-surface-control')},
+        var(--ui-fx-bed, ${reference('--ui-color-surface-control')})
+    );
+    --ui-fx-lip: 55%;
+    box-shadow: inset 0 2px 5px light-dark(rgb(0 0 0 / 0.35), rgb(0 0 0 / var(--ui-fx-sunk, 0.7)));
+`;
+
+/** A secondary's fill where nothing gives it another: as it rests, or what a sunk one lies on. */
+const restFill = css`var(--ui-fx-floor, ${reference('--ui-color-surface-control')})`;
+
+/** The colour a button's edge is in, whatever moment chose it. */
+const rim = css`var(--ui-fx-rim, ${reference('--ui-color-border-button')})`;
 
 /** The accent moved toward a primary's label, which stands off the fill the accent is. */
 const offPrimary = css`color-mix(
@@ -814,11 +842,11 @@ const glow = css`0 0 0.75rem 0.125rem rgb(from ${reference('--ui-color-accent')}
  */
 const tint = css`light-dark(
     oklch(
-        from color-mix(in oklab, ${reference('--ui-color-surface-control')} 88%, ${reference('--ui-color-accent')})
+        from color-mix(in oklab, ${restFill} 88%, ${reference('--ui-color-accent')})
             max(l, 0.98) c h / max(alpha, 0.6)
     ),
     oklch(
-        from color-mix(in oklab, ${reference('--ui-color-surface-control')} 90%, ${reference('--ui-color-accent')})
+        from color-mix(in oklab, ${restFill} 90%, ${reference('--ui-color-accent')})
             l c h / max(alpha, 0.6)
     )
 )`;
@@ -955,6 +983,13 @@ export function buttonEffects(
 
     /** True wherever any of those is chosen, by a consumer or a taste. */
     const moving = unsafeCSS(moves.map(([moment, effect]) => drawn(moment, effect)).join(' or '));
+
+    /** Where any of them sinks the button. */
+    const sinking = unsafeCSS(
+        (['hover-shadow', 'focus-shadow', 'press-shadow'] as const)
+            .map((moment) => drawn(moment, 'sink'))
+            .join(' or '),
+    );
 
     /** Where the fill under the pointer is the tint. */
     const pointerTint = unsafeCSS(drawn('hover-fill', 'tint'));
@@ -1287,6 +1322,28 @@ export function buttonEffects(
             }
         }
 
+        /* What a sunk secondary lies on, while the pointer, the focus or a press sinks it. Its fill
+           is the surface itself until a theme or a host names it apart, which is what the query
+           asks. The shimmer and the flood keep the fill as it rests: across the hover colour the
+           one takes a label under its 4.5:1, and the other brings that colour itself. */
+        @container (${sinking}) and (not style(--ui-color-surface-control)) {
+            ${control}.secondary {
+                --ui-fx-bed: ${reference('--ui-color-hover')};
+                --ui-fx-sunk: 1;
+                background: ${restFill};
+            }
+        }
+
+        @container ${unsafeCSS(
+            (['hover-fill', 'focus-fill'] as const)
+                .flatMap((moment) => ['shimmer', 'flood'].map((effect) => drawn(moment, effect)))
+                .join(' or '),
+        )} {
+            ${control}.secondary {
+                --ui-fx-bed: ${reference('--ui-color-surface-control')};
+            }
+        }
+
         /* The fill, where a choice changed it. The colours above stay what every moment nobody
            chose draws, and what an engine without style queries draws. The pointer's and the
            focus's rules here stand out of a press, so the press, which is drawn over both, keeps
@@ -1308,7 +1365,7 @@ export function buttonEffects(
             }
 
             ${control}.secondary${usable}:hover:not(:active) {
-                background: ${reference('--ui-color-surface-control')};
+                background: ${restFill};
             }
         }
 
@@ -1341,7 +1398,7 @@ export function buttonEffects(
             }
 
             ${control}.secondary${usable}:focus-visible:not(:active) {
-                background: ${reference('--ui-color-surface-control')};
+                background: ${restFill};
             }
         }
 
@@ -1355,7 +1412,7 @@ export function buttonEffects(
             }
 
             ${control}.secondary${usable}:active {
-                background: ${reference('--ui-color-surface-control')};
+                background: ${restFill};
             }
 
             ${control}.primary${usable}:hover:active {
@@ -1379,7 +1436,7 @@ export function buttonEffects(
             }
 
             ${control}.secondary${usable}:hover:active {
-                background: ${reference('--ui-color-surface-control')};
+                background: ${restFill};
             }
         }
 
@@ -1407,7 +1464,7 @@ export function buttonEffects(
             }
 
             ${control}.secondary${usable}:focus-visible:active {
-                background: ${reference('--ui-color-surface-control')};
+                background: ${restFill};
             }
         }
 
@@ -1947,7 +2004,8 @@ export function buttonEffects(
            so the band, or none, takes its place: the edge stays as it rests. */
         @container ${pointerBorder} {
             ${control}${usable}:hover::after {
-                border-color: ${reference('--ui-color-border-button')};
+                --ui-fx-rim: ${reference('--ui-color-border-button')};
+                border-color: var(--ui-fx-rim);
             }
         }
 
@@ -2122,7 +2180,7 @@ export function buttonEffects(
 
             @container ${unsafeCSS(drawn('hover-shadow', 'sink'))} {
                 ${pointed} {
-                    box-shadow: ${sink};
+                    ${sink}
                 }
             }
 
@@ -2280,7 +2338,8 @@ export function buttonEffects(
                theme's edge is the accent already. */
             @container ${unsafeCSS(drawn('hover-border', 'accent'))} {
                 ${pointed}::after {
-                    border-color: var(--ui-fx-line);
+                    --ui-fx-rim: var(--ui-fx-line);
+                    border-color: var(--ui-fx-rim);
                 }
             }
 
@@ -2319,7 +2378,7 @@ export function buttonEffects(
 
         @container ${unsafeCSS(drawn('focus-shadow', 'sink'))} {
             ${control}:where(${usable}):focus-visible {
-                box-shadow: ${sink};
+                ${sink}
             }
         }
 
@@ -2345,19 +2404,35 @@ export function buttonEffects(
            its glow does. highlight is that edge, and accent the accent's, as under the pointer. */
         @container ${focusBorder} {
             ${control}${usable}:focus-visible::after {
-                border-color: ${reference('--ui-color-border-button')};
+                --ui-fx-rim: ${reference('--ui-color-border-button')};
+                border-color: var(--ui-fx-rim);
             }
         }
 
         @container ${unsafeCSS(drawn('focus-border', 'highlight'))} {
             ${control}${usable}:focus-visible::after {
-                border-color: ${reference('--ui-color-border-button-hover')};
+                --ui-fx-rim: ${reference('--ui-color-border-button-hover')};
+                border-color: var(--ui-fx-rim);
             }
         }
 
         @container ${unsafeCSS(drawn('focus-border', 'accent'))} {
             ${control}${usable}:focus-visible::after {
-                border-color: var(--ui-fx-line);
+                --ui-fx-rim: var(--ui-fx-line);
+                border-color: var(--ui-fx-rim);
+            }
+        }
+
+        /* The shade a sunk button's shadow lays along the top of an edge no theme softens, on a
+           dark page alone. A reader who asks for more contrast keeps the edge whole. */
+        @media (not (prefers-contrast: more)) {
+            @container (${sinking}) and ${unsoftened} {
+                ${control}${usable}:is(:hover, :focus-visible, :active)::after {
+                    border-top-color: light-dark(
+                        ${rim},
+                        color-mix(in oklab, ${rim} var(--ui-fx-lip, 100%), black)
+                    );
+                }
             }
         }
 
@@ -2554,6 +2629,8 @@ export function buttonEffects(
         @container ${unsafeCSS(drawn('press-shadow', 'raise'))} {
             ${control}${usable}:active {
                 --ui-fx-lit-inner: initial;
+                --ui-fx-floor: initial;
+                --ui-fx-lip: initial;
                 box-shadow: ${raise};
             }
         }
@@ -2561,7 +2638,7 @@ export function buttonEffects(
         @container ${unsafeCSS(drawn('press-shadow', 'sink'))} {
             ${control}${usable}:active {
                 --ui-fx-lit-inner: initial;
-                box-shadow: ${sink};
+                ${sink}
             }
         }
 
@@ -4809,11 +4886,12 @@ export function controlEffects(component: string): CSSResult {
 }
 
 /**
- * A surface's raise: a button's drop at twice its size, which on a dark page is a light of the accent
- * under it. The theme's lift is not drawn again with it, and a shallower drop stands in for it in the
- * light scheme: Glass's lift is a shadow on a dark page, over which the light came to 1.12:1 off the
- * page where a button's is 1.24:1, and its highlight turned the surface's own edge white along the
- * top — measured, on a toast.
+ * A surface's raise: a button's drop at twice its size, which on a dark page is a light of the
+ * accent under it. The theme's lift is not drawn again with it, and a shallower drop stands in for
+ * it in the light scheme: Glass's lift is a shadow on a dark page, over which the light came to
+ * 1.12:1 off the page where a button's came to 1.24:1, and its highlight turned the surface's own
+ * edge white along the top — measured, on a toast. One layer of it, weaker than a button's, changes
+ * the page as much as the drop does in the light scheme, since it is twice as wide.
  */
 const surfaceRaise = css`0 0.25rem 0.5rem -0.125rem light-dark(rgb(0 0 0 / 0.1), transparent),
     0 0.75rem 1.75rem -0.5rem
