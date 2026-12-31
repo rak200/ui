@@ -1,5 +1,40 @@
 # Changelog
 
+## [0.9.13](https://github.com/rak200/ui/compare/0.9.12...0.9.13) (2026-12-31)
+
+
+### Features
+
+* **button,menu:** a button can hold ten effects that loop, flood it, or follow the pointer ([#622](https://github.com/rak200/ui/issues/622)) ([2d6de8a](https://github.com/rak200/ui/commit/2d6de8a960e0d645adf94c680ed2ace0b7b5122d))
+* **button,menu:** a button can hold ten more effects while the pointer rests on it ([#621](https://github.com/rak200/ui/issues/621)) ([4bbad3f](https://github.com/rak200/ui/commit/4bbad3f2be0dee94678b02cadeb33a09218577b9))
+* **button,menu:** a button can hold twelve effects for as long as the focus stays ([#624](https://github.com/rak200/ui/issues/624)) ([fe393c3](https://github.com/rak200/ui/commit/fe393c3b62dd3363e6ead0b78007df2a1b581d61))
+* **button,menu:** a button can loop six effects at the focus, and hold three lit from its middle ([#627](https://github.com/rak200/ui/issues/627)) ([1c3763d](https://github.com/rak200/ui/commit/1c3763db01e497ceb6617cdcdd601b37d4be9e63))
+* **button,menu:** a button can play eleven effects as the focus arrives on it ([#623](https://github.com/rak200/ui/issues/623)) ([be42505](https://github.com/rak200/ui/commit/be4250525a079a4569a3ff9eaeb17cf4a332838f))
+* **button,menu:** a press can play twelve more effects, named by a choice or a theme's taste ([#611](https://github.com/rak200/ui/issues/611)) ([c72451b](https://github.com/rak200/ui/commit/c72451bcd3c543bd1e098d0b1498e6cbdcef7b41))
+* **button,menu:** a press can split the button, or throw sparks, beams, confetti or fragments ([#615](https://github.com/rak200/ui/issues/615)) ([9633274](https://github.com/rak200/ui/commit/96332741be604a490aee56da0b599559f8c66def))
+* **button,menu:** the focus ring can be drawn ten more ways ([#628](https://github.com/rak200/ui/issues/628)) ([2bfd9e8](https://github.com/rak200/ui/commit/2bfd9e86be91f5e963178607079b53a9cb0c8581))
+* **button,menu:** the pointer's arrival can play twelve effects, by a choice or a theme's taste ([#616](https://github.com/rak200/ui/issues/616)) ([40c9d55](https://github.com/rak200/ui/commit/40c9d5565c46d0a53a91e0e9560caf8a069b27cb))
+
+
+### Bug Fixes
+
+* **button,checkbox,radio:** the edge's light shows on what the accent or the danger fills ([#626](https://github.com/rak200/ui/issues/626)) ([40ee57d](https://github.com/rak200/ui/commit/40ee57db533a97f79ec8df7624652c5ccd7a648b))
+* **button,menu,input,select,checkbox,radio:** a raise and a sunk shadow show on a dark page ([#632](https://github.com/rak200/ui/issues/632)) ([6886b60](https://github.com/rak200/ui/commit/6886b609e091f1082b2b71e8fbeb0972b7b03aa2))
+* **button,menu:** a tap near the edge is no longer lost while the press lets go ([#614](https://github.com/rak200/ui/issues/614)) ([8f08b63](https://github.com/rak200/ui/commit/8f08b635d44f0da3dc5ded501902fec76414b8f6))
+* **button,menu:** the light held inside the edge is whole, over a theme's lift and over the flood ([#625](https://github.com/rak200/ui/issues/625)) ([9365489](https://github.com/rak200/ui/commit/936548962767f5852365bc7e7aa6b200c3ce7a9e))
+* **button:** a light shows on a button filled with the accent, a primary or a danger one ([#618](https://github.com/rak200/ui/issues/618)) ([eaf164e](https://github.com/rak200/ui/commit/eaf164ea991b9c93d3773ebd54dd468479a9c2b6))
+* **button:** the focus ring shows on a pressed and on a current button in forced colours ([#630](https://github.com/rak200/ui/issues/630)) ([8b41d03](https://github.com/rak200/ui/commit/8b41d03fd8b2826194b611bac8f5bc5b96f96b45))
+* **button:** what a danger button throws past its edge is in the danger, not the accent ([#617](https://github.com/rak200/ui/issues/617)) ([58fe77d](https://github.com/rak200/ui/commit/58fe77df069a357715e59908239d84c238f0bb0e))
+* **effects:** a press near the edge of a link or a menu's trigger is no longer lost ([#606](https://github.com/rak200/ui/issues/606)) ([993efcb](https://github.com/rak200/ui/commit/993efcbdce452f7c50f0d1eb0c9e2bac93b6636d))
+* every component is drawn whole on a page whose policy refuses inline styles ([#612](https://github.com/rak200/ui/issues/612)) ([ba74e26](https://github.com/rak200/ui/commit/ba74e266eb95a6dda03d82f1aaf3355d0c540502))
+* **menu:** a submenu's trigger takes no move under the pointer and no border at the focus ([#629](https://github.com/rak200/ui/issues/629)) ([002db6b](https://github.com/rak200/ui/commit/002db6b0b4255f6b8f17bd8d37141c5d9836c2b7))
+* **theme:** Glass draws no second line under the top edge of a button ([#631](https://github.com/rak200/ui/issues/631)) ([517ce3e](https://github.com/rak200/ui/commit/517ce3e912c167e85705e6186d6c41b5f640bc27))
+
+
+### Performance Improvements
+
+* **effects:** a component reads each moment's choice once, and its effects ask for what it read ([#603](https://github.com/rak200/ui/issues/603)) ([c538a37](https://github.com/rak200/ui/commit/c538a37a101bd5174d86cd3717afdb174b31a5cb))
+
 ## [0.9.12](https://github.com/rak200/ui/compare/0.9.11...0.9.12) (2026-12-25)
 
 
