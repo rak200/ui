@@ -383,6 +383,7 @@ runs:
 | `--ui-motion-focus-ring`     | `glide`     | the ring glided over from the control seen last           |
 | `--ui-motion-focus-ring`     | `glitch`    | the ring shaken and split in two as the focus arrives     |
 | `--ui-motion-focus-ring`     | `refocus`   | the ring out of a blur as the focus arrives, and into one |
+| `--ui-motion-focus-ring`     | `none`      | no ring, while another effect says where the focus is     |
 | `--ui-motion-focus-label`    | `accent`    | the label in the accent, a fifth of the text in it        |
 | `--ui-motion-focus-label`    | `glow`      | a light of the accent behind the label                    |
 | `--ui-motion-invalid-border` | `pulse`     | a band of the danger sent out from a field in error       |
@@ -419,6 +420,12 @@ placeholder clears 4.5:1 at rest and little more, so the placeholder, a prefix a
 quarter of the text's colour in as the light comes, and hold 4.5:1 over it in every theme. The light
 gives way to a button in the box while the pointer is on it: the field's own is read by the fill it
 takes there, which the light hid, and one of yours in the `action` slot answers as itself.
+
+**The ring asked for `none` gives its place up as [the button's](button.md#motion) does**, and never
+leaves the focus unseen: a field has no ring for as long as an `inner` light stays along its inside
+or a `raise` under it, and none in sight while a `burst` plays round it. Beside anything else, in
+forced colours, and for a reader who asks for more contrast, the ring is there. `solid` is the plain
+ring, there at once, where a theme moves it.
 
 **The label's accent has a fifth of the text in it**, so it clears 4.5:1 in every theme and scheme,
 where the accent alone fell under it. **The flash mixes a fifth of the danger into the fill** rather

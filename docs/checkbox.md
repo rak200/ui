@@ -279,6 +279,11 @@ the danger back, four rounds of `--ui-duration-flourish` that settle. The flash 
 mixed into the surface, so at each round's start the mark of a checked or mixed box, and a switch's
 thumb, lose most of their contrast against the tint until the round fades.
 
+**The ring asked for `none` gives its place up as [a button's](button.md#motion) does**: to a light
+along the control's inside, `--ui-motion-focus-shadow: inner`, or to the drop that raises it,
+`raise`, for as long as either stays, and to a `burst` while it plays. Beside anything else the ring
+is there, and `solid` is the plain one.
+
 **Under [Matrix](theme.md#matrix)** a control tints and glows under the pointer, its boundary at
 rest; at the focus it takes the hover colour and a burst of light, its ring glitches and its label
 glows; and in error its boundary splits into the danger and the info, its fill as it is. The burst

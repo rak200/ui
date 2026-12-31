@@ -259,7 +259,7 @@ collapses under `prefers-reduced-motion: reduce`.
 boundary stays as it rests while its fill takes the hover colour, or the deeper accent once chosen,
 with its boundary, and a drop shadow raises it; at the focus it is raised and lifted, and the ring glides over. A radio
 in a group with no choice is indeterminate to the platform, and is still drawn empty. An error on the
-set keeps every radio's red.
+set keeps every radio's red. The ring asked for `none` gives its place up as a checkbox's does.
 
 At the focus a radio's own label takes the accent, and a set in error sends a band of the danger out
 from every radio and flashes each, as [a checkbox does](checkbox.md#motion), the chosen radio's dot

@@ -628,7 +628,7 @@ export class UiMenu extends LitElement {
                 --ui-motion-menu-focus-border: none;
                 --ui-motion-menu-focus-fill: none;
                 --ui-motion-menu-focus-move: none;
-                --ui-motion-menu-focus-ring: none;
+                --ui-motion-menu-focus-ring: solid;
                 --ui-motion-menu-focus-shadow: none;
                 --ui-motion-menu-press-border: none;
                 --ui-motion-menu-press-fill: none;

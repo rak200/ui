@@ -2777,15 +2777,18 @@ describe("the effects the default theme's taste names", () => {
         expect(flying()).toBe(false);
     });
 
-    it('glides nothing where a host chose another ring', async () => {
-        const element = await line();
-        element.style.setProperty('--ui-motion-focus-ring', 'none');
+    it.each(['solid', 'none'])(
+        'glides nothing where a host chose another ring: %s',
+        async (ring) => {
+            const element = await line();
+            element.style.setProperty('--ui-motion-focus-ring', ring);
 
-        await userEvent.tab();
-        await userEvent.tab();
+            await userEvent.tab();
+            await userEvent.tab();
 
-        expect(flying()).toBe(false);
-    });
+            expect(flying()).toBe(false);
+        },
+    );
 
     it.each([
         ['forced colours', 'forced-colors', 'active'],
@@ -9817,6 +9820,305 @@ describe('the ring the focus draws another way', () => {
 
                 expect(ring(element), markup).toEqual(['2px', 'solid', '-5px', colour]);
             }
+        });
+    });
+
+    describe('asked for none', () => {
+        /** The plain ring, whole and where it is. */
+        const whole = ['2px', 'solid', '2px', focus];
+
+        /** What the focus holds on the button, for as long as it stays, in the ring's place. */
+        const held = [
+            ['focus-shadow', 'halo'],
+            ['focus-shadow', 'glow'],
+            ['focus-shadow', 'inner'],
+            ['focus-shadow', 'raise'],
+            ['focus-border', 'trace'],
+            ['focus-border', 'edge'],
+            ['focus-border', 'underline'],
+            ['focus-border', 'sweep'],
+        ] as const;
+
+        /** What it throws or sends round until it settles, and how long the ring is given for it. */
+        const going = [
+            ['focus-shadow', 'burst', 400 / 3],
+            ['focus-border', 'pulse', 400 / 3],
+            ['focus-border', 'shockwave', 400 / 3],
+            ['focus-border', 'bloom', 400 / 3],
+            ['focus-border', 'explode', 400 / 3],
+            ['focus-shadow', 'breathe', 3000],
+            ['focus-shadow', 'neon', 4000],
+            ['focus-border', 'orbit', 4000],
+            ['focus-border', 'comet', 4000],
+        ] as const;
+
+        /** All that takes the ring's place, for good or for a time. */
+        const either = [
+            ...held,
+            ...going.map(([moment, effect]) => [moment, effect] as const),
+        ] as const;
+
+        /** Mounts `markup` with the ring asked for none, and `effect` beside it. */
+        async function beside(
+            moment: string,
+            effect: string,
+            markup?: string,
+            values?: Readonly<Record<string, string>>,
+        ): Promise<UiButton> {
+            const element = await chosen('none', markup, values);
+
+            element.style.setProperty(`--ui-motion-${moment}`, effect);
+
+            return element;
+        }
+
+        /** What takes the ring out of sight on the button while something plays. */
+        function aside(element: UiButton): readonly CSSAnimation[] {
+            return playing(element).filter(
+                ({ animationName }) => animationName === 'ui-ring-aside',
+            );
+        }
+
+        /** How much of the ring there is to see, of one. */
+        function strength(element: UiButton): number {
+            const [, , , colour = ''] = ring(element);
+
+            return colour.startsWith('rgba(')
+                ? Number(colour.slice(colour.lastIndexOf(' '), -1))
+                : 1;
+        }
+
+        it.each(held)(
+            'takes the ring away for as long as the focus holds something in its place: %s: %s',
+            async (moment, effect) => {
+                for (const markup of [
+                    '<ui-button>Save</ui-button>',
+                    '<ui-button variant="danger">Save</ui-button>',
+                    '<ui-button variant="secondary">Save</ui-button>',
+                    '<ui-button href="#x">Save</ui-button>',
+                ]) {
+                    const element = await beside(moment, effect, markup);
+
+                    see(element);
+
+                    expect(ring(element)[1], markup).toBe('none');
+                    expect(aside(element), 'and for no time of its own').toEqual([]);
+
+                    element.style.setProperty('--ui-motion-focus-ring', 'solid');
+
+                    expect(ring(element), 'beside it, asked for').toEqual(whole);
+                }
+            },
+        );
+
+        it.each([
+            ['focus-shadow', 'none'],
+            ['focus-shadow', 'highlight'],
+            ['focus-shadow', 'sink'],
+            ['focus-border', 'none'],
+            ['focus-border', 'highlight'],
+            ['focus-border', 'accent'],
+            ['focus-border', 'rainbow'],
+            ['focus-move', 'breathe'],
+            ['focus-fill', 'spotlight'],
+        ])(
+            'keeps the ring where nothing would say the focus is there without it: %s: %s',
+            async (moment, effect) => {
+                const element = await beside(moment, effect);
+
+                see(element);
+
+                expect(ring(element)).toEqual(whole);
+                expect(aside(element)).toEqual([]);
+            },
+        );
+
+        it.each([
+            ['raise', 'accent', 'none'],
+            ['sink', 'underline', 'none'],
+            ['sink', 'accent', 'solid'],
+        ])('asks no more than one of two: a %s and an %s', async (shadow, border, drawn) => {
+            const element = await beside('focus-shadow', shadow);
+            element.style.setProperty('--ui-motion-focus-border', border);
+
+            see(element);
+
+            expect(ring(element)[1]).toBe(drawn);
+        });
+
+        it.each(going)(
+            'keeps the ring out of sight while a light is there and has it back as that goes: %s: %s',
+            async (moment, effect, time) => {
+                const element = await beside(moment, effect);
+
+                expect(aside(element), 'nothing until the focus comes').toEqual([]);
+
+                see(element);
+
+                const [first] = aside(element);
+
+                if (first === undefined) {
+                    throw new Error('nothing takes the ring out of sight');
+                }
+
+                expect(Number(first.effect?.getComputedTiming().endTime)).toBeCloseTo(time, 2);
+
+                first.pause();
+
+                for (const [part, there] of [
+                    [0, 0],
+                    [0.75, 0],
+                    [0.875, 0.5],
+                ] as const) {
+                    first.currentTime = time * part;
+
+                    expect(strength(element), String(part)).toBeCloseTo(there, 2);
+                }
+
+                first.finish();
+
+                expect(ring(element), 'back').toEqual(whole);
+
+                inner(element).blur();
+                see(element);
+
+                const [again] = aside(element);
+
+                expect(again, 'another, for the next arrival').not.toBe(first);
+                expect(again?.playState).toBe('running');
+                expect(Number(again?.currentTime), 'from its start').toBeLessThan(time * 0.75);
+            },
+        );
+
+        it.each([
+            ['burst', 'bloom', 400 / 3],
+            ['burst', 'orbit', 4000],
+            ['breathe', 'pulse', 3000],
+            ['breathe', 'comet', 4000],
+            ['neon', 'explode', 4000],
+        ])('gives it back by the longer of two: a %s and a %s', async (shadow, border, time) => {
+            const element = await beside('focus-shadow', shadow);
+            element.style.setProperty('--ui-motion-focus-border', border);
+
+            see(element);
+
+            const [only, ...others] = aside(element);
+
+            expect(others, 'one, so neither shows the ring while the other plays').toEqual([]);
+            expect(Number(only?.effect?.getComputedTiming().endTime)).toBeCloseTo(time, 2);
+        });
+
+        it.each(going.filter(([, effect]) => effect !== 'burst'))(
+            'keeps the ring where its light did not start, as where a key shows the focus a click brought: %s: %s',
+            async (moment, effect) => {
+                const element = await beside(moment, effect);
+
+                await userEvent.click(inner(element));
+
+                expect(ring(element)[1], 'none for a click').toBe('none');
+
+                await userEvent.keyboard('{Shift}');
+
+                expect(inner(element).matches(':focus-visible'), 'or this asks nothing').toBe(true);
+                expect(ring(element)).toEqual(whole);
+            },
+        );
+
+        it.each(going.filter(([, , time]) => time >= 3000))(
+            'holds it where a loop is held as the focus leaves, and never past it: %s: %s',
+            async (moment, effect) => {
+                const element = await beside(moment, effect);
+
+                see(element);
+                inner(element).blur();
+
+                const [left] = aside(element);
+
+                expect(left?.playState).toBe('paused');
+            },
+        );
+
+        it.each(either)(
+            'gives it back at once on a button marked aria-disabled under the focus: %s: %s',
+            async (moment, effect) => {
+                const element = await beside(moment, effect);
+
+                see(element);
+
+                expect(ring(element), 'or this asks nothing').not.toEqual(whole);
+
+                element.setAttribute('aria-disabled', 'true');
+                await element.updateComplete;
+
+                expect(ring(element)).toEqual(whole);
+            },
+        );
+
+        it.each([
+            ['the default theme gives it to the drop under the button', undefined, 'none', 0],
+            ['Matrix has it back after its burst', matrix, 'solid', 1],
+            ['Glass gives it to a light along the inside', glass, 'none', 0],
+        ])(
+            "is the theme's to answer where nothing else is chosen: %s",
+            async (_what, theme, drawn, waiting) => {
+                const style = document.createElement('style');
+                style.textContent =
+                    tokenStyleSheet() + (theme === undefined ? '' : themeStyleSheet(theme));
+                document.body.append(style);
+
+                const element = await mount('<ui-button>Save</ui-button>');
+                element.parentElement?.setAttribute('data-ui-theme', theme?.name ?? '');
+                element.style.setProperty('--ui-motion-focus-ring', 'none');
+                see(element);
+
+                expect(ring(element)[1]).toBe(drawn);
+                expect(aside(element)).toHaveLength(waiting);
+            },
+        );
+
+        it.each([
+            ['forced colours', 'forced-colors', 'active'],
+            ['more contrast', 'prefers-contrast', 'more'],
+        ])('keeps the ring for a reader who asks for %s', async (_setting, name, value) => {
+            await under(name, value, async () => {
+                for (const [moment, effect] of either) {
+                    const element = await beside(moment, effect);
+
+                    see(element);
+
+                    expect(ring(element).slice(0, 3), effect).toEqual(whole.slice(0, 3));
+                    expect(aside(element), effect).toEqual([]);
+                }
+            });
+        });
+
+        it('keeps the ring under reduced motion beside what plays, which is over at once, and not beside what stays', async () => {
+            await under('prefers-reduced-motion', 'reduce', async () => {
+                sheet();
+
+                for (const [moment, effect] of either) {
+                    const element = await beside(moment, effect, undefined, {
+                        '--ui-color-focus': focus,
+                        // Or the theme's own raise would hold the ring's place beside every border.
+                        '--ui-motion-focus-shadow': 'none',
+                    });
+
+                    see(element);
+
+                    for (const animation of aside(element)) {
+                        expect(
+                            Number(animation.effect?.getComputedTiming().endTime),
+                            effect,
+                        ).toBeLessThan(0.1);
+                        animation.finish();
+                    }
+
+                    expect(ring(element)[1], effect).toBe(
+                        held.some(([, one]) => one === effect) ? 'none' : 'solid',
+                    );
+                    expect(strength(element), effect).toBe(1);
+                }
+            });
         });
     });
 });

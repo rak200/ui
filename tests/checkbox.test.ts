@@ -1606,9 +1606,38 @@ describe("the pointer, the focus and a form's moments, under the default theme's
             const styles = getComputedStyle(box(element));
 
             expect(styles.backgroundColor, 'the hover colour').toBe('rgb(4, 5, 6)');
-            expect(styles.animationName, 'the burst').toBe('ui-burst, none, none, none');
+            expect(styles.animationName, 'the burst').toBe('ui-burst, none, none, none, none');
             expect(getComputedStyle(part(element, 'text')).textShadow, 'the label').toMatch(
                 / 0px 0px 8px$/,
+            );
+        },
+    );
+
+    it.each([['ui-checkbox'], ['ui-switch']])(
+        'gives the ring of a %s asked for none to what the focus holds in it or under it, or bursts round it',
+        async (tag) => {
+            const form = await under(`<${tag} label="Notify me"></${tag}>`);
+            form.style.setProperty('--ui-motion-focus-ring', 'none');
+            form.style.setProperty('--ui-motion-focus-shadow', 'none');
+            const styles = getComputedStyle(box(toggle(form)));
+
+            await userEvent.tab();
+
+            expect(styles.outlineStyle, 'the ring, with nothing in its place').toBe('solid');
+
+            form.style.setProperty('--ui-motion-focus-shadow', 'inner');
+
+            expect(styles.outlineStyle, 'a light inside').toBe('none');
+
+            form.style.setProperty('--ui-motion-focus-shadow', 'raise');
+
+            expect(styles.outlineStyle, 'a drop under it').toBe('none');
+
+            form.style.setProperty('--ui-motion-focus-shadow', 'burst');
+
+            expect(styles.outlineStyle, 'a burst').toBe('solid');
+            expect(styles.animationName, 'and the ring aside').toBe(
+                'ui-burst, none, none, none, ui-ring-aside',
             );
         },
     );
@@ -1630,7 +1659,7 @@ describe("the pointer, the focus and a form's moments, under the default theme's
             );
 
             expect(getComputedStyle(box(toggle(form))).animationName).toBe(
-                'none, none, ui-split, none',
+                'none, none, ui-split, none, none',
             );
         },
     );
@@ -1665,13 +1694,13 @@ describe("the pointer, the focus and a form's moments, under the default theme's
         await userEvent.tab();
 
         expect(getComputedStyle(box(checkbox)).animationName, 'the checkbox').toBe(
-            'none, ui-shimmer, none, none',
+            'none, ui-shimmer, none, none, none',
         );
 
         await userEvent.tab();
 
         expect(getComputedStyle(box(toggled)).animationName, 'the switch').toBe(
-            'none, none, none, none',
+            'none, none, none, none, none',
         );
     });
 
@@ -1697,7 +1726,7 @@ describe("the pointer, the focus and a form's moments, under the default theme's
                 / 0px 0px 12px 2px$/,
             );
             expect(getComputedStyle(control).animationName, 'the flash').toBe(
-                'none, none, none, ui-flash',
+                'none, none, none, ui-flash, none',
             );
         },
     );
@@ -1708,7 +1737,7 @@ describe("the pointer, the focus and a form's moments, under the default theme's
             const form = await under(`<${tag} label="Notify me" error="Required."></${tag}>`);
 
             expect(getComputedStyle(box(toggle(form))).animationName).toBe(
-                'none, none, ui-pulse-danger, ui-flash',
+                'none, none, ui-pulse-danger, ui-flash, none',
             );
         },
     );

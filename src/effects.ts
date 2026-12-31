@@ -674,6 +674,21 @@ const frames = {
 } as const;
 
 /**
+ * The focus ring asked for `none` while a light the focus throws, or sends round, says where the
+ * focus is: out of sight, and back over the last quarter of the time it is given.
+ */
+const aside = {
+    frames: css`
+        from,
+        75% {
+            outline-color: transparent;
+        }
+    `,
+    /** Beside what the focus throws: two thirds of a flourish, when that has left the control. */
+    thrown: css`ui-ring-aside calc(${reference('--ui-duration-flourish')} * 2 / 3) linear`,
+} as const;
+
+/**
  * The explode's ring as it is drawn on the edge's layer, whose band is put away while it flies, back
  * on the button's own edge where the comet's stood off it. One list for every moment: with a rule for
  * each, a press's ring cancelled the arrival's, which started over once the press's was gone; and what
@@ -1210,6 +1225,41 @@ export function buttonEffects(
         ['explode', 'shockwave', 'bloom']
             .map((effect) => drawn(`${arrival}-border`, effect))
             .join(' or ');
+
+    /** Where the focus ring is to give its place to something else the focus draws. */
+    const ringless = drawn('focus-ring', 'none');
+
+    /**
+     * Where the focus holds a light, a drop or a line that stays on the button in its place. A sunk
+     * shadow and the accent's edge are not among them: on their own, the one hardly shows on a
+     * filled button in the light scheme, and the other on a secondary in the dark.
+     */
+    const instead = unsafeCSS(
+        `${ringless} and (${[
+            drawn('focus-shadow', 'halo'),
+            drawn('focus-shadow', 'glow'),
+            drawn('focus-shadow', 'inner'),
+            drawn('focus-shadow', 'raise'),
+            drawn('focus-border', 'trace'),
+            drawn('focus-border', 'edge'),
+            drawn('focus-border', 'underline'),
+            drawn('focus-border', 'sweep'),
+        ].join(' or ')})`,
+    );
+
+    /** Where it throws one that goes at once, by src/play.ts. */
+    const thrownInstead = unsafeCSS(
+        `${ringless} and (${drawn('focus-border', 'pulse')} or ${ringing('focus')})`,
+    );
+
+    /** Where it sends one round, or swells one, until it settles. */
+    const loopedInstead = unsafeCSS(
+        `${ringless} and (${[
+            drawn('focus-shadow', 'neon'),
+            drawn('focus-border', 'orbit'),
+            drawn('focus-border', 'comet'),
+        ].join(' or ')})`,
+    );
 
     /** Where a press brings a shadow of its own. */
     const shadowed = unsafeCSS(
@@ -3562,6 +3612,59 @@ export function buttonEffects(
             }
         }
 
+        /* none: no ring where a light, a drop or a line the focus holds stays on the button and
+           says as much, a halo with nothing drawn over it among them. Everywhere else the ring
+           stays, so the focus is never left unseen: with nothing beside it, with what leaves little
+           to see on one button or another, in forced colours, where no light is drawn, and for a
+           reader who asks for more contrast, since none of them holds a ring's 3:1 on every
+           button. */
+        @media (forced-colors: none) and (not (prefers-contrast: more)) {
+            @container ${instead} {
+                ${control}:where(${usable}):focus-visible {
+                    outline-style: none;
+                }
+            }
+
+            /* And out of sight while one that goes is there. Each under the mark its light starts
+               under, and a loop's held where the focus left it, as the loop is, so where the light
+               did not start the ring is there. The longest last, since the ring has one place in
+               the list. */
+            @container ${unsafeCSS(ringless)} and ${unsafeCSS(drawn('focus-shadow', 'burst'))} {
+                ${control}:where(${usable}):focus-visible {
+                    --ui-fx-run-focus-outline: ${aside.thrown};
+                    ${playing}
+                }
+            }
+
+            @container ${thrownInstead} {
+                ${control}[data-focus]:where(${usable}) {
+                    --ui-fx-run-focus-outline: ${aside.thrown};
+                    ${playing}
+                }
+            }
+
+            @container ${unsafeCSS(ringless)} and ${unsafeCSS(drawn('focus-shadow', 'breathe'))} {
+                ${control}[data-stay]:where(${usable}) {
+                    --ui-fx-run-focus-outline: ui-ring-aside
+                        calc(${reference('--ui-duration-loop')} * (${rounds} - 1)) linear
+                        var(--ui-fx-roll-focus, paused);
+                    ${playing}
+                }
+            }
+
+            @container ${loopedInstead} {
+                ${control}[data-stay]:where(${usable}) {
+                    --ui-fx-run-focus-outline: ui-ring-aside ${settling} linear
+                        var(--ui-fx-roll-focus, paused);
+                    ${playing}
+                }
+            }
+        }
+
+        @keyframes ui-ring-aside {
+            ${aside.frames}
+        }
+
         /* The focus ring glided over from the control the reader saw it on last, which the
            page's ring flies — src/ring.ts. The sheet decides and the script only reads what it
            decided: the choice while the reader can see the focus, and the flight's time and curve
@@ -3665,6 +3768,14 @@ export function fieldEffects(component: string, able: string): CSSResult {
     /** What the control is when the pointer can change it. */
     const pointable = unsafeCSS(able);
 
+    /** Where the focus ring is to give its place to something else the focus draws. */
+    const ringless = unsafeCSS(drawn('focus-ring', 'none'));
+
+    /** Where the focus holds a light or a drop that stays on the control in its place. */
+    const instead = unsafeCSS(
+        `${drawn('focus-shadow', 'inner')} or ${drawn('focus-shadow', 'raise')}`,
+    );
+
     /** True wherever any of the effects that move a field is chosen, by a consumer or a taste. */
     const moving = unsafeCSS(
         fieldMoves.map(([moment, effect]) => drawn(moment, effect)).join(' or '),
@@ -3714,13 +3825,14 @@ export function fieldEffects(component: string, able: string): CSSResult {
         }
 
         /* The control's one list of animations, read from the kinds that animate it: its shadow's,
-           which the focus's burst writes; the focus's fill's, which the shimmer writes; and an
-           error's fill's, which the flash writes. One list, since an element has one, and two
-           rules writing it leave one effect unplayed; a kind that plays nothing reads as none. */
+           which the focus's burst writes; the focus's fill's, which the shimmer writes; an error's
+           fill's, which the flash writes; and the ring's. One list, since an element has one, and
+           two rules writing it leave one effect unplayed; a kind that plays nothing reads as
+           none. */
         ${control} {
             animation:
                 var(--ui-fx-run-shadow, none), var(--ui-fx-run-fill, none),
-                var(--ui-fx-run-error, none);
+                var(--ui-fx-run-error, none), var(--ui-fx-run-outline, none);
         }
 
         /* The pointer's, on a field the pointer can change — not one that cannot be used or written
@@ -4125,6 +4237,27 @@ export function fieldEffects(component: string, able: string): CSSResult {
             }
         }
 
+        /* none: no ring where an inner light or a raise stays in its place, and none in sight while
+           a burst plays round the control, as a button's gives way, and never in forced colours,
+           nor for a reader who asks for more contrast. */
+        @media (forced-colors: none) and (not (prefers-contrast: more)) {
+            @container ${ringless} and (${instead}) {
+                ${control}:focus-visible {
+                    outline-style: none;
+                }
+            }
+
+            @container ${ringless} and ${unsafeCSS(drawn('focus-shadow', 'burst'))} {
+                ${control}:focus-visible {
+                    --ui-fx-run-outline: ${aside.thrown};
+                }
+            }
+        }
+
+        @keyframes ui-ring-aside {
+            ${aside.frames}
+        }
+
         /* The focus ring glided over from the control the reader saw it on last, which the page's
            ring flies — src/ring.ts — as the button hands it the flight: the choice while the
            reader can see the focus, and its time and curve, never in forced colours. */
@@ -4310,6 +4443,14 @@ export function controlEffects(component: string): CSSResult {
     /** True wherever an effect draws the boundary or the fill under the pointer. */
     const pointing = unsafeCSS(
         controlPointing.map(([moment, effect]) => drawn(moment, effect)).join(' or '),
+    );
+
+    /** Where the focus ring is to give its place to something else the focus draws. */
+    const ringless = unsafeCSS(drawn('focus-ring', 'none'));
+
+    /** Where the focus holds a light or a drop that stays on the control in its place. */
+    const instead = unsafeCSS(
+        `${drawn('focus-shadow', 'inner')} or ${drawn('focus-shadow', 'raise')}`,
     );
 
     /** True wherever an effect leaves the boundary as it rests under the pointer. */
@@ -4662,6 +4803,26 @@ export function controlEffects(component: string): CSSResult {
             }
         }
 
+        /* none: no ring where an inner light or a raise stays in its place, and none in sight while
+           a burst plays round the control, as a field's gives way. */
+        @media (forced-colors: none) and (not (prefers-contrast: more)) {
+            @container ${ringless} and (${instead}) {
+                input:focus-visible {
+                    outline-style: none;
+                }
+            }
+
+            @container ${ringless} and ${unsafeCSS(drawn('focus-shadow', 'burst'))} {
+                input:focus-visible {
+                    --ui-fx-run-focus-outline: ${aside.thrown};
+                }
+            }
+        }
+
+        @keyframes ui-ring-aside {
+            ${aside.frames}
+        }
+
         /* The focus ring glided over from the control the reader saw it on last, as the button
            hands it the flight — src/ring.ts — never in forced colours. */
         @media (forced-colors: none) {
@@ -4732,7 +4893,7 @@ export function controlEffects(component: string): CSSResult {
         /* The control's one list of animations, read from the kinds that animate it, each from a
            property of its own, so none takes another's away: the focus's shadow, which the burst
            writes; the focus's fill, which the shimmer writes; an error's boundary, which the pulse
-           and the split write; and an error's fill.
+           and the split write; an error's fill; and the ring.
            The two shadows are added to what is under it, so they go beside the glow a theme lights
            the control with rather than in its place — measured for RFC 0004 in all three engines.
            Chromium alone loses a glow written from currentColor while one is added to it, as
@@ -4741,8 +4902,9 @@ export function controlEffects(component: string): CSSResult {
         input {
             animation:
                 var(--ui-fx-run-focus-shadow, none), var(--ui-fx-run-focus-fill, none),
-                var(--ui-fx-run-error-border, none), var(--ui-fx-run-error-fill, none);
-            animation-composition: add, replace, add, replace;
+                var(--ui-fx-run-error-border, none), var(--ui-fx-run-error-fill, none),
+                var(--ui-fx-run-focus-outline, none);
+            animation-composition: add, replace, add, replace, replace;
         }
 
         /* pulse: a band of the danger sent out from a control in error, or from each control of a

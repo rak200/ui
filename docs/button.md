@@ -451,6 +451,7 @@ the effect's name:
 | `--ui-motion-focus-ring`   | `dashed`          | the ring broken into dashes                               |
 | `--ui-motion-focus-ring`   | `double`          | a ring of two thin lines                                  |
 | `--ui-motion-focus-ring`   | `solid`           | the plain ring, there at once, where a theme moves it     |
+| `--ui-motion-focus-ring`   | `none`            | no ring, while another effect says where the focus is     |
 | `--ui-motion-press-fill`   | `ripple`          | a circle spread once from where it was pressed, fading    |
 | `--ui-motion-press-fill`   | `scan`            | a thin band of light crossing it once, top to bottom      |
 | `--ui-motion-press-move`   | `squish`          | squeezed to 96%, springing back once let go               |
@@ -490,12 +491,13 @@ reaches buttons alone, and outweighs the one every component reads — [Theme](t
 how. A name the button does not offer draws nothing, and the button does what it does today there.
 
 **`none` is nothing.** Where the button answered a moment with nothing before effects existed —
-every move, the ring's flight, the focus's fill, a press's shadow and border — `none` keeps it as it
-was. Where it answered with something of its own, `none` takes that away: the hover colour under the
-pointer (`hover-fill`), the pressed colour under a press (`press-fill`), a theme's glow under the
-pointer (`hover-shadow`), which Matrix alone lights, and a theme's edge under the pointer
-(`hover-border`), which Glass alone draws. `highlight` names what the button did there, and brings
-it back:
+every move, the focus's fill, a press's shadow and border — `none` keeps it as it was. Where it
+answered with something of its own, `none` takes that away: the hover colour under the pointer
+(`hover-fill`), the pressed colour under a press (`press-fill`), a theme's glow under the pointer
+(`hover-shadow`), which Matrix alone lights, a theme's edge under the pointer (`hover-border`),
+which Glass alone draws, and the focus ring (`focus-ring`), wherever another effect says as much,
+which is told below. `highlight` names what the button did there, and brings it back, as `solid`
+does the ring:
 
 ```css
 /* No movement under a press, on every button. */
@@ -668,6 +670,27 @@ hue wheel in the time the one on the edge takes, and ends on the ring's own hue.
 strong as that one's, and darker on a light page, so that each keeps the 3:1 a focus ring owes the
 page. A ring in black or in white, as the default palette's is for a reader who asks for more
 contrast, has no hue to turn and stays as it is.
+
+**`none` takes the ring away and never leaves the focus unseen.** The ring gives its place up only
+to something else that says where the focus is, on every button and in every scheme. There is no
+ring while the focus holds a `halo`, a `glow`, an `inner` light or a `raise` for its shadow, or a
+`trace`, an `edge`, an `underline` or a `sweep` for its border, whatever else it draws beside one.
+While a light that goes is playing, the ring is out of sight, and it fades back as that leaves:
+within two thirds of `--ui-duration-flourish` for a `burst`, a `pulse`, an `explode`, a `shockwave`
+and a `bloom`, and over the last quarter of what a `neon`, a `breathe`, an `orbit` and a `comet`
+take. Everywhere else it stays, as `solid` draws it: beside nothing; beside an `accent` or a
+`rainbow` border or a `sink` with none of those, since each hardly shows on one button or another;
+where the light did not start, as where a key shows a focus a click brought; on a button marked
+`aria-disabled`, which draws no light; in forced colours; and for a reader who asks for more
+contrast.
+
+So `none` alone does what the theme's taste for the focus's shadow lets it: under the default theme
+the button is raised and has no ring; under Matrix the ring comes once the burst has gone; and under
+Glass a light along the button's inside is there in its place. **Nothing that holds its place keeps
+3:1 against what is round it on every button, theme and scheme**, which WCAG 1.4.11 asks of what
+says where the focus is: the halo, the glow and the raise keep it on none, and the line of an
+underline and a sweep is along the button's foot alone. The choice is yours, and no shipped theme's
+taste makes it.
 
 **The glide, the glitch, the refocus and the trace are flown by a ring of the page's own.** An
 outline is drawn round its own element and moves only with it, so a ring that leaves one control and
